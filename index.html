@@ -40,8 +40,6 @@
     .tool-list-btn {
       display: block; position: relative; border-radius: var(--radius-sm);
       overflow: hidden; box-sizing: border-box;
-      /* Outline drawn outside the card (takes no layout space) instead of a border,
-         so the 16:9 box is filled exactly by the 16:9 thumbnail with no cropping. */
       outline: 3px solid transparent; outline-offset: 0;
       text-decoration: none; cursor: pointer; background: var(--blue-pale);
       transition: outline-color var(--transition), transform var(--transition);
@@ -55,18 +53,21 @@
       font-size: 12px; font-weight: 700; color: var(--blue-deep); background: var(--blue-pale);
     }
 
-    /* Tools heading lives inside the tools column, so it matches the column
-       width and lines up with the Games sidebar title beside it. */
     .tools-column .section-head { margin-top: 0; margin-bottom: 10px; }
 
     /* ---- Games sidebar (desktop) ---- */
-    .games-sidebar { position: sticky; top: 58px; }
+    .games-sidebar {
+      position: sticky; top: 58px;
+      display: flex; flex-direction: column;
+      max-height: calc(100vh - 58px - 16px);
+      max-height: calc(100dvh - 58px - 16px);
+    }
 
-    .games-sidebar-title { margin-bottom: 10px; }
+    .games-sidebar-title { margin-bottom: 10px; flex-shrink: 0; }
 
     .games-sidebar-list {
       display: flex; flex-direction: column; gap: 8px;
-      max-height: 640px; overflow-y: auto;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
       scrollbar-width: thin; scrollbar-color: var(--blue-light) transparent;
       padding-right: 4px;
     }
@@ -155,6 +156,8 @@
          section below tools — no horizontal sidebar on mobile. */
       .games-sidebar {
         position: static;
+        display: block;
+        max-height: none;
         order: 2;
         margin-top: 1.5rem;
       }
