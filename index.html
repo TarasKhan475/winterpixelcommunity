@@ -39,13 +39,16 @@
 
     .tool-list-btn {
       display: block; position: relative; border-radius: var(--radius-sm);
-      overflow: hidden; border: 3px solid transparent;
+      overflow: hidden; box-sizing: border-box;
+      /* Outline drawn outside the card (takes no layout space) instead of a border,
+         so the 16:9 box is filled exactly by the 16:9 thumbnail with no cropping. */
+      outline: 3px solid transparent; outline-offset: 0;
       text-decoration: none; cursor: pointer; background: var(--blue-pale);
-      transition: border-color var(--transition), transform var(--transition);
+      transition: outline-color var(--transition), transform var(--transition);
       aspect-ratio: 16 / 9;
     }
-    .tool-list-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
-    .tool-list-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tool-list-btn:hover { outline-color: var(--blue); transform: translateY(-2px); }
+    .tool-list-btn img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
     .tool-list-btn-placeholder {
       width: 100%; height: 100%; padding: 8px; text-align: center;
       display: flex; align-items: center; justify-content: center;
@@ -76,6 +79,16 @@
     .games-sidebar-list .dir-name { font-size: 13px; }
     .games-sidebar-list .dir-sub { font-size: 11px; }
     .games-sidebar-list .game-links.open { max-height: 320px; }
+
+
+    /* ---- Jellycade live player count badge ---- */
+    .jc-live {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 800; color: var(--blue-deep); white-space: nowrap;
+    }
+    .jc-live[hidden] { display: none; }
+    .jc-icon { height: 14px; width: auto; display: block; background: none; border: 0; border-radius: 0; object-fit: contain; }
+    .jc-live.jc-zero { opacity: .6; }
 
     /* Forum preview */
     .forum-preview {
@@ -414,10 +427,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rocketbotroyale.png" alt="Rocket Bot Royale" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Rocket Bot Royale</div><div class="dir-sub">Multiplayer tank battle royale</div></div>
+          <span class="jc-live" data-jc-game="rocket-bot-royale" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://rocketbotroyale.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/rocket-bot-royale" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
           <a href="https://rocketbotroyale2.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 2</a>
           <a href="https://rocketbotroyale3.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 3</a>
           <a href="https://staging-rocketbotroyale.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Staging</a>
@@ -435,10 +450,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberdash.png" alt="Goober Dash" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Goober Dash</div><div class="dir-sub">Large multiplayer platformer</div></div>
+          <span class="jc-live" data-jc-game="goober-dash" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://gooberdash.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/goober-dash" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
           <a href="https://store.steampowered.com/app/2661160/Goober_Dash" class="game-link" target="_blank" rel="noopener">🎮 Steam</a>
           <a href="https://play.google.com/store/apps/details?id=com.winterpixel.gooberdash" class="game-link" target="_blank" rel="noopener">🎮 Play Store</a>
           <a href="https://apps.apple.com/us/app/goober-dash/id6470684038" class="game-link" target="_blank" rel="noopener">🎮 App Store</a>
@@ -453,10 +470,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberroyale.png" alt="Goober Royale" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Goober Royale</div><div class="dir-sub">Mix of RBR and GD</div></div>
+          <span class="jc-live" data-jc-game="goober-royale" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://gooberroyale.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/goober-royale" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
         </div>
       </div>
 
@@ -465,10 +484,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobershot.png" alt="Goober Shot" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Goober Shot</div><div class="dir-sub">Multiplayer goober archers</div></div>
+          <span class="jc-live" data-jc-game="goober-shot" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://goobershot.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/goober-shot" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
         </div>
       </div>
 
@@ -477,10 +498,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberworld.png" alt="Goober World" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Goober World</div><div class="dir-sub">Single player platformer</div></div>
+          <span class="jc-live" data-jc-game="goober-world" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://gooberworld.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/goober-world" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
           <a href="https://www.speedrun.com/gooberworld" class="game-link" target="_blank" rel="noopener">Speedrun</a>
         </div>
       </div>
@@ -515,10 +538,12 @@
         <button class="dir-item game-toggle" aria-expanded="false">
           <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/broski.png" alt="Broski" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
           <div class="dir-info"><div class="dir-name">Broski</div><div class="dir-sub">Open world skier game</div></div>
+          <span class="jc-live" data-jc-game="broski" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
           <a href="https://broski.winterpixel.io" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+          <a href="https://jellycade.com/en/games/broski" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
         </div>
       </div>
 
@@ -543,6 +568,71 @@
         </button>
         <div class="game-links">
           <a href="https://balloon.winterpixel.io/" class="game-link" target="_blank" rel="noopener">🎮 Link 1</a>
+        </div>
+      </div>
+
+      <!-- Chained Up (Jellycade) -->
+      <div class="game-entry" data-search-name="Chained Up" data-search-sub="Two skeletons, one chain, one haunted spire">
+        <button class="dir-item game-toggle" aria-expanded="false">
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/chainedup.png" alt="Chained Up" /></div>
+          <div class="dir-info"><div class="dir-name">Chained Up</div><div class="dir-sub">Two skeletons, one chain, one haunted spire</div></div>
+          <span class="jc-live" data-jc-game="chainedup" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
+          <span class="dir-chevron">›</span>
+        </button>
+        <div class="game-links">
+          <a href="https://jellycade.com/en/games/chainedup" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
+        </div>
+      </div>
+
+      <!-- Goober Battle (Jellycade) -->
+      <div class="game-entry" data-search-name="Goober Battle" data-search-sub="Archery brawl in a crumbling cavern">
+        <button class="dir-item game-toggle" aria-expanded="false">
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberbattle.png" alt="Goober Battle" /></div>
+          <div class="dir-info"><div class="dir-name">Goober Battle</div><div class="dir-sub">Archery brawl in a crumbling cavern</div></div>
+          <span class="jc-live" data-jc-game="goober-battle" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
+          <span class="dir-chevron">›</span>
+        </button>
+        <div class="game-links">
+          <a href="https://jellycade.com/en/games/goober-battle" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
+        </div>
+      </div>
+
+      <!-- Goober Golf (Jellycade) -->
+      <div class="game-entry" data-search-name="Goober Golf" data-search-sub="Real-time multiplayer minigolf">
+        <button class="dir-item game-toggle" aria-expanded="false">
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobergolf.png" alt="Goober Golf" /></div>
+          <div class="dir-info"><div class="dir-name">Goober Golf</div><div class="dir-sub">Real-time multiplayer minigolf</div></div>
+          <span class="jc-live" data-jc-game="goobergolf" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
+          <span class="dir-chevron">›</span>
+        </button>
+        <div class="game-links">
+          <a href="https://jellycade.com/en/games/goobergolf" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
+        </div>
+      </div>
+
+      <!-- Rackus (Jellycade) -->
+      <div class="game-entry" data-search-name="Rackus" data-search-sub="Real-time pool with no turns">
+        <button class="dir-item game-toggle" aria-expanded="false">
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rackus.png" alt="Rackus" /></div>
+          <div class="dir-info"><div class="dir-name">Rackus</div><div class="dir-sub">Real-time pool with no turns</div></div>
+          <span class="jc-live" data-jc-game="livepool2" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
+          <span class="dir-chevron">›</span>
+        </button>
+        <div class="game-links">
+          <a href="https://jellycade.com/en/games/livepool2" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
+        </div>
+      </div>
+
+      <!-- Tilt To Live (Jellycade) -->
+      <div class="game-entry" data-search-name="Tilt To Live" data-search-sub="Steer through swarms of red dots">
+        <button class="dir-item game-toggle" aria-expanded="false">
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/tilttolive.png" alt="Tilt To Live" /></div>
+          <div class="dir-info"><div class="dir-name">Tilt To Live</div><div class="dir-sub">Steer through swarms of red dots</div></div>
+          <span class="jc-live" data-jc-game="tilt-to-live" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
+          <span class="dir-chevron">›</span>
+        </button>
+        <div class="game-links">
+          <a href="https://jellycade.com/en/games/tilt-to-live" class="game-link" target="_blank" rel="noopener">🎮 Jellycade</a>
         </div>
       </div>
 
@@ -891,6 +981,70 @@ filterMiniGallery();
     });
     empty.hidden = shown > 0;
   });
+})();
+
+
+/* Jellycade live player counts */
+(function() {
+  // Jellycade's public live player count endpoint. Response: { counts: { slug: number, ... }, total, asOf }
+  // Accepts: { "goober-dash": 42, ... }  |  { "goober-dash": { "players": 42 } }  |
+  //          [ { "slug": "goober-dash", "players": 42 }, ... ]
+  // Jellycade blocks direct browser requests (CORS), so we go through our own Netlify function.
+  var JC_COUNTS_URL = '/.netlify/functions/player-counts';
+  var REFRESH_MS = 120000;     // refresh every 2 minutes
+  var MAX_REFRESHES = 5;       // stop after 5 refreshes (~10 minutes) on one page load to save function requests
+  var refreshes = 0;
+
+  var badges = document.querySelectorAll('.jc-live[data-jc-game]');
+  if (!badges.length || !JC_COUNTS_URL) return;
+
+  function num(v) {
+    if (typeof v === 'number') return v;
+    if (v && typeof v === 'object') {
+      var k = ['players', 'online', 'playing', 'count', 'live', 'concurrent'];
+      for (var i = 0; i < k.length; i++) if (typeof v[k[i]] === 'number') return v[k[i]];
+    }
+    return null;
+  }
+
+  function normalise(data) {
+    var map = {};
+    if (Array.isArray(data)) {
+      data.forEach(function(g) { var id = g.slug || g.id || g.game; var n = num(g); if (id != null && n !== null) map[id] = n; });
+    } else if (data && typeof data === 'object') {
+      var src = data.games || data.counts || data;
+      Object.keys(src).forEach(function(id) { var n = num(src[id]); if (n !== null) map[id] = n; });
+    }
+    return map;
+  }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function show(map) {
+    badges.forEach(function(b) {
+      var n = map[b.dataset.jcGame];
+      b.hidden = false;
+      if (typeof n !== 'number') { b.querySelector('.jc-num').textContent = '—'; b.classList.add('jc-zero'); return; }
+      b.querySelector('.jc-num').textContent = n.toLocaleString();
+      b.classList.toggle('jc-zero', n === 0);
+    });
+  }
+
+  function refresh() {
+    refreshes++;
+    getJSON(JC_COUNTS_URL)
+      .then(function(data) { show(normalise(data)); })
+      .catch(function(err) { console.warn('Jellycade player counts unavailable:', err); show({}); });
+  }
+
+  badges.forEach(function(b) { b.querySelector('.jc-num').textContent = '…'; b.classList.add('jc-zero'); b.hidden = false; });
+  refresh();
+  var timer = setInterval(function() {
+    if (refreshes >= MAX_REFRESHES) { clearInterval(timer); return; }
+    if (!document.hidden) refresh();
+  }, REFRESH_MS);
 })();
 
 /* Game directory expand/collapse */
