@@ -11,118 +11,29 @@
   <link rel="stylesheet" href="css/main.css" />
 
   <style>
-    html, body { height: 100%; margin: 0; }
+    /* Form (main) + topics (sidebar), same two-column rhythm as the homepage */
+    .contact-wrap {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+      align-items: start;
+    }
+    .page-wrap { min-height: 60vh; }
 
-    /* ── Tile Background ── */
-    .contact-page {
-      min-height: calc(100vh - 55px - 52px);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 1.25rem;
-      overflow: hidden;
-    }
-
-    .contact-tile-bg {
-      position: absolute;
-      inset: 0;
-      background-image: url('ui/tile.png');
-      background-repeat: repeat;
-      background-size: auto;
-      animation: tile-scroll 20s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .contact-tile-fade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom,
-        rgba(255,255,255,0.10) 0%,
-        rgba(255,255,255,0.70) 40%,
-        rgba(255,255,255,0.95) 80%,
-        #ffffff 100%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes tile-scroll {
-      from { background-position: 0 0; }
-      to   { background-position: 120px 120px; }
-    }
-
-    /* ── Content wrapper ── */
-    .contact-content {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    /* ── Page heading ── */
-    .contact-heading {
-      text-align: center;
-    }
-    .contact-heading-label {
-      font-size: 10px; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 1.5px; color: white; margin-bottom: 6px;
-    }
-    .contact-heading h1 {
-      font-size: clamp(22px, 4vw, 30px); font-weight: 800;
-      color: white; margin: 0 0 8px; line-height: 1.2;
-    }
-    .contact-heading p {
-      font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 500;
-      line-height: 1.6; margin: 0;
-    }
-
-    /* ── Form card ── */
+    /* ---- Form card ---- */
     .contact-card {
       background: white;
       border: 1.5px solid var(--gray-border);
       border-radius: var(--radius-md);
       overflow: hidden;
-      box-shadow: 0 4px 24px rgba(30,58,138,0.08);
     }
-
-    .contact-card-header {
-      background: var(--blue-pale);
-      border-bottom: 1.5px solid var(--gray-border);
-      padding: 14px 20px;
-      display: flex; align-items: center; gap: 12px;
+    .contact-intro {
+      margin: 0; padding: 18px 20px 0;
+      font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--blue-deep);
     }
-
-    .contact-card-icon {
-      width: 34px; height: 34px; border-radius: var(--radius-sm);
-      background: var(--blue); display: flex; align-items: center;
-      justify-content: center; flex-shrink: 0;
-    }
-
-    .contact-card-title { font-size: 15px; font-weight: 800; color: var(--blue-deep); }
-    .contact-card-sub   { font-size: 12px; color: var(--gray-muted); font-weight: 500; margin-top: 1px; }
-
-    .contact-form {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .contact-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .contact-label {
-      font-size: 11px; font-weight: 800; color: var(--blue-deep);
-      text-transform: uppercase; letter-spacing: 0.5px;
-    }
+    .contact-form { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .contact-field { display: flex; flex-direction: column; gap: 5px; }
+    .contact-label { font-size: 13px; font-weight: 800; color: var(--blue-deep); }
 
     .contact-input,
     .contact-textarea {
@@ -137,103 +48,74 @@
       transition: border-color var(--transition), box-shadow var(--transition);
       width: 100%; box-sizing: border-box;
     }
-
     .contact-input::placeholder,
-    .contact-textarea::placeholder {
-      color: var(--blue-muted); font-weight: 500;
-    }
-
+    .contact-textarea::placeholder { color: var(--blue-muted); font-weight: 500; }
     .contact-input:focus,
-    .contact-textarea:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(0,198,255,0.12);
-    }
+    .contact-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,198,255,0.12); }
+    .contact-textarea { resize: vertical; min-height: 150px; line-height: 1.6; }
 
-    .contact-textarea {
-      resize: vertical;
-      min-height: 130px;
-      line-height: 1.6;
-    }
-
-    .contact-submit-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 4px;
-    }
-
-    .contact-hint {
-      font-size: 11px; color: var(--gray-muted); font-weight: 500; line-height: 1.5;
-    }
-
+    .contact-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; }
+    .contact-hint { font-size: 12px; color: var(--gray-muted); font-weight: 500; line-height: 1.5; }
     .contact-btn {
       padding: 10px 26px;
       background: var(--blue); color: white; border: none;
       border-radius: var(--radius-sm);
-      font-family: 'Baloo 2', cursive;
-      font-size: 14px; font-weight: 800;
+      font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 800;
       cursor: pointer; white-space: nowrap;
       transition: background 0.15s, transform 0.1s;
-      display: flex; align-items: center; gap: 7px;
-      flex-shrink: 0;
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
     }
     .contact-btn:hover  { background: var(--blue-dark); }
     .contact-btn:active { transform: scale(0.97); }
     .contact-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-    /* ── Success state ── */
-    .contact-success {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 36px 24px;
-      gap: 12px;
-    }
-    .contact-success.visible { display: flex; }
-
-    .contact-success-icon {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: #D1FAE5; border: 2px solid #6EE7B7;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px;
-    }
-    .contact-success h3 {
-      font-size: 18px; font-weight: 800; color: var(--blue-deep); margin: 0;
-    }
-    .contact-success p {
-      font-size: 13px; color: var(--gray-mid); font-weight: 500;
-      line-height: 1.6; margin: 0; max-width: 340px;
-    }
-    .contact-success-back {
-      margin-top: 4px;
-      padding: 8px 20px;
-      background: var(--blue-pale); color: var(--blue-deep);
-      border: 1.5px solid var(--gray-border);
-      border-radius: var(--radius-sm);
-      font-family: 'Baloo 2', cursive;
-      font-size: 13px; font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
-      text-decoration: none;
-    }
-    .contact-success-back:hover { background: #dbeafe; }
-
-    /* ── Error banner ── */
+    /* ---- Error banner ---- */
     .contact-error {
-      display: none;
-      align-items: center; gap: 10px;
+      display: none; align-items: center; gap: 10px;
       background: var(--red-light); color: var(--red);
-      border: 1.5px solid #FECACA;
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      font-size: 13px; font-weight: 600;
+      border: 1.5px solid #FECACA; border-radius: var(--radius-sm);
+      padding: 10px 14px; font-size: 13px; font-weight: 600;
     }
     .contact-error.visible { display: flex; }
 
+    /* ---- Success state ---- */
+    .contact-success {
+      display: none; flex-direction: column; align-items: center;
+      text-align: center; padding: 32px 24px 36px; gap: 10px;
+    }
+    .contact-success.visible { display: flex; }
+    .contact-success img { height: 72px; width: auto; display: block; }
+    .contact-success h3 { font-size: 20px; font-weight: 800; color: var(--blue-deep); margin: 4px 0 0; }
+    .contact-success p { font-size: 14px; color: var(--gray-mid); font-weight: 500; line-height: 1.6; margin: 0; max-width: 340px; }
+    .contact-success-back {
+      margin-top: 6px; padding: 8px 20px;
+      background: var(--blue-pale); color: var(--blue-deep);
+      border: 1.5px solid var(--gray-border); border-radius: var(--radius-sm);
+      font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 700;
+      text-decoration: none; transition: border-color var(--transition);
+    }
+    .contact-success-back:hover { border-color: var(--blue); }
+
+    /* ---- Sidebar: what to write about ---- */
+    .contact-side { display: flex; flex-direction: column; gap: 8px; }
+    .contact-side-title { font-size: 13px; font-weight: 800; color: var(--blue-deep); margin: 0 0 2px; }
+    .contact-topic {
+      display: block; width: 100%; text-align: left; box-sizing: border-box;
+      background: white; border: 1.5px solid var(--gray-border); border-radius: var(--radius-sm);
+      padding: 10px 14px; cursor: pointer; text-decoration: none;
+      font-family: 'Baloo 2', cursive;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .contact-topic:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .contact-topic-name { display: block; font-size: 14px; font-weight: 800; color: var(--blue-deep); }
+    .contact-topic-sub  { display: block; font-size: 12px; font-weight: 500; color: var(--gray-muted); margin-top: 1px; }
+
+    @media (max-width: 900px) {
+      .contact-wrap { grid-template-columns: 1fr; }
+      .contact-side { margin-top: 0.5rem; }
+    }
     @media (max-width: 500px) {
-      .contact-submit-row { flex-direction: column; align-items: stretch; }
+      .contact-submit-row { flex-direction: column-reverse; align-items: stretch; }
       .contact-btn { justify-content: center; }
       .contact-hint { text-align: center; }
     }
@@ -279,40 +161,26 @@
 </header>
 
 <!-- ===================== PAGE ===================== -->
-<div class="contact-page">
-  <div class="contact-tile-bg"></div>
-  <div class="contact-tile-fade"></div>
+<main class="page-wrap">
 
-  <div class="contact-content">
+  <div class="section-head">
+    <img loading="lazy" decoding="async" class="section-banner-img" src="ui/thumbnails/banners/contact.png" alt="Contact" />
+  </div>
 
-    <!-- Heading -->
-    <div class="contact-heading">
-      <h1>Contact</h1>
-      <p>Got a suggestion, bug report, or clan submission? Drop a message and I'll get back to you.</p>
-    </div>
+  <div class="contact-wrap">
 
-    <!-- Form card -->
+    <!-- Form -->
     <div class="contact-card">
-      <div class="contact-card-header">
-        <div class="contact-card-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-        </div>
-        <div>
-          <div class="contact-card-title">Send a Message</div>
-          <div class="contact-card-sub">Replies will come to the email you provide</div>
-        </div>
-      </div>
 
       <!-- Success state (shown after submit) -->
       <div class="contact-success" id="contact-success">
-        <div class="contact-success-icon">✓</div>
+        <img src="ui/icons/friend-thing.png" alt="" />
         <h3>Message sent!</h3>
-        <p>Thanks for reaching out. I'll reply to your email as soon as I can.</p>
-        <a href="index.html" class="contact-success-back">← Back to Home</a>
+        <p>Thanks for writing in. I'll reply to the email you gave as soon as I can.</p>
+        <a href="index.html" class="contact-success-back">Back to home</a>
       </div>
+
+      <p class="contact-intro" id="contact-intro">Got a suggestion, bug report, or a issue about my site, feel free to send me a message!</p>
 
       <!-- The form (hidden after submit) -->
       <form
@@ -331,7 +199,7 @@
         </div>
 
         <div class="contact-field">
-          <label class="contact-label" for="contact-email">Your Email</label>
+          <label class="contact-label" for="contact-email">Your email</label>
           <input
             class="contact-input" type="email" id="contact-email"
             name="email" placeholder="you@example.com"
@@ -343,7 +211,7 @@
           <label class="contact-label" for="contact-subject">Subject</label>
           <input
             class="contact-input" type="text" id="contact-subject"
-            name="subject" placeholder="e.g. Clan submission, Bug report, Suggestion…"
+            name="subject" placeholder="What's this about?"
             maxlength="120" required
           />
         </div>
@@ -366,18 +234,40 @@
         </div>
 
         <div class="contact-submit-row">
+          <span class="contact-hint">Replies go to the email you enter.</span>
           <button type="submit" class="contact-btn" id="contact-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
             </svg>
-            Send Message
+            Send message
           </button>
         </div>
       </form>
     </div>
 
+    <!-- Topics -->
+    <aside class="contact-side">
+      <p class="contact-side-title">Not sure what to write?</p>
+      <button type="button" class="contact-topic" data-subject="Clan submission">
+        <span class="contact-topic-name">Site submission</span>
+        <span class="contact-topic-sub">Suggest your own or other people's tools or sites</span>
+      </button>
+      <button type="button" class="contact-topic" data-subject="Bug report">
+        <span class="contact-topic-name">Bug report</span>
+        <span class="contact-topic-sub">Something broken or is weird</span>
+      </button>
+      <button type="button" class="contact-topic" data-subject="Suggestion">
+        <span class="contact-topic-name">Suggestion</span>
+        <span class="contact-topic-sub">Ideas for tools, pages or features</span>
+      </button>
+      <a href="https://discord.gg/rU92jZcX4S" class="contact-topic" target="_blank" rel="noopener">
+        <span class="contact-topic-name">Chat on Discord</span>
+        <span class="contact-topic-sub">This is a faster and better method of talking with me!</span>
+      </a>
+    </aside>
+
   </div>
-</div>
+</main>
 
 <!-- ===================== FOOTER ===================== -->
 <footer class="hub-footer">
@@ -445,10 +335,12 @@
 
       // Show success
       form.style.display = 'none';
+      var intro = document.getElementById('contact-intro');
+      if (intro) intro.style.display = 'none';
       success.classList.add('visible');
 
     } catch (err) {
-      showError('Something went wrong — please try again or reach out on Discord.');
+      showError('Something went wrong, please try again or talk to me on discord!');
       btn.disabled = false;
       btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
     }
@@ -459,6 +351,16 @@
     el.addEventListener('input', hideError);
   });
 })();
+
+/* ── Topic buttons fill the subject ── */
+document.querySelectorAll('.contact-topic[data-subject]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var subj = document.getElementById('contact-subject');
+    subj.value = b.dataset.subject;
+    subj.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('contact-message').focus();
+  });
+});
 
 /* ── Hamburger ── */
 (function () {
