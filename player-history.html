@@ -4,63 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Player Count History</title>
+  <title>Player Activity</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css" />
   <style>
-    .ph-title { font-size: 26px; font-weight: 800; color: var(--blue-deep); margin: 0 0 4px; }
-    .ph-sub { font-size: 14px; font-weight: 600; color: var(--gray-muted); margin: 0 0 18px; }
-    .ph-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .ph-range {
-      padding: 7px 18px; background: white; color: var(--blue-deep);
-      border: 1.5px solid var(--gray-border); border-radius: var(--radius-sm);
+    .ph-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ph-title { font-size: 26px; font-weight: 800; color: var(--blue-deep); margin: 0; line-height: 1.15; }
+    .ph-sub { font-size: 14px; font-weight: 600; color: var(--gray-muted); margin: 2px 0 0; }
+    .ph-sub b { color: var(--blue-deep); font-weight: 800; }
+    .ph-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ph-ranges { display: flex; gap: 6px; }
+    .ph-range, .ph-toggle {
+      padding: 5px 14px; background: white; color: var(--blue-deep);
+      border: 1.5px solid var(--gray-border); border-radius: 999px;
       font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 800; cursor: pointer;
       transition: border-color var(--transition);
     }
-    .ph-range:hover { border-color: var(--blue); }
+    .ph-range:hover, .ph-toggle:hover { border-color: var(--blue); }
     .ph-range.active { background: var(--blue); border-color: var(--blue); color: white; }
-    .ph-card {
-      background: white; border: 1.5px solid var(--gray-border);
-      border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;
-    }
-    .ph-chart-wrap { position: relative; height: 380px; }
-    .ph-status { font-size: 13px; font-weight: 600; color: var(--gray-muted); margin: 0 0 10px; min-height: 18px; }
-    .ph-empty { text-align: center; padding: 60px 16px; font-size: 14px; font-weight: 600; color: var(--gray-muted); }
-    .ph-table-wrap { overflow-x: auto; }
-    .ph-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .ph-table th, .ph-table td { text-align: left; padding: 8px 10px; border-bottom: 1.5px solid var(--gray-border); white-space: nowrap; }
-    .ph-table th { font-size: 12px; font-weight: 800; color: var(--gray-muted); }
-    .ph-table td { font-weight: 700; color: var(--blue-deep); }
-    .ph-table td.num, .ph-table th.num { text-align: right; }
-    .ph-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
-    @media (max-width: 600px) { .ph-chart-wrap { height: 300px; } }
+    .ph-toggle.active { background: #1E3A8A; border-color: #1E3A8A; color: white; }
+    .ph-card { background: white; border: 1.5px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px; }
+    .ph-chart-wrap { position: relative; height: 440px; }
+    .ph-state { text-align: center; padding: 90px 16px; font-size: 14px; font-weight: 600; color: var(--gray-muted); }
+    @media (max-width: 600px) { .ph-chart-wrap { height: 340px; } .ph-card { padding: 12px 8px; } }
   </style>
 </head>
 <body>
 <main class="page-wrap">
-  <h1 class="ph-title">Player Count History</h1>
-  <p class="ph-sub">Work in progress. Snapshots are saved every 5 minutes while the site has visitors, so quiet periods can show as gaps.</p>
 
-  <div class="ph-controls" id="ph-ranges">
-    <button class="ph-range active" data-range="24h">24 hours</button>
-    <button class="ph-range" data-range="7d">7 days</button>
-    <button class="ph-range" data-range="30d">30 days</button>
+  <div class="ph-head">
+    <div>
+      <h1 class="ph-title">Player Activity</h1>
+      <p class="ph-sub" id="ph-sub">&nbsp;</p>
+    </div>
+    <div class="ph-controls">
+      <button class="ph-toggle" id="ph-total" type="button" aria-pressed="false">Total</button>
+      <div class="ph-ranges" id="ph-ranges">
+        <button class="ph-range active" data-range="24h">24h</button>
+        <button class="ph-range" data-range="7d">7d</button>
+        <button class="ph-range" data-range="30d">30d</button>
+      </div>
+    </div>
   </div>
 
   <div class="ph-card">
-    <p class="ph-status" id="ph-status">Loading…</p>
-    <div class="ph-chart-wrap"><canvas id="ph-canvas"></canvas></div>
-    <div class="ph-empty" id="ph-empty" hidden>No snapshots recorded in this range yet.</div>
+    <div class="ph-chart-wrap" id="ph-wrap"><canvas id="ph-canvas"></canvas></div>
+    <div class="ph-state" id="ph-state">Loading…</div>
   </div>
 
-  <div class="ph-card ph-table-wrap" id="ph-table-card" hidden>
-    <table class="ph-table">
-      <thead><tr><th>Game</th><th class="num">Latest</th><th class="num">Peak</th><th class="num">Average</th></tr></thead>
-      <tbody id="ph-tbody"></tbody>
-    </table>
-  </div>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -79,110 +72,230 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   var db = firebase.firestore();
 
-  var NAMES = {
-    'rocket-bot-royale': 'Rocket Bot Royale', 'goober-dash': 'Goober Dash', 'goober-royale': 'Goober Royale',
-    'goober-world': 'Goober World', 'broski': 'Broski', 'goober-shot': 'Goober Shot',
-    'chainedup': 'Chained Up', 'goober-battle': 'Goober Battle', 'goobergolf': 'Goober Golf',
-    'livepool2': 'Rackus', 'tilt-to-live': 'Tilt To Live'
+  // Fixed colour per game so colours never shift between ranges
+  var GAMES = {
+    'rocket-bot-royale': ['Rocket Bot Royale', '#F4695F'],
+    'goober-dash':       ['Goober Dash',       '#1AA7EC'],
+    'goober-royale':     ['Goober Royale',     '#8E7CF3'],
+    'goober-world':      ['Goober World',      '#3DBE74'],
+    'broski':            ['Broski',            '#F2A413'],
+    'goober-shot':       ['Goober Shot',       '#EE6FB4'],
+    'chainedup':         ['Chained Up',        '#64748B'],
+    'goober-battle':     ['Goober Battle',     '#0EA5A4'],
+    'goobergolf':        ['Goober Golf',       '#A3C93A'],
+    'livepool2':         ['Rackus',            '#5B6CE0'],
+    'tilt-to-live':      ['Tilt To Live',      '#B4533C']
   };
-  var COLORS = ['#00C6FF', '#F97316', '#8B5CF6', '#22C55E', '#EF4444', '#EAB308', '#EC4899', '#14B8A6', '#6366F1', '#84CC16', '#A16207'];
   var RANGES = { '24h': 24 * 3600e3, '7d': 7 * 24 * 3600e3, '30d': 30 * 24 * 3600e3 };
-  var GAP_MS = 20 * 60 * 1000;   // break the line if snapshots are more than 20 min apart
+  var GAP_MS = 20 * 60 * 1000;   // gaps longer than this are drawn as a dashed line (no data recorded)
 
-  var chart = null, current = '24h', token = 0;
-  var statusEl = document.getElementById('ph-status');
-  var emptyEl = document.getElementById('ph-empty');
-  var canvas = document.getElementById('ph-canvas');
-  var tableCard = document.getElementById('ph-table-card');
-  var tbody = document.getElementById('ph-tbody');
+  var css = getComputedStyle(document.documentElement);
+  var INK = (css.getPropertyValue('--blue-deep') || '').trim() || '#0F2A5C';
+  var FONT = '"Baloo 2", system-ui, sans-serif';
+  var chart = null, current = '24h', token = 0, showTotal = false, cache = null;
+  var $ = function (id) { return document.getElementById(id); };
 
-  function name(slug) { return NAMES[slug] || slug; }
-  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function fmt(ms, withDate) {
-    var d = new Date(ms);
-    var t = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var d = new Date(ms), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     return withDate ? (d.getMonth() + 1) + '/' + d.getDate() + ' ' + t : t;
   }
+  function nameOf(slug) { return GAMES[slug] ? GAMES[slug][0] : slug; }
+  function colorOf(slug) { return GAMES[slug] ? GAMES[slug][1] : '#7C3AED'; }
 
-  function withGaps(rows, getY) {
-    var pts = [], prev = null;
-    rows.forEach(function (r) {
-      if (prev && r.t - prev.t > GAP_MS) pts.push({ x: prev.t + 1, y: null });
-      pts.push({ x: r.t, y: getY(r) });
-      prev = r;
-    });
-    return pts;
+  function lastValue(ds) {
+    for (var k = ds.data.length - 1; k >= 0; k--) if (ds.data[k].y !== null) return ds.data[k].y;
+    return null;
   }
 
-  function draw(rows, since) {
-    var multiDay = current !== '24h';
-    var slugs = {};
-    rows.forEach(function (r) { Object.keys(r.counts).forEach(function (k) { if (r.counts[k] > 0) slugs[k] = true; }); });
-    var list = Object.keys(slugs).sort(function (a, b) { return name(a).localeCompare(name(b)); });
-
-    var datasets = [{
-      label: 'Total', data: withGaps(rows, function (r) { return r.total; }),
-      borderColor: '#1E3A8A', backgroundColor: '#1E3A8A', borderWidth: 3
-    }];
-    list.forEach(function (slug, i) {
-      datasets.push({
-        label: name(slug), data: withGaps(rows, function (r) { return typeof r.counts[slug] === 'number' ? r.counts[slug] : 0; }),
-        borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], borderWidth: 2
-      });
+  // Space on the right of the chart for the end-of-line labels
+  var mctx = document.createElement('canvas').getContext('2d');
+  function rightPadding(c) {
+    mctx.font = '800 12px ' + FONT;
+    var max = 0;
+    c.data.datasets.forEach(function (ds) {
+      max = Math.max(max, mctx.measureText(ds.label + '  ' + (lastValue(ds) || 0).toLocaleString()).width);
     });
-    datasets.forEach(function (d) { d.pointRadius = 0; d.pointHoverRadius = 4; d.tension = 0.2; d.spanGaps = false; });
+    return Math.round(Math.min(max + 30, (c.canvas.parentNode.clientWidth || 600) * 0.4));
+  }
 
+  var crosshair = {
+    id: 'crosshair',
+    beforeDatasetsDraw: function (c) {
+      var act = c.tooltip && c.tooltip.getActiveElements ? c.tooltip.getActiveElements() : [];
+      if (!act.length) return;
+      var x = act[0].element.x, a = c.chartArea, g = c.ctx;
+      g.save(); g.strokeStyle = 'rgba(30,58,138,.25)'; g.lineWidth = 1; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(x, a.top); g.lineTo(x, a.bottom); g.stroke(); g.restore();
+    }
+  };
+
+  // Each line is named (with its latest count) right where it ends; labels are nudged apart so they never overlap
+  var endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw: function (c) {
+      var g = c.ctx, a = c.chartArea, items = [];
+      c.data.datasets.forEach(function (ds, i) {
+        var v = lastValue(ds), el = null;
+        if (v === null) return;
+        var meta = c.getDatasetMeta(i);
+        for (var k = ds.data.length - 1; k >= 0; k--) if (ds.data[k].y !== null) { el = meta.data[k]; break; }
+        if (el) items.push({ px: el.x, y: el.y, ly: el.y, color: ds.borderColor, name: ds.label, value: v.toLocaleString() });
+      });
+      if (!items.length) return;
+      var GAP = 15;
+      items.sort(function (p, q) { return p.y - q.y; });
+      for (var i = 1; i < items.length; i++) if (items[i].ly - items[i - 1].ly < GAP) items[i].ly = items[i - 1].ly + GAP;
+      var over = items[items.length - 1].ly - (a.bottom + 4);
+      if (over > 0) {
+        items[items.length - 1].ly -= over;
+        for (var j = items.length - 2; j >= 0; j--) if (items[j].ly > items[j + 1].ly - GAP) items[j].ly = items[j + 1].ly - GAP;
+      }
+      var tx = a.right + 16, room = c.width - tx - 2;
+      g.save(); g.textBaseline = 'middle'; g.textAlign = 'left';
+      items.forEach(function (it) {
+        g.font = '800 12px ' + FONT;
+        var vw = g.measureText('  ' + it.value).width, name = it.name;
+        g.font = '700 12px ' + FONT;
+        while (name.length > 3 && g.measureText(name).width + vw > room) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+        g.fillStyle = it.color; g.beginPath(); g.arc(a.right + 8, it.ly, 3.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = INK; g.fillText(name, tx, it.ly);
+        var nw = g.measureText(name).width;
+        g.font = '800 12px ' + FONT; g.fillStyle = it.color;
+        g.fillText('  ' + it.value, tx + nw, it.ly);
+      });
+      g.restore();
+    }
+  };
+
+  function points(rows, getY) {
+    return rows.map(function (r) { return { x: r.t, y: getY(r) }; });
+  }
+
+  // Round clock-time ticks (:00/:30, every few hours, or midnights) so the axis reads like a real timeline
+  var tickStep = 3600e3;
+  function niceTicks(min, max) {
+    var H = 3600e3, span = max - min, steps = [0.5, 1, 2, 3, 6, 12, 24, 48, 96].map(function (h) { return h * H; });
+    tickStep = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= 7) { tickStep = steps[i]; break; }
+    var d = new Date(min);
+    if (tickStep < H) d.setMinutes(Math.floor(d.getMinutes() / 30) * 30, 0, 0); else d.setMinutes(0, 0, 0);
+    if (tickStep >= 24 * H) d.setHours(0);
+    var t = d.getTime(), out = [];
+    while (t < min) t += tickStep < H ? tickStep : (tickStep >= 24 * H ? tickStep : H);
+    if (tickStep >= H && tickStep < 24 * H) while (new Date(t).getHours() % (tickStep / H) !== 0) t += H;
+    for (; t <= max; t += tickStep) out.push(t);
+    return out;
+  }
+  function tickLabel(v) {
+    var d = new Date(v);
+    if (tickStep >= 24 * 3600e3 || (d.getHours() === 0 && d.getMinutes() === 0)) return (d.getMonth() + 1) + '/' + d.getDate();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  // A small tick along the bottom for every snapshot that exists in the database
+  var snapshotTimes = [];
+  var rug = {
+    id: 'rug',
+    afterDatasetsDraw: function (c) {
+      var a = c.chartArea, g = c.ctx, sx = c.scales.x;
+      g.save(); g.strokeStyle = 'rgba(26,167,236,.6)'; g.lineWidth = 1.5; g.beginPath();
+      snapshotTimes.forEach(function (t) { var x = Math.round(sx.getPixelForValue(t)) + 0.5; g.moveTo(x, a.bottom - 7); g.lineTo(x, a.bottom); });
+      g.stroke(); g.restore();
+    }
+  };
+
+  function draw(rows, since) {
+    cache = { rows: rows, since: since };
+    var seen = {};
+    rows.forEach(function (r) { Object.keys(r.counts).forEach(function (k) { seen[k] = true; }); });   // include games at 0 too
+    var slugs = Object.keys(seen);
+    var last = rows[rows.length - 1];
+    var small = rows.length <= 30;
+
+    $('ph-sub').innerHTML = '<b>' + (last.total || 0).toLocaleString() + '</b> playing now · ' + rows.length.toLocaleString() + ' snapshots · updated ' + fmt(last.t, current !== '24h');
+    if (!slugs.length) { showState('Nobody was playing in this range.'); $('ph-sub').innerHTML = '<b>0</b> playing now · ' + rows.length.toLocaleString() + ' snapshots · updated ' + fmt(last.t, current !== '24h'); return; }
+
+    snapshotTimes = rows.map(function (r) { return r.t; });
+    var dots = rows.length <= 150;
+    var datasets = slugs.map(function (slug) {
+      return {
+        label: nameOf(slug), data: points(rows, function (r) { return r.counts[slug] || 0; }),
+        borderColor: colorOf(slug), backgroundColor: colorOf(slug),
+        pointBackgroundColor: colorOf(slug), pointBorderColor: '#fff', pointBorderWidth: 1.5,
+        borderWidth: 2, tension: 0, clip: false,
+        pointRadius: dots ? 3.5 : 0, pointHoverRadius: 5,
+        segment: { borderDash: function (ctx) { return ctx.p1.parsed.x - ctx.p0.parsed.x > GAP_MS ? [5, 5] : undefined; } }
+      };
+    });
+
+    if (showTotal) {
+      datasets.unshift({
+        label: 'Total', data: points(rows, function (r) { return r.total || 0; }),
+        borderColor: '#1E3A8A', backgroundColor: '#1E3A8A',
+        pointBackgroundColor: '#1E3A8A', pointBorderColor: '#fff', pointBorderWidth: 1.5,
+        borderWidth: 3, tension: 0, clip: false, order: 1,
+        pointRadius: dots ? 3.5 : 0, pointHoverRadius: 5,
+        segment: { borderDash: function (ctx) { return ctx.p1.parsed.x - ctx.p0.parsed.x > GAP_MS ? [5, 5] : undefined; } }
+      });
+    }
+
+    var span = last.t - rows[0].t, padT = Math.max(span * 0.04, 10 * 60e3);
+    var xmin = Math.max(since, rows[0].t - padT), xmax = last.t + padT;
+    if (xmax - xmin < 3600e3) { xmin = last.t - 1800e3; xmax = last.t + 1800e3; }
+
+    $('ph-state').style.display = 'none'; $('ph-wrap').style.display = '';
     if (chart) chart.destroy();
-    chart = new Chart(canvas, {
+    Chart.defaults.font.family = FONT;
+    chart = new Chart($('ph-canvas'), {
       type: 'line',
       data: { datasets: datasets },
+      plugins: [crosshair, rug, endLabels],
       options: {
         responsive: true, maintainAspectRatio: false, parsing: false, animation: false,
-        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        layout: { padding: { right: 100, top: 8 } },
+        interaction: { mode: 'index', intersect: false },
         scales: {
-          x: { type: 'linear', min: since, max: Date.now(), ticks: { maxTicksLimit: 8, callback: function (v) { return fmt(v, multiDay); } } },
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+          x: { type: 'linear', min: xmin, max: xmax, grid: { display: false }, border: { color: '#E8EEF8' },
+               afterBuildTicks: function (sc) { sc.ticks = niceTicks(sc.min, sc.max).map(function (v) { return { value: v }; }); },
+               ticks: { color: '#64748B', autoSkip: false, maxRotation: 0, font: { size: 12, weight: 600 }, callback: function (v) { return tickLabel(v); } } },
+          y: { beginAtZero: true, grace: '8%', grid: { color: '#EEF2FA' }, border: { display: false },
+               ticks: { color: '#64748B', precision: 0, padding: 8, font: { size: 12, weight: 600 } } }
         },
         plugins: {
-          legend: { position: 'bottom' },
-          tooltip: { callbacks: { title: function (items) { return items.length ? fmt(items[0].parsed.x, true) : ''; } } }
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff', titleColor: INK, bodyColor: '#334155', borderColor: '#D6E4FF', borderWidth: 1.5,
+            padding: 12, cornerRadius: 12, boxPadding: 4, usePointStyle: true,
+            titleFont: { weight: 800, size: 13 }, bodyFont: { weight: 700, size: 12 },
+            itemSort: function (p, q) { return q.parsed.y - p.parsed.y; },
+            filter: function (item) { return item.parsed.y !== null; },
+            callbacks: {
+              title: function (items) { return items.length ? fmt(items[0].parsed.x, true) : ''; },
+              label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString(); }
+            }
+          }
         }
       }
     });
+    chart.options.layout.padding.right = rightPadding(chart);
+    chart.update();
+  }
 
-    // Summary table
-    tbody.innerHTML = '';
-    var last = rows[rows.length - 1];
-    function addRow(label, color, getY) {
-      var latest = getY(last), peak = 0, sum = 0;
-      rows.forEach(function (r) { var y = getY(r); if (y > peak) peak = y; sum += y; });
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td><span class="ph-dot" style="background:' + color + '"></span></td>' +
-        '<td class="num"></td><td class="num"></td><td class="num"></td>';
-      tr.children[0].appendChild(document.createTextNode(label));
-      tr.children[1].textContent = latest.toLocaleString();
-      tr.children[2].textContent = peak.toLocaleString();
-      tr.children[3].textContent = Math.round(sum / rows.length).toLocaleString();
-      tbody.appendChild(tr);
-    }
-    addRow('Total', '#1E3A8A', function (r) { return r.total || 0; });
-    list.forEach(function (slug, i) {
-      addRow(name(slug), COLORS[i % COLORS.length], function (r) { return r.counts[slug] || 0; });
-    });
-    tableCard.hidden = false;
+  function showState(msg) {
+    if (chart) { chart.destroy(); chart = null; }
+    $('ph-wrap').style.display = 'none';
+    $('ph-state').textContent = msg; $('ph-state').style.display = '';
   }
 
   function load(key) {
     var my = ++token;
     current = key;
     var since = Date.now() - RANGES[key];
-    statusEl.textContent = 'Loading…';
-    emptyEl.hidden = true; canvas.parentNode.style.display = ''; tableCard.hidden = true;
-
+    showState('Loading…');
     db.collection('playerCountHistory')
       .where('t', '>=', firebase.firestore.Timestamp.fromMillis(since))
-      .orderBy('t')
-      .get()
+      .orderBy('t').get()
       .then(function (snap) {
         if (my !== token) return;
         var rows = [];
@@ -190,28 +303,34 @@
           var d = doc.data();
           if (d.t && d.t.toMillis) rows.push({ t: d.t.toMillis(), total: d.total || 0, counts: d.counts || {} });
         });
-        if (!rows.length) {
-          if (chart) { chart.destroy(); chart = null; }
-          canvas.parentNode.style.display = 'none';
-          emptyEl.hidden = false;
-          statusEl.textContent = '0 snapshots';
-          return;
-        }
+        if (!rows.length) { $('ph-sub').innerHTML = '&nbsp;'; showState('No data in this range yet. It fills in as visitors open the homepage.'); return; }
         draw(rows, since);
-        statusEl.textContent = rows.length.toLocaleString() + ' snapshots, latest ' + fmt(rows[rows.length - 1].t, true);
       })
       .catch(function (err) {
         if (my !== token) return;
         console.warn('Player history failed:', err);
-        statusEl.textContent = 'Could not load history (' + (err && err.code ? err.code : 'error') + '). Check the Firestore rules for playerCountHistory.';
+        showState('Could not load history (' + (err && err.code ? err.code : 'error') + '). Check the Firestore rules for playerCountHistory.');
       });
   }
 
-  document.getElementById('ph-ranges').addEventListener('click', function (e) {
+  $('ph-ranges').addEventListener('click', function (e) {
     var b = e.target.closest('.ph-range');
     if (!b) return;
     document.querySelectorAll('.ph-range').forEach(function (x) { x.classList.toggle('active', x === b); });
     load(b.dataset.range);
+  });
+
+  $('ph-total').addEventListener('click', function () {
+    showTotal = !showTotal;
+    this.classList.toggle('active', showTotal);
+    this.setAttribute('aria-pressed', showTotal);
+    if (cache) draw(cache.rows, cache.since);
+  });
+
+  var rz;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { if (chart) { chart.options.layout.padding.right = rightPadding(chart); chart.update(); } }, 150);
   });
 
   load(current);
