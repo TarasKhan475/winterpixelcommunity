@@ -249,6 +249,7 @@
     }
     .site-card[hidden] { display: none; }
     .sites-empty { grid-column: 1 / -1; padding: 1.5rem 1rem; text-align: center; font-size: 14px; color: var(--gray-muted); }
+
   </style>
 </head>
 <body>
@@ -1035,10 +1036,41 @@ filterMiniGallery();
     });
   }
 
+  var HISTORY_SLOT_MIN = 5;
+  function slotId() {
+    var d = new Date(), p = function(n) { return (n < 10 ? '0' : '') + n; };
+    var m = d.getUTCMinutes() - (d.getUTCMinutes() % HISTORY_SLOT_MIN);
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +
+           'T' + p(d.getUTCHours()) + '-' + p(m);
+  }
+
+  function record(map, tries) {
+    var counts = {}, total = 0, n = 0;
+    Object.keys(map).forEach(function(k) {
+      var v = map[k];
+      if (typeof v === 'number' && isFinite(v) && v >= 0) { counts[k] = Math.round(v); total += counts[k]; n++; }
+    });
+    if (!n) return;
+    var id = slotId();
+    try { if (localStorage.getItem('jcHistSlot') === id) return; } catch (e) {}
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || !firebase.firestore) {
+      if ((tries || 0) < 20) setTimeout(function() { record(map, (tries || 0) + 1); }, 500);
+      return;
+    }
+    try { localStorage.setItem('jcHistSlot', id); } catch (e) {}
+    try {
+      firebase.firestore().collection('playerCountHistory').doc(id).set({
+        t: firebase.firestore.FieldValue.serverTimestamp(),
+        total: total,
+        counts: counts
+      }).catch(function() { /* slot already saved by another visitor */ });
+    } catch (e) {}
+  }
+
   function refresh() {
     refreshes++;
     getJSON(JC_COUNTS_URL)
-      .then(function(data) { show(normalise(data)); })
+      .then(function(data) { var map = normalise(data); show(map); record(map); })
       .catch(function(err) { console.warn('Jellycade player counts unavailable:', err); show({}); });
   }
 
