@@ -12,6 +12,18 @@ var SVG_ATTACH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" st
 var SVG_WIKI   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 var SVG_STATS  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>';
 
+var SVG_GALLERY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// ── Gallery (winterpixelgallery.netlify.app) ─────────────────────
+var GALLERY_URL = 'https://winterpixelgallery.netlify.app/';
+var GALLERY_CDN = 'https://res.cloudinary.com/gnvwwg5r/';   // only images from the gallery's CDN are ever shown
+
+function _galThumb(u, w) {
+  if (typeof u !== 'string' || u.indexOf(GALLERY_CDN) !== 0) return '';
+  return u.replace('/upload/', '/upload/w_' + w + ',c_limit,q_auto' + (/\.png$/i.test(u) ? ',fl_apng' : '') + '/');
+}
+function _tsMs(t) { return t && t.toMillis ? t.toMillis() : 0; }
+
 // ── API helpers ──────────────────────────────────────────────────
 var _IS_LOCAL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 var _NAKAMA_BASE  = 'https://dev-nakama.winterpixel.io/v2';
@@ -154,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
   _buildAttachUI();
   _wireAttachEvents();
   _wireComposeUrlDetection();
+  _watchGalleryEmbeds();
 });
 
 // ── COMPOSE BOX URL DETECTION ────────────────────────────────────
@@ -168,12 +181,11 @@ function _wireComposeUrlDetection() {
     // Read clipboard text
     var pasted = (e.clipboardData || window.clipboardData).getData('text');
     var match  = _FANDOM_URL_RE.exec(pasted);
-    if (!match) return; // not a fandom URL — let paste proceed normally
+    if (!match) return;
 
     var domain = match[1].toLowerCase();         // e.g. "rocketbotroyale.fandom.com"
     var slug   = decodeURIComponent(match[2]);   // e.g. "Flak_Cannon"
 
-    // Security: only allow pre-approved wiki domains
     if (ALLOWED_WIKI_DOMAINS.indexOf(domain) === -1) return;
 
     e.preventDefault(); // swallow the paste
@@ -188,7 +200,6 @@ function _wireComposeUrlDetection() {
     });
 
     // Remove any remaining URL text the user may have partially typed
-    // (the compose box didn't get the paste so it's unchanged — that's fine)
   });
 }
 
@@ -225,6 +236,7 @@ function _buildAttachUI() {
     '<div class="attach-picker-tabs">' +
       '<button class="attach-tab active" data-tab="wiki">'+SVG_WIKI+' Wiki</button>' +
       '<button class="attach-tab" data-tab="stats">'+SVG_STATS+' Stats</button>' +
+      '<button class="attach-tab" data-tab="gallery">'+SVG_GALLERY+' Gallery</button>' +
     '</div>' +
     '<div class="attach-picker-body" id="attach-picker-body"></div>';
 
@@ -349,7 +361,91 @@ function _renderAttachTab(tab) {
         if (e.key === 'Enter') _doStatsLookup();
       });
     }
+  } else if (tab === 'gallery') {
+    body.innerHTML =
+      '<p class="attach-section-hint">Share art you posted on the Gallery.</p>' +
+      '<div class="gal-grid" id="gal-grid"><div class="gal-empty">Loading\u2026</div></div>' +
+      '<div class="gal-links">' +
+        '<a href="'+GALLERY_URL+'upload.html" target="_blank" rel="noopener">Post new art \u2197</a>' +
+        '<a href="'+GALLERY_URL+'" target="_blank" rel="noopener">Open Gallery \u2197</a>' +
+      '</div>';
+    _loadGalleryPicks();
   }
+}
+
+var _galToken = 0;
+function _loadGalleryPicks() {
+  var grid = document.getElementById('gal-grid');
+  if (!grid) return;
+  if (typeof currentUser === 'undefined' || !currentUser) { grid.innerHTML = '<div class="gal-empty">Sign in to attach your art.</div>'; return; }
+  var token = ++_galToken;
+  db.collection('posts').where('uid', '==', currentUser.uid).where('status', '==', 'approved').limit(60).get()
+    .then(function(snap) {
+      if (token !== _galToken || !document.getElementById('gal-grid')) return;
+      var posts = [];
+      snap.forEach(function(d) { var o = d.data(); o.id = d.id; posts.push(o); });
+      posts.sort(function(a, b) { return _tsMs(b.createdAt) - _tsMs(a.createdAt); });
+      if (!posts.length) {
+        grid.innerHTML = '<div class="gal-empty">No approved art yet. Post some on the Gallery and it will show up here once a moderator approves it.</div>';
+        return;
+      }
+      grid.innerHTML = posts.map(function(p) {
+        var src = _galThumb(p.cover || (p.images || [])[0], 240);
+        return '<button type="button" class="gal-item" data-id="'+escAttr(p.id)+'" title="'+escAttr(p.title || '')+'">' +
+          (src ? '<img loading="lazy" src="'+escAttr(src)+'" alt="">' : '') +
+          '<span>'+escHtml(p.title || 'Untitled')+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('.gal-item').forEach(function(btn, i) {
+        btn.addEventListener('click', function() {
+          var p = posts[i];
+          _selectAttachment({ type: 'gallery', data: { postId: p.id, title: p.title || 'Untitled', thumb: _galThumb(p.cover || (p.images || [])[0], 120) } });
+          _closeAttachPicker();
+        });
+      });
+    })
+    .catch(function() {
+      if (token === _galToken && grid) grid.innerHTML = '<div class="gal-empty">Could not load your art. Try again in a moment.</div>';
+    });
+}
+
+// Gallery Embed
+// title, artist and image come from the post itself.
+var _galCache = {};
+function _loadGalleryPost(id) {
+  if (!_galCache[id]) {
+    _galCache[id] = db.collection('posts').doc(id).get()
+      .then(function(d) { return d.exists ? d.data() : null; })
+      .catch(function() { delete _galCache[id]; return null; });
+  }
+  return _galCache[id];
+}
+function _galleryCardInner(id, p) {
+  var link = GALLERY_URL + 'post.html?id=' + encodeURIComponent(id);
+  if (!p || p.status !== 'approved') {
+    return '<div class="gal-info"><div class="gal-title">Art unavailable</div><div class="gal-by">This post was removed or is no longer public.</div></div>';
+  }
+  var src  = _galThumb(p.cover || (p.images || [])[0], 360);
+  var n    = (p.images || []).length;
+  var kind = p.type === 'comic' ? 'Comic \u00b7 ' + n + ' pages' : (n > 1 ? n + ' images' : 'Art');
+  return (src ? '<a class="gal-thumb" href="'+escAttr(link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+escAttr(src)+'" alt="'+escAttr(p.title || '')+'"></a>' : '') +
+    '<div class="gal-info">' +
+      '<div class="gal-title">'+escHtml(p.title || 'Untitled')+'</div>' +
+      '<div class="gal-by">by '+escHtml(p.username || 'Unknown')+' \u00b7 '+escHtml(kind)+'</div>' +
+      '<a class="gal-view" href="'+escAttr(link)+'" target="_blank" rel="noopener">View on Gallery \u2197</a>' +
+    '</div>';
+}
+function _hydrateGallery(root) {
+  root.querySelectorAll('.msg-embed-gallery[data-gallery-id]:not([data-ready])').forEach(function(el) {
+    el.setAttribute('data-ready', '1');
+    var id = el.getAttribute('data-gallery-id');
+    _loadGalleryPost(id).then(function(p) { el.innerHTML = _galleryCardInner(id, p); });
+  });
+}
+function _watchGalleryEmbeds() {
+  var list = document.getElementById('messages-list');
+  if (!list) return;
+  new MutationObserver(function() { _hydrateGallery(list); }).observe(list, { childList: true, subtree: true });
+  _hydrateGallery(list);
 }
 
 async function _doStatsLookup() {
@@ -453,6 +549,11 @@ function _selectAttachment(attachment) {
       '<span class="attach-preview-icon" style="display:flex;align-items:center;color:var(--blue-muted);">'+SVG_WIKI+'</span>' +
       '<span class="attach-preview-label">'+escHtml(attachment.data.label)+' — '+escHtml(attachment.data.slug.replace(/_/g,' '))+'</span>' +
       '<button id="attach-preview-remove" class="reply-cancel" title="Remove">✕</button>';
+  } else if (attachment.type === 'gallery') {
+    preview.innerHTML =
+      (attachment.data.thumb ? '<img src="'+escAttr(attachment.data.thumb)+'" class="attach-preview-img" alt="">' : '') +
+      '<span class="attach-preview-label">Gallery art \u2014 '+escHtml(attachment.data.title)+'</span>' +
+      '<button id="attach-preview-remove" class="reply-cancel" title="Remove">\u2715</button>';
   } else if (attachment.type === 'stats') {
     preview.innerHTML =
       '<img src="ui/icons/pfp/'+escHtml(attachment.data.skin)+'.png" onerror="this.src=\'ui/icons/pfp/default_tank.png\'" class="attach-preview-img" style="image-rendering:pixelated">' +
@@ -527,6 +628,13 @@ function renderAttachment(attachment) {
       '</div>' +
       '<a class="embed-stats-link" href="'+escAttr(statsUrl)+'" target="_blank" rel="noopener">View Full Stats →</a>' +
     '</div>';
+  }
+
+  // ── Gallery art ───
+  if (attachment.type === 'gallery') {
+    var pid = String(attachment.postId || '');
+    if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) return '';
+    return '<div class="msg-embed-gallery" data-gallery-id="'+escAttr(pid)+'"><div class="gal-info"><div class="gal-by">Loading art\u2026</div></div></div>';
   }
 
   return '';

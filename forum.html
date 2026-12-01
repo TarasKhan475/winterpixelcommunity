@@ -10,6 +10,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/forum.css" />
+  <style>
+    /* Gallery attach tab */
+    .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 210px; overflow-y: auto; }
+    .gal-item { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid var(--gray-border); border-radius: 10px; overflow: hidden; background: var(--blue-pale); cursor: pointer; }
+    .gal-item:hover { border-color: var(--blue); }
+    .gal-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gal-item span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; font-weight: 700; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gal-empty { grid-column: 1 / -1; padding: 14px 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--gray-muted); }
+    .gal-links { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; font-weight: 800; }
+    .gal-links a { color: var(--blue-deep); text-decoration: none; }
+    .gal-links a:hover { text-decoration: underline; }
+    /* Gallery embed inside a message */
+    .msg-embed-gallery { display: flex; align-items: center; gap: 12px; max-width: 380px; min-height: 112px; box-sizing: border-box; margin-top: 6px; padding: 8px; background: #fff; border: 1.5px solid var(--gray-border); border-radius: 14px; }
+    .msg-embed-gallery .gal-thumb { flex-shrink: 0; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: var(--blue-pale); display: block; }
+    .msg-embed-gallery .gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .msg-embed-gallery .gal-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .msg-embed-gallery .gal-title { font-weight: 800; font-size: 14px; color: var(--blue-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msg-embed-gallery .gal-by { font-size: 12px; font-weight: 600; color: var(--gray-muted); }
+    .msg-embed-gallery .gal-view { align-self: flex-start; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .msg-embed-gallery .gal-view:hover { background: var(--blue-dark); }
+  </style>
 </head>
 <body>
 
@@ -179,8 +200,8 @@
 <footer class="hub-footer">
   <div class="footer-inner">
     <div class="footer-links">
-      <a href="#">About</a>
-      <a href="#">Contact</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
     <p class="footer-copy">Not affiliated with or endorsed by Winterpixel</p>
   </div>
@@ -222,6 +243,7 @@
 <!-- Account menu -->
 <div class="account-menu" id="account-menu">
   <a href="profile.html" id="profile-link">👤 My Profile</a>
+  <a href="https://winterpixelgallery.netlify.app/" id="gallery-link" target="_blank" rel="noopener">🖼️ My Gallery ↗</a>
   <button class="logout" id="logout-btn">Sign out</button>
 </div>
 

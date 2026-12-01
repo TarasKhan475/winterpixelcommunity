@@ -94,8 +94,13 @@ function initials(u) { return (u||'?').charAt(0).toUpperCase(); }
 function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function escAttr(s) { return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
+// Images in messages must come from the moderated Gallery (attach menu). Set to true to
+// go back to auto-embedding any pasted image link.
+var ALLOW_IMAGE_URLS = false;
+
 function renderText(text) {
   var esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (!ALLOW_IMAGE_URLS) return esc;
   return esc.replace(/https?:\/\/\S+\.(png|jpg|jpeg|gif|webp)(\?\S*)?/gi, function(url){
     var safeUrl = url.replace(/"/g,'%22').replace(/'/g,'%27');
     return '</p><img src="'+safeUrl+'" alt="" loading="lazy" onerror="this.style.display=\'none\'" /><p>';
@@ -664,7 +669,9 @@ function doActualSend(text, attachment) {
           badge:attachment.data.badge, level:attachment.data.level, kills:attachment.data.kills,
           deaths:attachment.data.deaths, wins:attachment.data.wins, played:attachment.data.played,
           kdr:attachment.data.kdr, winrate:attachment.data.winrate, online:attachment.data.online }
-      : null;
+      : attachment.type === 'gallery'
+        ? { type:'gallery', postId:attachment.data.postId }
+        : null;
 
   db.collection('channels').doc(currentChannel).collection('messages').add(msgData)
     .then(function(ref) {
@@ -907,6 +914,8 @@ function onLoggedIn() {
       '<img src="'+currentProfile.pfp+'" alt="" onerror="this.style.display=\'none\'"/>';
   }
   document.getElementById('profile-link').href = 'profile.html?user=' + encodeURIComponent(currentProfile.username);
+  var galLink = document.getElementById('gallery-link');
+  if (galLink) galLink.href = 'https://winterpixelgallery.netlify.app/profile.html?user=' + encodeURIComponent(currentProfile.username);
   listenNotifications(currentUser.uid);
   closeAuthModal();
   if (authResolved && channelMsgMap[currentChannel] && Object.keys(channelMsgMap[currentChannel]).length) {

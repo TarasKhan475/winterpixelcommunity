@@ -280,6 +280,7 @@
 <!-- Account menu -->
 <div class="account-menu" id="bb-account-menu">
   <a href="profile.html" id="bb-profile-link">👤 My Profile</a>
+  <a href="https://winterpixelgallery.netlify.app/" id="bb-gallery-link" target="_blank" rel="noopener">🖼️ My Gallery ↗</a>
   <a href="forum.html">💬 Forum</a>
   <button class="bb-logout" id="bb-logout-btn">Sign out</button>
 </div>
@@ -439,6 +440,8 @@
           }
           document.getElementById('bb-profile-link').href =
             'profile.html?user=' + encodeURIComponent(currentProfile.username);
+          document.getElementById('bb-gallery-link').href =
+            'https://winterpixelgallery.netlify.app/profile.html?user=' + encodeURIComponent(currentProfile.username);
         });
         subscribeNotifications(user.uid);
       } else {
