@@ -1,0 +1,13 @@
+{
+  "name": "Winterpixel Community",
+  "short_name": "PixelCommunity",
+  "description": "The entire Winterpixel community in one place! Games, news, forums, tools, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00c6ff",
+  "icons": [
+    { "src": "ui/favicons/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ui/favicons/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
