@@ -250,13 +250,19 @@
 <!-- ===================== AUTH MODAL ===================== -->
 <div class="modal-overlay" id="auth-modal">
   <div class="modal">
-    <button class="modal-close" id="auth-close">✕</button>
-    <h2 id="auth-title">Welcome back</h2>
-    <p class="modal-sub" id="auth-sub">Sign in to join the community</p>
+    <button class="modal-close" id="auth-close" aria-label="Close">✕</button>
+    <div class="auth-hero">
+      <img class="auth-key" src="ui/pixelkey.png" alt="" onerror="this.style.display='none'" />
+      <div>
+        <h2 id="auth-title">PixelKey</h2>
+        <p class="modal-sub" id="auth-sub">One account for the whole Pixel community.</p>
+      </div>
+    </div>
     <div class="auth-tabs">
       <button class="auth-tab active" data-tab="login">Sign in</button>
       <button class="auth-tab" data-tab="register">Register</button>
     </div>
+    <p class="auth-note" id="auth-note">Made an account on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> or <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>? It works here too, so just sign in.</p>
     <div id="login-form">
       <div class="auth-field">
         <label for="login-username">Username</label>

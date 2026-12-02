@@ -1020,6 +1020,8 @@ function openAuthModal()  { document.getElementById('auth-modal').classList.add(
 function closeAuthModal() { document.getElementById('auth-modal').classList.remove('open'); }
 function showAuthError(form, msg) { var el=document.getElementById(form+'-error'); el.textContent=msg; el.classList.add('visible'); }
 
+var AUTH_NOTE_LOGIN    = 'Made an account on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> or <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>? It works here too, so just sign in.';
+var AUTH_NOTE_REGISTER = 'Your new account also works on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> and <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>. Usernames are first come, first served.';
 document.getElementById('auth-close').addEventListener('click', closeAuthModal);
 document.getElementById('auth-modal').addEventListener('click', function(e){ if(e.target===this) closeAuthModal(); });
 document.querySelectorAll('.auth-tab').forEach(function(tab) {
@@ -1029,8 +1031,7 @@ document.querySelectorAll('.auth-tab').forEach(function(tab) {
     var isLogin = tab.dataset.tab==='login';
     document.getElementById('login-form').style.display    = isLogin?'block':'none';
     document.getElementById('register-form').style.display = isLogin?'none':'block';
-    document.getElementById('auth-title').textContent = isLogin?'Welcome back':'Create account';
-    document.getElementById('auth-sub').textContent   = isLogin?'Sign in to join the community':'Username is first come, first served';
+    document.getElementById('auth-note').innerHTML = isLogin ? AUTH_NOTE_LOGIN : AUTH_NOTE_REGISTER;
   });
 });
 document.getElementById('open-auth-btn').addEventListener('click', openAuthModal);

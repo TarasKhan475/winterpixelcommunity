@@ -288,14 +288,20 @@
 <!-- Auth modal -->
 <div class="modal-overlay" id="bb-auth-modal">
   <div class="modal">
-    <button class="modal-close" id="bb-auth-close">✕</button>
-    <h2 id="bb-auth-title">Welcome back</h2>
-    <p class="modal-sub" id="bb-auth-sub">Sign in to join the community</p>
+    <button class="modal-close" id="bb-auth-close" aria-label="Close">✕</button>
+    <div class="auth-hero">
+      <img class="auth-key" src="ui/pixelkey.png" alt="" onerror="this.style.display='none'" />
+      <div>
+        <h2 id="bb-auth-title">PixelKey</h2>
+        <p class="modal-sub" id="bb-auth-sub">One account for the whole Pixel community.</p>
+      </div>
+    </div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" data-bbtab="login">Sign in</button>
       <button class="auth-tab" data-bbtab="register">Register</button>
     </div>
+    <p class="auth-note" id="bb-auth-note">Made an account on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> or <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>? It works here too, so just sign in.</p>
 
     <div id="bb-login-form">
       <div class="auth-field">
@@ -518,6 +524,8 @@
     });
 
     // ---- Auth tabs ----
+    var AUTH_NOTE_LOGIN    = 'Made an account on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> or <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>? It works here too, so just sign in.';
+    var AUTH_NOTE_REGISTER = 'Your new account also works on <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">WPGallery</a> and <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">Chaos Clan</a>.';
     document.querySelectorAll('[data-bbtab]').forEach(function(tab) {
       tab.addEventListener('click', function() {
         document.querySelectorAll('[data-bbtab]').forEach(function(t) { t.classList.remove('active'); });
@@ -525,10 +533,7 @@
         var isLogin = tab.dataset.bbtab === 'login';
         document.getElementById('bb-login-form').style.display    = isLogin ? 'block' : 'none';
         document.getElementById('bb-register-form').style.display = isLogin ? 'none'  : 'block';
-        document.getElementById('bb-auth-title').textContent = isLogin ? 'Welcome back' : 'Create account';
-        document.getElementById('bb-auth-sub').textContent   = isLogin
-          ? 'Sign in to join the community'
-          : 'Username is first come, first served';
+        document.getElementById('bb-auth-note').innerHTML = isLogin ? AUTH_NOTE_LOGIN : AUTH_NOTE_REGISTER;
       });
     });
 
