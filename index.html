@@ -660,7 +660,7 @@
           <span class="dir-chevron">›</span>
         </button>
         <div class="game-links">
-          <span class="game-link-unavail">🚫 Currently unavailable</span>
+          <span class="game-link-unavail">Currently unavailable</span>
           <a href="https://www.reddit.com/r/MoonRockMiners/" class="game-link" target="_blank" rel="noopener">Reddit</a>
         </div>
       </div>
@@ -852,9 +852,13 @@ filterMiniGallery();
 function escHTML(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-function safeUrl(u) {
+
+function safeImgUrl(u) {
   u = String(u || '').trim();
-  return /^https?:\/\//i.test(u) ? u : null;
+  if (!u) return null;
+  if (/^data:image\/(png|jpe?g|gif|webp|avif);/i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.\-]*:/i.test(u)) return /^https?:/i.test(u) ? u : null;
+  return u;
 }
 /* Name matches rank first, then description matches, then fuzzy (name only, 3+ chars) */
 function searchScore(name, sub, q) {
@@ -982,7 +986,7 @@ function searchScore(name, sub, q) {
   input.addEventListener('focus', function() { if (input.value.trim()) showResults(input.value); });
 })();
 
-/* Forum preview — waits for Firebase from bottom-bar-loader */
+/* Forum preview waits for Firebase from bottom-bar-loader */
 (function() {
   var CHANNELS = { 'general': 'General', 'rocket-bot-royale': 'RBR', 'goober-dash': 'Goober Dash', 'bugs': 'Bugs', 'highlights': 'Highlights' };
   var MAX_TRIES = 40;   // 40 x 300ms = ~12s, then give up and show a message
@@ -1039,7 +1043,7 @@ function searchScore(name, sub, q) {
         // Everything below comes from user-written data, so it is escaped before it touches innerHTML.
         var plain = String(m.text || '').replace(/<[^>]*>/g, '');
         var short = plain.length > 80 ? plain.slice(0, 80) + '\u2026' : plain;
-        var pfp = safeUrl(m.pfp);
+        var pfp = safeImgUrl(m.pfp);
         var name = String(m.username || '?');
         var av = pfp ? '<img loading="lazy" decoding="async" src="' + escHTML(pfp) + '" alt="" onerror="this.style.display=\'none\'"/>' : escHTML(name.charAt(0).toUpperCase());
         return '<a class="fp-msg" href="forum.html?ch=' + encodeURIComponent(m.channel) + '">' +
@@ -1053,7 +1057,7 @@ function searchScore(name, sub, q) {
   setTimeout(tryInit, 400);
 })();
 
-/* Community hub: search */
+/* Community search hub */
 (function() {
   var cards = document.querySelectorAll('#hub-grid .site-card');
   var input = document.getElementById('hub-search');
@@ -1076,13 +1080,9 @@ function searchScore(name, sub, q) {
 
 /* Jellycade live player counts */
 (function() {
-  // Jellycade's public live player count endpoint. Response: { counts: { slug: number, ... }, total, asOf }
-  // Accepts: { "goober-dash": 42, ... }  |  { "goober-dash": { "players": 42 } }  |
-  //          [ { "slug": "goober-dash", "players": 42 }, ... ]
-  // Jellycade blocks direct browser requests (CORS), so we go through our own Netlify function.
   var JC_COUNTS_URL = '/.netlify/functions/player-counts';
-  var REFRESH_MS = 120000;     // refresh every 2 minutes
-  var MAX_REFRESHES = 5;       // stop after 5 refreshes (~10 minutes) on one page load to save function requests
+  var REFRESH_MS = 120000;
+  var MAX_REFRESHES = 5;
   var refreshes = 0;
 
   var badges = document.querySelectorAll('.jc-live[data-jc-game]');
