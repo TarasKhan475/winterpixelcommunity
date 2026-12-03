@@ -1,5 +1,3 @@
-// Netlify function: /.netlify/functions/player-counts
-// Fetches Jellycade's live counts server-side so the browser never hits a CORS block.
 exports.handler = async function () {
   try {
     const res = await fetch('https://jellycade.com/api/player-counts');
