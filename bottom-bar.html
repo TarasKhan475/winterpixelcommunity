@@ -368,6 +368,22 @@
       return Math.floor(diff/86400000) + 'd ago';
     }
 
+    var GALLERY_URL   = 'https://winterpixelgallery.netlify.app/';
+    var replyNotifs   = [];
+    var galleryNotifs = [];
+    var unsubGallery  = null;
+
+    function notifMs(n) {
+      return n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().getTime()
+           : (typeof n.createdAt === 'number' ? n.createdAt : Date.now());
+    }
+
+    function allNotifs() {
+      return replyNotifs.concat(galleryNotifs)
+        .sort(function(a, b) { return notifMs(b) - notifMs(a); })
+        .slice(0, 30);
+    }
+
     function renderNotifications(notifs) {
       var list = document.getElementById('bb-notif-list');
       if (!notifs.length) {
@@ -375,12 +391,21 @@
         return;
       }
       list.innerHTML = notifs.map(function(n) {
+        var ts = notifMs(n);
+        if (n._src === 'gallery') {
+          var href = n.postId ? GALLERY_URL + 'post.html?id=' + encodeURIComponent(n.postId) : GALLERY_URL;
+          return '<a class="notif-item' + (n.read ? '' : ' unread') + '" data-id="' + n.id + '" data-src="gallery" href="' + href + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">' +
+            '<div class="notif-item-avatar">🖼️</div>' +
+            '<div class="notif-item-text">' +
+              '<div class="notif-item-name">' + escHtml(n.text || 'New activity on the Gallery') + '</div>' +
+              '<div class="notif-item-time">Gallery · ' + timeAgo(ts) + '</div>' +
+            '</div>' +
+          '</a>';
+        }
         var text = n.type === 'reply'
           ? '<strong style="color:white;">' + escHtml(n.fromUser || 'Someone') + '</strong> replied: ' + escHtml(n.preview || '')
           : escHtml(n.preview || 'New notification');
-        var ts = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().getTime()
-               : (typeof n.createdAt === 'number' ? n.createdAt : Date.now());
-        return '<div class="notif-item' + (n.read ? '' : ' unread') + '" data-id="' + n.id + '">' +
+        return '<div class="notif-item' + (n.read ? '' : ' unread') + '" data-id="' + n.id + '" data-src="reply">' +
           '<div class="notif-item-avatar">' + (n.type === 'reply' ? '↩' : '🔔') + '</div>' +
           '<div class="notif-item-text">' +
             '<div class="notif-item-name">' + text + '</div>' +
@@ -388,9 +413,6 @@
           '</div>' +
         '</div>';
       }).join('');
-
-      // Mark all as read when panel is open
-      if (notifOpen) markNotifsRead(notifs);
     }
 
     function markNotifsRead(notifs) {
@@ -399,34 +421,49 @@
       var batch = db.batch();
       unread.forEach(function(n) {
         batch.update(
-          db.collection('users').doc(currentUser.uid).collection('notifications').doc(n.id),
+          db.collection('users').doc(currentUser.uid).collection(n._src === 'gallery' ? 'galleryNotifications' : 'notifications').doc(n.id),
           { read: true }
         );
       });
       batch.commit().catch(function(){});
     }
 
+    function refreshNotifs() {
+      var notifs = allNotifs();
+      var unreadCount = notifs.filter(function(n){ return !n.read; }).length;
+      var countEl = document.getElementById('bb-notif-count');
+      if (unreadCount > 0) {
+        countEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
+        countEl.style.display = 'flex';
+      } else {
+        countEl.style.display = 'none';
+      }
+      renderNotifications(notifs);
+      if (notifOpen) markNotifsRead(notifs);
+    }
+
     function subscribeNotifications(uid) {
-      if (unsubNotif) { unsubNotif(); unsubNotif = null; }
-      unsubNotif = db.collection('users').doc(uid).collection('notifications')
+      if (unsubNotif)   { unsubNotif();   unsubNotif = null; }
+      if (unsubGallery) { unsubGallery(); unsubGallery = null; }
+      var userDoc = db.collection('users').doc(uid);
+      unsubNotif = userDoc.collection('notifications')
         .orderBy('createdAt', 'desc').limit(20)
         .onSnapshot(function(snap) {
-          var notifs = [];
+          replyNotifs = [];
           snap.forEach(function(doc) {
-            notifs.push(Object.assign({ id: doc.id }, doc.data()));
+            replyNotifs.push(Object.assign({ id: doc.id, _src: 'reply' }, doc.data()));
           });
-          var unreadCount = notifs.filter(function(n){ return !n.read; }).length;
-          var countEl = document.getElementById('bb-notif-count');
-          if (unreadCount > 0) {
-            countEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
-            countEl.style.display = 'flex';
-          } else {
-            countEl.style.display = 'none';
-          }
-          renderNotifications(notifs);
-          // If panel is open, mark as read immediately
-          if (notifOpen) markNotifsRead(notifs);
+          refreshNotifs();
         }, function(e) { console.warn('Notif listener:', e.message); });
+      unsubGallery = userDoc.collection('galleryNotifications')
+        .orderBy('createdAt', 'desc').limit(20)
+        .onSnapshot(function(snap) {
+          galleryNotifs = [];
+          snap.forEach(function(doc) {
+            galleryNotifs.push(Object.assign({ id: doc.id, _src: 'gallery' }, doc.data()));
+          });
+          refreshNotifs();
+        }, function(e) { console.warn('Gallery notif listener:', e.message); });
     }
 
     function fakeEmail(u) { return u.toLowerCase() + '@winterpixel.community.local'; }
@@ -453,6 +490,8 @@
       } else {
         currentProfile = null;
         if (unsubNotif) { unsubNotif(); unsubNotif = null; }
+        if (unsubGallery) { unsubGallery(); unsubGallery = null; }
+        replyNotifs = []; galleryNotifs = [];
         document.getElementById('bb-signin-btn').style.display   = 'block';
         document.getElementById('bb-account-pill').style.display = 'none';
         document.getElementById('bb-notif-count').style.display  = 'none';
@@ -468,25 +507,13 @@
       document.getElementById('bb-notif-modal').classList.toggle('open', notifOpen);
       accountOpen = false;
       document.getElementById('bb-account-menu').classList.remove('open');
-      // Mark as read when opening
-      if (notifOpen && currentUser) {
-        var items = document.querySelectorAll('#bb-notif-list .notif-item');
-        var toMark = [];
-        items.forEach(function(el) {
-          if (el.classList.contains('unread')) toMark.push(el.dataset.id);
-        });
-        if (toMark.length) {
-          var batch = db.batch();
-          toMark.forEach(function(id) {
-            batch.update(
-              db.collection('users').doc(currentUser.uid).collection('notifications').doc(id),
-              { read: true }
-            );
-          });
-          batch.commit().catch(function(){});
-        }
-      }
+      if (notifOpen && currentUser) markNotifsRead(allNotifs());
     });
+
+    // ---- Page views ----
+    var pvScript = document.createElement('script');
+    pvScript.src = 'js/pageviews.js';
+    document.body.appendChild(pvScript);
 
     // ---- Account pill ----
     document.getElementById('bb-account-pill').addEventListener('click', function(e) {

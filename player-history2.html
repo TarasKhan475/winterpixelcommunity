@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Player Activity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .ph-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ph-title { font-size: 26px; font-weight: 800; color: var(--blue-deep); margin: 0; line-height: 1.15; }
+    .ph-sub { font-size: 14px; font-weight: 600; color: var(--gray-muted); margin: 2px 0 0; }
+    .ph-sub b { color: var(--blue-deep); font-weight: 800; }
+    .ph-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ph-ranges, .ph-modes { display: flex; gap: 6px; }
+    .ph-range, .ph-toggle, .ph-mode {
+      padding: 5px 14px; background: white; color: var(--blue-deep);
+      border: 1.5px solid var(--gray-border); border-radius: 999px;
+      font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: border-color var(--transition);
+    }
+    .ph-range:hover, .ph-toggle:hover, .ph-mode:hover { border-color: var(--blue); }
+    .ph-range.active, .ph-mode.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .ph-toggle.active { background: #1E3A8A; border-color: #1E3A8A; color: white; }
+    .ph-card { background: white; border: 1.5px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px; }
+    .ph-chart-wrap { position: relative; height: 440px; }
+    .ph-state { text-align: center; padding: 90px 16px; font-size: 14px; font-weight: 600; color: var(--gray-muted); }
+    @media (max-width: 600px) { .ph-chart-wrap { height: 340px; } .ph-card { padding: 12px 8px; } }
+  </style>
+</head>
+<body>
+<main class="page-wrap">
+
+  <div class="ph-head">
+    <div>
+      <h1 class="ph-title" id="ph-title">Player Activity</h1>
+      <p class="ph-sub" id="ph-sub">&nbsp;</p>
+    </div>
+    <div class="ph-controls">
+      <div class="ph-modes" id="ph-modes">
+        <button class="ph-mode active" data-mode="players">Players</button>
+        <button class="ph-mode" data-mode="views">Views</button>
+      </div>
+      <button class="ph-toggle" id="ph-total" type="button" aria-pressed="false">Total</button>
+      <div class="ph-ranges" id="ph-ranges">
+        <button class="ph-range active" data-range="24h">24h</button>
+        <button class="ph-range" data-range="7d">7d</button>
+        <button class="ph-range" data-range="30d">30d</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ph-card">
+    <div class="ph-chart-wrap" id="ph-wrap"><canvas id="ph-canvas"></canvas></div>
+    <div class="ph-state" id="ph-state">Loading…</div>
+  </div>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+  var firebaseConfig = {
+    apiKey:            "AIzaSyDyrbOkMUrDcXmeE3WlwNrWbkOVNg-UGEg",
+    authDomain:        "winterpixelcommunity.firebaseapp.com",
+    projectId:         "winterpixelcommunity",
+    storageBucket:     "winterpixelcommunity.firebasestorage.app",
+    messagingSenderId: "590927242514",
+    appId:             "1:590927242514:web:d99b37ff6ad67f1b83ffcb"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+
+  // Fixed colour per game so colours never shift between ranges
+  var GAMES = {
+    'rocket-bot-royale': ['Rocket Bot Royale', '#F4695F'],
+    'goober-dash':       ['Goober Dash',       '#1AA7EC'],
+    'goober-royale':     ['Goober Royale',     '#8E7CF3'],
+    'goober-world':      ['Goober World',      '#3DBE74'],
+    'broski':            ['Broski',            '#F2A413'],
+    'goober-shot':       ['Goober Shot',       '#EE6FB4'],
+    'chainedup':         ['Chained Up',        '#64748B'],
+    'goober-battle':     ['Goober Battle',     '#0EA5A4'],
+    'goobergolf':        ['Goober Golf',       '#A3C93A'],
+    'livepool2':         ['Rackus',            '#5B6CE0'],
+    'tilt-to-live':      ['Tilt To Live',      '#B4533C']
+  };
+  var RANGES = { '24h': 24 * 3600e3, '7d': 7 * 24 * 3600e3, '30d': 30 * 24 * 3600e3 };
+  var GAP_MS = 20 * 60 * 1000;   // gaps longer than this are drawn as a dashed line (no data recorded)
+
+  var css = getComputedStyle(document.documentElement);
+  var INK = (css.getPropertyValue('--blue-deep') || '').trim() || '#0F2A5C';
+  var FONT = '"Baloo 2", system-ui, sans-serif';
+  var chart = null, current = '24h', token = 0, showTotal = false, cache = null, mode = 'players';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmt(ms, withDate) {
+    var d = new Date(ms), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return withDate ? (d.getMonth() + 1) + '/' + d.getDate() + ' ' + t : t;
+  }
+  var PAGES = { index: 'Home', news: 'News', forum: 'Forum', tools: 'Tools', gallery: 'Gallery', about: 'About', contact: 'Contact', profile: 'Profile' };
+  var PAGE_COLORS = ['#1AA7EC', '#F4695F', '#3DBE74', '#F2A413', '#8E7CF3', '#EE6FB4', '#0EA5A4', '#5B6CE0', '#A3C93A', '#B4533C', '#64748B'];
+  function pageColor(key) {
+    var i = Object.keys(PAGES).indexOf(key);
+    if (i < 0) { i = 0; for (var k = 0; k < key.length; k++) i += key.charCodeAt(k); }
+    return PAGE_COLORS[i % PAGE_COLORS.length];
+  }
+  function nameOf(slug) {
+    if (mode === 'views') return PAGES[slug] || (slug.charAt(0).toUpperCase() + slug.slice(1));
+    return GAMES[slug] ? GAMES[slug][0] : slug;
+  }
+  function colorOf(slug) {
+    if (mode === 'views') return pageColor(slug);
+    return GAMES[slug] ? GAMES[slug][1] : '#7C3AED';
+  }
+  function gapMs() { return mode === 'views' ? 36 * 3600e3 : GAP_MS; }
+  function pointLabel(ms) { var d = new Date(ms); return mode === 'views' ? (d.getMonth() + 1) + '/' + d.getDate() : fmt(ms, true); }
+  function dayId(ms) { return new Date(ms).toISOString().slice(0, 10); }
+
+  function lastValue(ds) {
+    for (var k = ds.data.length - 1; k >= 0; k--) if (ds.data[k].y !== null) return ds.data[k].y;
+    return null;
+  }
+
+  // Space on the right of the chart for the end-of-line labels
+  var mctx = document.createElement('canvas').getContext('2d');
+  function rightPadding(c) {
+    mctx.font = '800 12px ' + FONT;
+    var max = 0;
+    c.data.datasets.forEach(function (ds) {
+      max = Math.max(max, mctx.measureText(ds.label + '  ' + (lastValue(ds) || 0).toLocaleString()).width);
+    });
+    return Math.round(Math.min(max + 30, (c.canvas.parentNode.clientWidth || 600) * 0.4));
+  }
+
+  var crosshair = {
+    id: 'crosshair',
+    beforeDatasetsDraw: function (c) {
+      var act = c.tooltip && c.tooltip.getActiveElements ? c.tooltip.getActiveElements() : [];
+      if (!act.length) return;
+      var x = act[0].element.x, a = c.chartArea, g = c.ctx;
+      g.save(); g.strokeStyle = 'rgba(30,58,138,.25)'; g.lineWidth = 1; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(x, a.top); g.lineTo(x, a.bottom); g.stroke(); g.restore();
+    }
+  };
+
+  // Each line is named (with its latest count) right where it ends; labels are nudged apart so they never overlap
+  var endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw: function (c) {
+      var g = c.ctx, a = c.chartArea, items = [];
+      c.data.datasets.forEach(function (ds, i) {
+        var v = lastValue(ds), el = null;
+        if (v === null) return;
+        var meta = c.getDatasetMeta(i);
+        for (var k = ds.data.length - 1; k >= 0; k--) if (ds.data[k].y !== null) { el = meta.data[k]; break; }
+        if (el) items.push({ px: el.x, y: el.y, ly: el.y, color: ds.borderColor, name: ds.label, value: v.toLocaleString() });
+      });
+      if (!items.length) return;
+      var GAP = 15;
+      items.sort(function (p, q) { return p.y - q.y; });
+      for (var i = 1; i < items.length; i++) if (items[i].ly - items[i - 1].ly < GAP) items[i].ly = items[i - 1].ly + GAP;
+      var over = items[items.length - 1].ly - (a.bottom + 4);
+      if (over > 0) {
+        items[items.length - 1].ly -= over;
+        for (var j = items.length - 2; j >= 0; j--) if (items[j].ly > items[j + 1].ly - GAP) items[j].ly = items[j + 1].ly - GAP;
+      }
+      var tx = a.right + 16, room = c.width - tx - 2;
+      g.save(); g.textBaseline = 'middle'; g.textAlign = 'left';
+      items.forEach(function (it) {
+        g.font = '800 12px ' + FONT;
+        var vw = g.measureText('  ' + it.value).width, name = it.name;
+        g.font = '700 12px ' + FONT;
+        while (name.length > 3 && g.measureText(name).width + vw > room) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+        g.fillStyle = it.color; g.beginPath(); g.arc(a.right + 8, it.ly, 3.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = INK; g.fillText(name, tx, it.ly);
+        var nw = g.measureText(name).width;
+        g.font = '800 12px ' + FONT; g.fillStyle = it.color;
+        g.fillText('  ' + it.value, tx + nw, it.ly);
+      });
+      g.restore();
+    }
+  };
+
+  function points(rows, getY) {
+    return rows.map(function (r) { return { x: r.t, y: getY(r) }; });
+  }
+
+  // Round clock-time ticks (:00/:30, every few hours, or midnights) so the axis reads like a real timeline
+  var tickStep = 3600e3;
+  function niceTicks(min, max) {
+    var H = 3600e3, span = max - min, steps = [0.5, 1, 2, 3, 6, 12, 24, 48, 96].map(function (h) { return h * H; });
+    tickStep = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= 7) { tickStep = steps[i]; break; }
+    var d = new Date(min);
+    if (tickStep < H) d.setMinutes(Math.floor(d.getMinutes() / 30) * 30, 0, 0); else d.setMinutes(0, 0, 0);
+    if (tickStep >= 24 * H) d.setHours(0);
+    var t = d.getTime(), out = [];
+    while (t < min) t += tickStep < H ? tickStep : (tickStep >= 24 * H ? tickStep : H);
+    if (tickStep >= H && tickStep < 24 * H) while (new Date(t).getHours() % (tickStep / H) !== 0) t += H;
+    for (; t <= max; t += tickStep) out.push(t);
+    return out;
+  }
+  function tickLabel(v) {
+    var d = new Date(v);
+    if (tickStep >= 24 * 3600e3 || (d.getHours() === 0 && d.getMinutes() === 0)) return (d.getMonth() + 1) + '/' + d.getDate();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  // A small tick along the bottom for every snapshot that exists in the database
+  var snapshotTimes = [];
+  var rug = {
+    id: 'rug',
+    afterDatasetsDraw: function (c) {
+      var a = c.chartArea, g = c.ctx, sx = c.scales.x;
+      g.save(); g.strokeStyle = 'rgba(26,167,236,.6)'; g.lineWidth = 1.5; g.beginPath();
+      snapshotTimes.forEach(function (t) { var x = Math.round(sx.getPixelForValue(t)) + 0.5; g.moveTo(x, a.bottom - 7); g.lineTo(x, a.bottom); });
+      g.stroke(); g.restore();
+    }
+  };
+
+  function draw(rows, since) {
+    cache = { rows: rows, since: since };
+    var seen = {};
+    rows.forEach(function (r) { Object.keys(r.counts).forEach(function (k) { seen[k] = true; }); });   // include games at 0 too
+    var slugs = Object.keys(seen);
+    var last = rows[rows.length - 1];
+    var small = rows.length <= 30;
+
+    if (mode === 'views') {
+      var sum = rows.reduce(function (n, r) { return n + (r.total || 0); }, 0);
+      $('ph-sub').innerHTML = '<b>' + (last.total || 0).toLocaleString() + '</b> views on ' + pointLabel(last.t) + ' · ' + sum.toLocaleString() + ' in this range';
+    } else {
+      $('ph-sub').innerHTML = '<b>' + (last.total || 0).toLocaleString() + '</b> playing now · ' + rows.length.toLocaleString() + ' snapshots · updated ' + fmt(last.t, current !== '24h');
+    }
+    if (!slugs.length) { showState('Nobody was playing in this range.'); $('ph-sub').innerHTML = '<b>0</b> playing now · ' + rows.length.toLocaleString() + ' snapshots · updated ' + fmt(last.t, current !== '24h'); return; }
+
+    snapshotTimes = rows.map(function (r) { return r.t; });
+    var dots = rows.length <= 150;
+    var datasets = slugs.map(function (slug) {
+      return {
+        label: nameOf(slug), data: points(rows, function (r) { return r.counts[slug] || 0; }),
+        borderColor: colorOf(slug), backgroundColor: colorOf(slug),
+        pointBackgroundColor: colorOf(slug), pointBorderColor: '#fff', pointBorderWidth: 1.5,
+        borderWidth: 2, tension: 0, clip: false,
+        pointRadius: dots ? 3.5 : 0, pointHoverRadius: 5,
+        segment: { borderDash: function (ctx) { return ctx.p1.parsed.x - ctx.p0.parsed.x > gapMs() ? [5, 5] : undefined; } }
+      };
+    });
+
+    if (showTotal) {
+      datasets.unshift({
+        label: 'Total', data: points(rows, function (r) { return r.total || 0; }),
+        borderColor: '#1E3A8A', backgroundColor: '#1E3A8A',
+        pointBackgroundColor: '#1E3A8A', pointBorderColor: '#fff', pointBorderWidth: 1.5,
+        borderWidth: 3, tension: 0, clip: false, order: 1,
+        pointRadius: dots ? 3.5 : 0, pointHoverRadius: 5,
+        segment: { borderDash: function (ctx) { return ctx.p1.parsed.x - ctx.p0.parsed.x > gapMs() ? [5, 5] : undefined; } }
+      });
+    }
+
+    var span = last.t - rows[0].t, padT = mode === 'views' ? 12 * 3600e3 : Math.max(span * 0.04, 10 * 60e3);
+    var xmin = mode === 'views' ? rows[0].t - padT : Math.max(since, rows[0].t - padT), xmax = last.t + padT;
+    if (xmax - xmin < 3600e3) { xmin = last.t - 1800e3; xmax = last.t + 1800e3; }
+
+    $('ph-state').style.display = 'none'; $('ph-wrap').style.display = '';
+    if (chart) chart.destroy();
+    Chart.defaults.font.family = FONT;
+    chart = new Chart($('ph-canvas'), {
+      type: 'line',
+      data: { datasets: datasets },
+      plugins: [crosshair, rug, endLabels],
+      options: {
+        responsive: true, maintainAspectRatio: false, parsing: false, animation: false,
+        layout: { padding: { right: 100, top: 8 } },
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { type: 'linear', min: xmin, max: xmax, grid: { display: false }, border: { color: '#E8EEF8' },
+               afterBuildTicks: function (sc) { sc.ticks = niceTicks(sc.min, sc.max).map(function (v) { return { value: v }; }); },
+               ticks: { color: '#64748B', autoSkip: false, maxRotation: 0, font: { size: 12, weight: 600 }, callback: function (v) { return tickLabel(v); } } },
+          y: { beginAtZero: true, grace: '8%', grid: { color: '#EEF2FA' }, border: { display: false },
+               ticks: { color: '#64748B', precision: 0, padding: 8, font: { size: 12, weight: 600 } } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff', titleColor: INK, bodyColor: '#334155', borderColor: '#D6E4FF', borderWidth: 1.5,
+            padding: 12, cornerRadius: 12, boxPadding: 4, usePointStyle: true,
+            titleFont: { weight: 800, size: 13 }, bodyFont: { weight: 700, size: 12 },
+            itemSort: function (p, q) { return q.parsed.y - p.parsed.y; },
+            filter: function (item) { return item.parsed.y !== null; },
+            callbacks: {
+              title: function (items) { return items.length ? pointLabel(items[0].parsed.x) : ''; },
+              label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString(); }
+            }
+          }
+        }
+      }
+    });
+    chart.options.layout.padding.right = rightPadding(chart);
+    chart.update();
+  }
+
+  function showState(msg) {
+    if (chart) { chart.destroy(); chart = null; }
+    $('ph-wrap').style.display = 'none';
+    $('ph-state').textContent = msg; $('ph-state').style.display = '';
+  }
+
+  function load(key) {
+    var my = ++token;
+    current = key;
+    var since = Date.now() - RANGES[key];
+    showState('Loading…');
+    var query = mode === 'views'
+      ? db.collection('pageViews').orderBy(firebase.firestore.FieldPath.documentId()).startAt(dayId(since))
+      : db.collection('playerCountHistory').where('t', '>=', firebase.firestore.Timestamp.fromMillis(since)).orderBy('t');
+    query.get()
+      .then(function (snap) {
+        if (my !== token) return;
+        var rows = [];
+        snap.forEach(function (doc) {
+          var d = doc.data();
+          if (mode === 'views') {
+            var y = doc.id.split('-');
+            var counts = {};
+            Object.keys(d).forEach(function (k) { if (k.indexOf('p_') === 0) counts[k.slice(2)] = d[k] || 0; });
+            rows.push({ t: new Date(+y[0], +y[1] - 1, +y[2]).getTime(), total: d.views || 0, counts: counts });
+          } else if (d.t && d.t.toMillis) {
+            rows.push({ t: d.t.toMillis(), total: d.total || 0, counts: d.counts || {} });
+          }
+        });
+        if (!rows.length) { $('ph-sub').innerHTML = '&nbsp;'; showState(mode === 'views' ? 'No page views recorded in this range yet.' : 'No snapshots in this range yet.'); return; }
+        draw(rows, since);
+      })
+      .catch(function (err) {
+        if (my !== token) return;
+        console.warn('History failed:', err);
+        showState('Could not load data (' + (err && err.code ? err.code : 'error') + '). Check the Firestore rules for ' + (mode === 'views' ? 'pageViews' : 'playerCountHistory') + '.');
+      });
+  }
+
+  $('ph-ranges').addEventListener('click', function (e) {
+    var b = e.target.closest('.ph-range');
+    if (!b) return;
+    document.querySelectorAll('.ph-range').forEach(function (x) { x.classList.toggle('active', x === b); });
+    load(b.dataset.range);
+  });
+
+  $('ph-modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.ph-mode');
+    if (!b || b.dataset.mode === mode) return;
+    mode = b.dataset.mode;
+    document.querySelectorAll('.ph-mode').forEach(function (x) { x.classList.toggle('active', x === b); });
+    $('ph-title').textContent = mode === 'views' ? 'Page Views' : 'Player Activity';
+    document.querySelector('.ph-range[data-range="24h"]').style.display = mode === 'views' ? 'none' : '';
+    if (mode === 'views' && current === '24h') current = '7d';
+    document.querySelectorAll('.ph-range').forEach(function (x) { x.classList.toggle('active', x.dataset.range === current); });
+    load(current);
+  });
+
+  $('ph-total').addEventListener('click', function () {
+    showTotal = !showTotal;
+    this.classList.toggle('active', showTotal);
+    this.setAttribute('aria-pressed', showTotal);
+    if (cache) draw(cache.rows, cache.since);
+  });
+
+  var rz;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { if (chart) { chart.options.layout.padding.right = rightPadding(chart); chart.update(); } }, 150);
+  });
+
+  load(current);
+})();
+</script>
+</body>
+</html>
