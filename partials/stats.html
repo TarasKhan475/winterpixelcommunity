@@ -134,37 +134,27 @@
     background: rgba(0,0,0,0.5); border-radius: 6px; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; color: #fff;
   }
 
-  /* Compare: up to 4 players, with row + column lines so each number lines up with its stat */
-  .sv-cmp { --n: 2; --col: 100px; --line: rgba(255,255,255,0.22); overflow: clip; }
-  .sv-cmp-head, .sv-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), var(--col)); align-items: stretch; padding: 0 14px; }
+  /* Compare */
+  .sv-cmp { --n: 2; }
+  .sv-cmp-head, .sv-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), 100px); gap: 6px; align-items: center; padding: 0 14px; }
+  .sv-cmp { overflow: clip; }
   .sv-cmp-head {
-    position: sticky; top: 62px; z-index: 2; background: rgba(0,0,0,0.6);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--tan); border-radius: 15px 15px 0 0;
+    position: sticky; top: 62px; z-index: 2; padding-top: 10px; padding-bottom: 10px;
+    background: rgba(0,0,0,0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--tan); border-radius: 15px 15px 0 0;
   }
-  .sv-cmp-head span { padding: 10px 4px 8px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 3px solid transparent; }
-  .sv-cmp-head span.p { border-bottom-color: var(--pc); }
-  .sv-cmp-head span.p::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--pc); vertical-align: 1px; }
-  .sv-cmp-row { border-top: 1px solid var(--line); }
-  .sv-cmp-row:nth-child(even) { background: rgba(255,255,255,0.06); }
-  .sv-cmp-row:hover { background: rgba(255,255,255,0.14); }
-  .sv-cmp-row .l { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px 8px 0; }
-  .sv-cmp-row .v { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 4px; }
-  .sv-cmp-row .v, .sv-cmp-head span.p { border-left: 1px solid var(--line); }
-  .sv-cmp-head span.p { border-left-color: var(--line); }
+  .sv-cmp-head span { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv-cmp-row { padding-top: 6px; padding-bottom: 6px; border-top: 2px solid #4B2E16; }
+  .sv-cmp-row .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sv-cmp-row .v { text-align: center; border-radius: 6px; padding: 1px 4px; }
   .sv-cmp-row .v.win { background: rgba(140,255,140,0.3); }
 
   @media (max-width: 600px) {
-    .sv-cmp { --col: 76px; }
-    .sv-cmp-head, .sv-cmp-row { padding: 0 8px; }
+    .sv-cmp-head, .sv-cmp-row { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 76px); padding: 0 8px; gap: 4px; }
     /* 3-4 players: stat name gets its own line, the numbers share the row below in equal columns */
     .sv-cmp.many .sv-cmp-head, .sv-cmp.many .sv-cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
     .sv-cmp.many .sv-cmp-head > span:first-child { display: none; }
-    .sv-cmp.many .sv-cmp-head span.p { font-size: 13px; padding: 8px 2px 6px; }
-    .sv-cmp.many .sv-cmp-head span.p::before { display: none; }
-    .sv-cmp.many .sv-cmp-head span.p:nth-child(2), .sv-cmp.many .sv-cmp-row .l + .v { border-left: 0; }
-    .sv-cmp.many .sv-cmp-row .l { grid-column: 1 / -1; padding: 8px 0 2px; }
-    .sv-cmp.many .sv-cmp-row .v { padding: 4px 2px 8px; font-size: 14px; }
-    .sv-cmp.many .sv-cmp-row .v.na { opacity: .6; }
+    .sv-cmp.many .sv-cmp-head span { font-size: 13px; }
+    .sv-cmp.many .sv-cmp-row .l { grid-column: 1 / -1; }
     .sv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .sv-body { padding: 12px; }
     .sv-meter { min-width: 0; }
@@ -498,7 +488,6 @@
 
   /* ---- Compare: every stat for both players, side by side ---- */
   var LOWER_BETTER = { deaths: 1, best_rank: 1 };
-  var CMP_COLORS = ['#FFD23F', '#4FE3FF', '#FF5FA2', '#B8FF5F'];   // one colour per player column
   function renderCompare(players) {
     var flat = players.map(function(p) { return flatten(p.profile); });
     var all = {};
@@ -519,14 +508,13 @@
     var rows = groupKeys(keys).reduce(function(a, g) { return a.concat(g[1]); }, []);   // every stat, one flat list
     var n = players.length;
     var head = '<span></span>' + players.map(function(p, i) {
-      return '<span class="p" style="--pc:' + CMP_COLORS[i % CMP_COLORS.length] + '" title="' + esc(p.profile.display_name || 'Player ' + (i + 1)) + '">' +
-        esc(p.profile.display_name || 'Player ' + (i + 1)) + '</span>';
+      return '<span>' + esc(p.profile.display_name || 'Player ' + (i + 1)) + '</span>';
     }).join('');
     $('sv-compare').innerHTML = '<div class="sv-cmp sv-box' + (n > 2 ? ' many' : '') + '" style="--n:' + n + '"><div class="sv-cmp-head">' + head + '</div>' +
       rows.map(function(k) {
         var w = winners(k);
         return '<div class="sv-cmp-row"><span class="l"><span>' + esc(label(k)) + '</span></span>' + flat.map(function(f, i) {
-          if (f[k] === undefined) return '<span class="v na">—</span>';
+          if (f[k] === undefined) return '<span class="v">—</span>';
           return '<span class="v' + (w[i] ? ' win' : '') + '">' + esc(format(k, f[k])) + '</span>';
         }).join('') + '</div>';
       }).join('') + '</div>';
