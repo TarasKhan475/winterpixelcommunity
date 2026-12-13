@@ -169,7 +169,7 @@
     .deal:hover { --face: #9666EB; --lip: #5C3797; }
     .deal-face { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 8px 12px; }
     .deal-imgbox { width: 160px; max-width: 100%; height: 86px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; }
-    .deal-img { flex: none; width: 160px; max-width: 100%; height: 112px; object-fit: contain; transform: rotate(-10deg) scale(1.4); }
+    .deal-img { flex: none; width: 160px; max-width: 100%; height: 112px; object-fit: contain; transform: rotate(-10deg) scale(1.3); }
     .deal-title { font-size: 21px; font-weight: 800; line-height: 1; }
     .deal-name { font-size: 13px; font-weight: 800; opacity: 0.9; }
     .deal-timer {
@@ -215,7 +215,8 @@
     @media (max-width: 900px) {
       .hub-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
       .hub-side { position: static; flex-direction: row; align-items: flex-end; gap: 14px; }
-      .pc { flex: 1.35 1 0; min-width: 0; padding-top: 86px; }
+      #side-pc { flex: 1.35 1 0; min-width: 0; }
+      .pc { min-width: 0; padding-top: 86px; }
       .pc-tank { width: 190px; height: 142px; }
       .pc-face { padding-top: 62px; }
       .deal { flex: 1 1 0; min-width: 0; }
