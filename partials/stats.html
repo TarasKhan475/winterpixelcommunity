@@ -41,6 +41,7 @@
   .sv-pill:disabled { opacity: 1; cursor: default; }
 
   .sv-filter { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; margin-bottom: 22px; background: rgba(0,0,0,0.45); border-radius: 6px; }
+  .sv-box .sv-filter { margin-bottom: 4px; }
   .sv-filter:focus-within { background: rgba(0,0,0,0.65); }
   .sv-filter svg { width: 18px; height: 18px; flex-shrink: 0; color: #fff; }
   .sv-filter input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: inherit; }
@@ -178,11 +179,13 @@
 
   <div id="sv-panel-overview" class="sv-stack"></div>
   <div id="sv-panel-all" hidden>
+    <div class="sv-box"><div class="sv-body">
     <label class="sv-filter">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
       <input id="sv-filter" type="text" placeholder="Filter stats…" autocomplete="off" spellcheck="false" aria-label="Filter stats" />
     </label>
     <div class="sv-grid" id="sv-all"></div>
+    </div></div>
   </div>
 
   <div id="sv-panel-history" hidden>
