@@ -184,6 +184,14 @@
     .hub-cmp .pc-face { padding: 50px 6px 22px; }
     .hub-cmp .pc-name { font-size: 15px; }
     .hub-cmp .pc-row { flex-wrap: nowrap; }
+    .hub-cmp.n3 { max-width: 760px; }
+    .hub-cmp.n4 { max-width: 990px; }
+    .hub-cmp.n4 .pc-name, .hub-cmp.n3 .pc-name { font-size: 14px; }
+    /* 3-4 players on a phone: two ribbons per row */
+    @media (max-width: 640px) {
+      .hub-cmp.many { flex-wrap: wrap; gap: 14px 12px; }
+      .hub-cmp.many .pc { flex: 0 0 calc(50% - 6px); max-width: none; }
+    }
 
     /* ── Views ── */
     .hub-view { display: none; min-width: 0; }
@@ -374,8 +382,9 @@ var RBRHub = (function() {
   var TABS = ['stats', 'leaderboard', 'skins'];
   // Tabs that need a looked-up player aren't downloaded until there is one
   var NEEDS_PLAYER = { stats: true, skins: true, leaderboard: false };
-  var COMPARE = { stats: true, skins: true };   // tabs that have a side-by-side view
-  var MAX_PLAYERS = 2;
+  var COMPARE = { stats: 4, skins: 2 };   // tabs with a side-by-side view -> most players each can compare
+  var MAX_PLAYERS = 4;
+  var tabNote = '';
   var views = {}, loading = {};
   var state = { tab: 'stats', players: [] };   // players: [{ userId, profile }]
   var busy = false, dealTimer = null;
@@ -542,7 +551,7 @@ var RBRHub = (function() {
     $('hub-input').disabled = busy || full;
     $('hub-search-btn').disabled = busy || full;
     $('hub-input').placeholder = !state.players.length ? 'Username, ID, or Friend Code…'
-      : full ? 'Remove a player to add another' : 'Add another player to compare stats';
+      : full ? 'Remove a player to add another' : state.players.length === 1 ? 'Add another player to compare stats' : 'Add another player (up to ' + MAX_PLAYERS + ')';
   }
   function renderPlayerList() {
     $('hub-players').innerHTML = state.players.map(function(p, i) {
@@ -569,7 +578,15 @@ var RBRHub = (function() {
     document.querySelectorAll('.hub-view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === name); });
     if (!(opts && opts.keepUrl)) writeUrl();
 
-    var n = state.players.length, cmp = !!COMPARE[name] && n === 2;
+    var n = state.players.length, cmp = n >= 2 && n <= (COMPARE[name] || 0);
+  
+    if (COMPARE[name] && n > COMPARE[name]) {
+      tabNote = 'The ' + name + ' tab compares up to ' + COMPARE[name] + ' players — showing ' + (primary().profile.display_name || 'the first player') + '.';
+      setStatus(tabNote);
+    } else if (tabNote) {
+      if ($('hub-status').textContent === tabNote) setStatus('');
+      tabNote = '';
+    }
     $('hub-search').hidden = name === 'leaderboard';   // the leaderboard has its own filter
     $('hub-cmp').hidden = !cmp;
 
@@ -600,32 +617,33 @@ var RBRHub = (function() {
     }).catch(function(e) { console.warn(e); });
   }
 
-  /* ---- URL: ?tab=skins&id=<uuid>&vs=<uuid> ---- */
+  /* ---- URL: ?tab=skins&id=<uuid>&vs=<uuid>&vs2=<uuid>&vs3=<uuid> ---- */
   function writeUrl() {
     var p = new URLSearchParams(location.search);
-    ['tab', 'id', 'vs'].forEach(function(k) { p.delete(k); });
+    ['tab', 'id', 'vs', 'vs2', 'vs3'].forEach(function(k) { p.delete(k); });
     if (state.tab !== 'stats') p.set('tab', state.tab);
     if (state.players[0]) p.set('id', state.players[0].userId);
-    if (state.players[1]) p.set('vs', state.players[1].userId);
+    ['vs', 'vs2', 'vs3'].forEach(function(k, i) { if (state.players[i + 1]) p.set(k, state.players[i + 1].userId); });
     var qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
-  /* ---- Adding / removing players ---- */
+  /* Adding / removing players */
   function afterChange() {
     var n = state.players.length;
     renderPlayerList();
     updateInputState();
     var cmp = $('hub-cmp');
     cmp.innerHTML = '';
+    cmp.className = 'hub-cmp' + (n > 2 ? ' many' : '') + (n >= 2 ? ' n' + n : '');
     if (n) {
       $('side-pc').replaceChildren(buildCard(primary()));
       renderDeal(primary().profile.metadata || {});
     }
-    if (n === 2) state.players.forEach(function(p) { cmp.appendChild(buildCard(p)); });
+    if (n >= 2) state.players.forEach(function(p) { cmp.appendChild(buildCard(p)); });
     Object.keys(views).forEach(function(k) { views[k]._renderedFor = null; });
     writeUrl();
-    // The leaderboard has no player view — jump to Stats once there is a player
+    // The leaderboard has no player view so jump to Stats once there is a player
     switchTab(n && state.tab === 'leaderboard' ? 'stats' : state.tab, { keepUrl: true });
   }
 
@@ -646,7 +664,7 @@ var RBRHub = (function() {
       $('hub-input').value = '';
       afterChange();
       noteSaved(profile);
-      if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);   // live data only — a saved copy is never written back
+      if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);
     } catch (e) {
       setStatus(e.message, true);
     } finally {
@@ -725,10 +743,6 @@ var RBRHub = (function() {
     });
   }
 
-  /* ---- Sticky sidebar that never traps content ----
-     Pinned 70px from the top when it fits; when it's taller than the
-     window, it scrolls with the page until its bottom (the Daily Deal)
-     is in view, then sticks there. */
   function fitSidebar() {
     var side = $('hub-side');
     if (side.hidden || getComputedStyle(side).position !== 'sticky') { side.style.top = ''; return; }
@@ -762,7 +776,7 @@ var RBRHub = (function() {
     document.querySelectorAll('.ribbon').forEach(watchRibbon);
 
     var params = new URLSearchParams(location.search);
-    var ids = [params.get('id'), params.get('vs')].filter(Boolean);
+    var ids = [params.get('id'), params.get('vs'), params.get('vs2'), params.get('vs3')].filter(Boolean);
     try {
       var prefill = sessionStorage.getItem('ftoid_prefill');
       if (prefill && !ids.length) { ids = [prefill]; sessionStorage.removeItem('ftoid_prefill'); }

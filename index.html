@@ -136,16 +136,21 @@
     background: #2557D6; padding-bottom: 4px;
     animation: rewind-glow 2.6s ease-in-out infinite;
   }
-  .rewind-btn:hover { border-color: #1A3F99; }
+  .rewind-btn { transition: transform .15s ease, border-color .15s ease; }
+  .rewind-btn:hover { border-color: #1A3F99; transform: translateY(-3px) scale(1.012); }
+  .rewind-btn:hover .rewind-face { background: #4A87FF; }
+  .rewind-btn:hover .rewind-ico { animation-duration: 1.2s; }
+  .rewind-btn:active { transform: translateY(1px) scale(.995); }
   @keyframes rewind-glow {
     0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,63,0); }
     50%      { box-shadow: 0 0 18px 3px rgba(255,210,63,.65); }
   }
   /* face of the button */
   .rewind-face {
-    position: relative; overflow: hidden; height: 44px;
+    position: relative; overflow: hidden; height: 56px;
     border-radius: 10px 10px 8px 8px; background: #397AFF;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    transition: background .2s ease;
   }
   /* scrolling tile, same motion as the hero, faded out along a "/" diagonal through the centre */
   .rewind-tile {
@@ -171,8 +176,27 @@
     100%    { left: calc(100% + 30px); }
   }
   .rewind-text {
-    position: relative; z-index: 2; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: .2px;
-    -webkit-text-stroke: 4px #12307A; paint-order: stroke fill;
+    position: relative; z-index: 2; color: #fff; font-size: 24px; font-weight: 800; letter-spacing: .3px;
+    -webkit-text-stroke: 5px #12307A; paint-order: stroke fill;
+    text-shadow: 0 2px 0 #12307A;
+    animation: rewind-pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes rewind-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+  /* clock-rewind icons either side of the text: spin backwards, pause, repeat */
+  .rewind-ico {
+    position: relative; z-index: 2; width: 30px; height: 30px; flex: none;
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    animation: rewind-spin 3.2s cubic-bezier(.6,0,.3,1) infinite;
+    filter: drop-shadow(0 2px 0 #12307A);
+  }
+  .rewind-ico .o { stroke: #12307A; stroke-width: 5.5; }
+  .rewind-ico .i { stroke: #FFD23F; stroke-width: 2.6; }
+  @keyframes rewind-spin {
+    0%, 30% { transform: rotate(0deg); }
+    100%    { transform: rotate(-360deg); }
   }
 
   /* ---- New Year effects around the button ---- */
@@ -215,11 +239,14 @@
   }
   @media (max-width: 700px) {
     .rewind-wrap { padding: 30px 1rem 12px; }
-    .rewind-text { font-size: 16px; }
+    
+    .rewind-face { height: 48px; gap: 8px; }
+    .rewind-text { font-size: 18px; -webkit-text-stroke-width: 4px; }
+    .rewind-ico { width: 22px; height: 22px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .rewind-fx { display: none; }
-    .rewind-btn, .rewind-face::after { animation: none; }
+    .rewind-btn, .rewind-face::after, .rewind-text, .rewind-ico { animation: none; }
   }
 </style>
 <div class="rewind-wrap">
@@ -273,7 +300,9 @@
     <a class="rewind-btn" href="https://wpgrecap.netlify.app/" target="_blank" rel="noopener">
       <span class="rewind-face">
         <span class="rewind-tile"></span>
+        <svg class="rewind-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="o"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g><g class="i"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g></svg>
         <span class="rewind-text">Get your 2026 rewind!</span>
+        <svg class="rewind-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="o"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g><g class="i"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g></svg>
       </span>
     </a>
   </div>
@@ -356,31 +385,14 @@
         <img loading="lazy" decoding="async" src="ui/thumbnails/pixelthumbnails.png" alt="Winterpixel Thumbnails" />
         <div class="tool-list-btn-placeholder" style="display:none;">Winterpixel Thumbnails</div>
       </a>
-      <a href="https://rbr.sebastian-105.com/stats" class="tool-list-btn" data-search-name="Sebastian RBR User Stats" data-search-sub="Rocket Bot Royale User Stats">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/sebrbruserstats.png" alt="RBR User Stats" />
-        <div class="tool-list-btn-placeholder" style="display:none;">RBR User Stats</div>
-      </a>
-      <a href="https://wph.ambersys.app/acrv2/" class="tool-list-btn" data-search-name="RBR ACR" data-search-sub="Rocket Bot Royale Automatic Coin Redeemer">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbracr.png" alt="RBR ACR" />
-        <div class="tool-list-btn-placeholder" style="display:none;">RBR ACR</div>
-      </a>
-      <a href="https://winterpixelcheats.netlify.app/crateopening" class="tool-list-btn" data-search-name="RBR Crate Opener" data-search-sub="Rocket Bot Royale Crate Opener">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrcrateopener.png" alt="RBR Crate Opener" />
-        <div class="tool-list-btn-placeholder" style="display:none;">RBR Crate Opener</div>
+      <a href="https://github.com/hermanboxcar5/acrv3" class="tool-list-btn" data-search-name="RBR ACR V3" data-search-sub="Rocket Bot Royale Automatic Coin Redeemer">
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbracr3.png" alt="RBR ACR V3" />
+        <div class="tool-list-btn-placeholder" style="display:none;">RBR ACR V3</div>
       </a>
       <a href="https://twhlynch.me/goober-dash-level-modding/?tab=tools" class="tool-list-btn" data-search-name="GD Modding" data-search-sub="Goober Dash Modding">
         <img loading="lazy" decoding="async" src="ui/thumbnails/gdmodding.png" alt="GD Modding" />
         <div class="tool-list-btn-placeholder" style="display:none;">GD Modding</div>
       </a>
-      <a href="https://orbitrbr.netlify.app/" class="tool-list-btn" data-search-name="Best RBR Analysis" data-search-sub="The Best Stats Tracking site for Rocket Bot Royale">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/HormaRBRanalysis.png" alt="Best Rocket Bot Royale Stats Tracking App" />
-        <div class="tool-list-btn-placeholder" style="display:none;">Best RBR Analysis</div>
-      </a>
-      <!--<a href="https://rbrtiers.onrender.com/" class="tool-list-btn" data-search-name="RBR Tiers" data-search-sub="Best Rocket Bot Royale players based on tier ranking">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/RBRTiers.png" alt="Rocket Bot Royale Tiers Ranking" />
-        <div class="tool-list-btn-placeholder" style="display:none;">RBR Tiers</div>
-      </a>
-      -->
     </div>
     </div>
 
