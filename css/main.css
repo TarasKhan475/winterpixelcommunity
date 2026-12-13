@@ -1204,3 +1204,262 @@ button.dir-item {
 .modal-overlay .auth-tabs { margin-bottom: 18px; border-bottom: none; }
 .modal-overlay .auth-tab { margin-bottom: 0; padding: 8px; border-bottom: 3px solid #e9edf0; font-size: 15px; color: #5d6872; }
 .modal-overlay .auth-tab.active { color: #1c1f23; border-bottom-color: var(--blue, #00c6ff); }
+
+/* ===== Moved from index.html <style> ===== */
+    /* Accessibility helpers */
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .search-result-item.active, .search-result-item:focus-visible { background: var(--blue-pale, #e8faff); outline: none; }
+
+    /* Tools (main) + Games (sidebar) side by side (desktop) */
+    .games-tools-wrap {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ---- Tools grid (main content) ---- */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 480px) {
+      .tools-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .tool-list-btn {
+      display: block; position: relative; border-radius: var(--radius-sm);
+      overflow: hidden; box-sizing: border-box;
+      outline: 3px solid transparent; outline-offset: 0;
+      text-decoration: none; cursor: pointer; background: var(--blue-pale);
+      transition: outline-color var(--transition), transform var(--transition);
+      aspect-ratio: 16 / 9;
+    }
+    .tool-list-btn:hover { outline-color: var(--blue); transform: translateY(-2px); }
+    .tool-list-btn img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+    .tool-list-btn-placeholder {
+      width: 100%; height: 100%; padding: 8px; text-align: center;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--blue-deep); background: var(--blue-pale);
+    }
+
+    .tools-column .section-head { margin-top: 0; margin-bottom: 10px; }
+
+    /* ---- Games sidebar (desktop) ---- */
+    .games-sidebar {
+      position: sticky; top: 58px;
+      display: flex; flex-direction: column;
+      max-height: calc(100vh - 58px - 16px);
+      max-height: calc(100dvh - 58px - 16px);
+    }
+
+    .games-sidebar-title { margin-bottom: 10px; flex-shrink: 0; }
+
+    .games-sidebar-list {
+      display: flex; flex-direction: column; gap: 8px;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: var(--blue-light) transparent;
+      padding-right: 4px;
+    }
+    .games-sidebar-list::-webkit-scrollbar { width: 3px; }
+    .games-sidebar-list::-webkit-scrollbar-thumb { background: var(--blue-light); border-radius: 3px; }
+
+    /* Compact the directory rows so they fit a narrow sidebar column */
+    .games-sidebar-list .dir-item { padding: 6px 12px 6px 6px; gap: 10px; }
+    .games-sidebar-list .dir-avatar { width: 36px; height: 36px; }
+    .games-sidebar-list .dir-name { font-size: 13px; }
+    .games-sidebar-list .dir-sub { font-size: 11px; }
+    .games-sidebar-list .game-links.open { max-height: 320px; }
+
+
+    /* ---- Jellycade live player count badge ---- */
+    .jc-live {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 800; color: var(--blue-deep); white-space: nowrap;
+    }
+    .jc-live[hidden] { display: none; }
+    .jc-icon { height: 14px; width: auto; display: block; background: none; border: 0; border-radius: 0; object-fit: contain; }
+    .jc-live.jc-zero { opacity: .6; }
+
+    /* Forum preview */
+    .forum-preview {
+      background: var(--blue-pale);
+      border: 1.5px solid var(--blue-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .forum-preview-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1.5px solid var(--blue-light);
+      background: white;
+    }
+
+    .forum-preview-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 800; color: var(--blue-deep);
+    }
+
+    .fp-icon {
+      width: 26px; height: 26px; background: var(--blue);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .forum-preview-msgs { display: flex; flex-direction: column; }
+
+    .fp-msg {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-bottom: 1px solid var(--blue-light);
+      text-decoration: none; color: inherit;
+      transition: background var(--transition); cursor: pointer;
+    }
+    .fp-msg:last-child { border-bottom: none; }
+    .fp-msg:hover { background: white; }
+
+    .fp-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--blue-light); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: var(--blue-deep); overflow: hidden;
+    }
+    .fp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .fp-body { flex: 1; min-width: 0; }
+
+    .fp-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
+    .fp-username { font-size: 12px; font-weight: 700; color: var(--blue-deep); }
+    .fp-channel {
+      font-size: 10px; font-weight: 700;
+      background: var(--blue-light); color: var(--blue-deep);
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .fp-time { font-size: 10px; color: var(--gray-muted); margin-left: auto; flex-shrink: 0; }
+    .fp-text { font-size: 12px; color: var(--gray-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fp-empty { padding: 2rem; text-align: center; font-size: 13px; color: var(--gray-muted); }
+    .fp-loading { padding: 1.5rem; text-align: center; font-size: 13px; color: var(--blue-muted); }
+
+    @media (max-width: 900px) {
+      .games-tools-wrap { grid-template-columns: 1fr; }
+
+      /* Games drop out of the sidebar and become a normal stacked
+         section below tools — no horizontal sidebar on mobile. */
+      .games-sidebar {
+        position: static;
+        display: block;
+        max-height: none;
+        order: 2;
+        margin-top: 1.5rem;
+      }
+      .games-sidebar-list {
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+      .games-sidebar-list .game-links.open { max-height: 260px; }
+
+      .tools-grid { order: 1; }
+    }
+
+    /* Thumbnail gallery preview (search only, no filters, capped at 8) */
+    .thumbs-search-wrap { margin: 0.5rem 0 6px; }
+    .thumbs-search-box {
+      display: flex; align-items: center; gap: 8px; max-width: 360px;
+      border: 1.5px solid var(--gray-border); border-radius: var(--radius-md);
+      padding: 8px 12px; background: white;
+    }
+    .thumbs-search-box svg { width: 18px; height: 18px; color: var(--gray-muted); flex-shrink: 0; }
+    .thumbs-search-box input {
+      border: none; outline: none; flex: 1; font-family: 'Baloo 2', cursive;
+      font-size: 17px; color: var(--blue-deep); background: transparent;
+    }
+    .thumbs-search-box input::placeholder { color: var(--gray-muted); }
+
+    .thumbs-grid-wrap { position: relative; margin-bottom: 2rem; }
+    .thumbs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    /* Mobile layout (same 900px breakpoint as the tools/games section):
+       2 columns x 3 rows, so only the first 6 of the 8 slots are shown. */
+    @media (max-width: 900px) {
+      .thumbs-grid { grid-template-columns: repeat(2, 1fr); }
+      .thumbs-grid > :nth-child(n+7) { display: none; }
+    }
+    .thumb-card {
+      border-radius: var(--radius-sm); overflow: hidden; border: none;
+      background: var(--blue-pale); cursor: pointer; padding: 0; aspect-ratio: 16 / 9;
+    }
+    .thumb-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.25s ease;
+    }
+    .thumb-card:hover img { transform: scale(1.08); }
+    .thumbs-empty-slot { aspect-ratio: 16 / 9; visibility: hidden; }
+    .thumbs-empty-msg {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--gray-muted); text-align: center; padding: 1rem; pointer-events: none;
+    }
+
+    /* ── Community hub: compact, colour-coded, no hover movement ── */
+    .hub-body { padding: 12px; }
+    .sites-search {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+      background: var(--blue-pale); border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius-full); padding: 0 14px; transition: border-color var(--transition);
+    }
+    .sites-search:focus-within { border-color: var(--blue); background: white; }
+    .sites-search input {
+      flex: 1; border: none; background: transparent; outline: none;
+      font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 600;
+      color: var(--blue-deep); padding: 6px 0;
+    }
+
+    /* Official links: just the logos, no backgrounds */
+    .hub-dock { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; }
+    .hub-dock-label { font-size: 12px; font-weight: 800; color: var(--gray-mid); margin: 0 6px 0 4px; }
+    .dock-item { display: block; padding: 3px; border-radius: 10px; text-decoration: none; transition: background var(--transition); }
+    .dock-item:hover { background: var(--blue-pale); }
+    .dock-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .dock-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .icon-initial { font-size: 18px; font-weight: 800; color: var(--blue-deep); }
+
+    /* Sites list: flat rows inside ONE capped, scrollable box (desktop + mobile) */
+    .sites-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 0;
+      max-height: 400px; overflow-y: auto; overscroll-behavior: contain;
+      border-top: 1.5px solid var(--gray-border);
+      scrollbar-width: thin; scrollbar-color: var(--blue-light) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sites-grid::-webkit-scrollbar { width: 4px; }
+    .sites-grid::-webkit-scrollbar-thumb { background: var(--blue-light); border-radius: 4px; }
+    .sites-grid .site-card {
+      display: flex; flex-direction: row; align-items: center; gap: 12px;
+      padding: 9px 6px; background: transparent; border: 0; border-radius: 8px;
+      border-bottom: 1px solid var(--gray-border);
+      transition: background var(--transition);
+    }
+    .sites-grid .site-card:hover { background: var(--blue-pale); }
+    .site-card .community-row-icon { width: 32px; height: 32px; border-radius: 8px; font-size: 16px; }
+    .site-card .community-row-info { flex: 1; min-width: 0; }
+    .site-card .community-row-name { font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .site-card .community-row-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.3; }
+    .site-card::after { content: "›"; color: var(--blue-muted); font-size: 18px; font-weight: 800; flex-shrink: 0; }
+    .site-card[hidden] { display: none; }
+    .sites-empty { grid-column: 1 / -1; padding: 1.5rem 1rem; text-align: center; font-size: 14px; color: var(--gray-muted); }
+    @media (max-width: 700px) {
+      .sites-grid { grid-template-columns: 1fr; max-height: 340px; }
+      .hub-body { padding: 10px; }
+    }
+
+/* ---- Down sites (Sites section only) ---- */
+.sites-grid .site-card.site-down { background: var(--red-light); border-bottom-color: #FECACA; }
+.sites-grid .site-card.site-down:hover { background: #FECACA; }
+
+/* ---- Light-grey circular glow behind icons (Sites section only) ---- */
+:root { --icon-glow: radial-gradient(circle at 50% 50%, rgba(203,213,225,.95) 0%, rgba(203,213,225,.55) 45%, rgba(203,213,225,0) 75%); }
+.sites-grid .community-row-icon { background: var(--icon-glow); }
+.sites-grid .community-row-icon img { padding: 3px; }
+
+/* Games: no icon background at all */
+.dir-avatar { background: none; }
+.icon-initial { font-weight: 800; }

@@ -18,249 +18,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/png" sizes="32x32" href="ui/favicons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="ui/favicons/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="ui/favicons/apple-touch-icon.png" />
+  <script>
+    /* One shared fallback for every image that fails to load (replaces the old per-image inline handlers) */
+    (function () {
+      var DEFAULT_ICON = 'ui/icons/sites/temporary.png';
+      function letter(img) {
+        var a = img.closest('a'), n = a && a.querySelector('.community-row-name');
+        var t = ((n && n.textContent) || (a && a.title) || '').trim();
+        return (t.charAt(0) || '\u2022').toUpperCase();
+      }
+      function add(box, tag, text, cls) {
+        var el = document.createElement(tag); if (cls) el.className = cls; el.textContent = text; box.appendChild(el);
+      }
+      function handle(img) {
+        if (!img || img.tagName !== 'IMG' || img.dataset.failed) return;
+        var box = img.parentElement;
+        if (img.closest('.tool-list-btn')) {
+          var ph = img.nextElementSibling; if (ph) ph.style.display = 'flex';
+        } else if (img.closest('.community-row-icon') && img.getAttribute('src') !== DEFAULT_ICON) {
+          img.src = DEFAULT_ICON; return;                         /* first try the default site icon */
+        } else if (img.closest('.community-row-icon') || img.closest('.dock-icon')) {
+          add(box, 'b', letter(img), 'icon-initial');
+        } else if (img.closest('.dir-avatar')) {
+          add(box, 'span', img.dataset.emoji || '\uD83C\uDFAE'); box.style.fontSize = '20px';
+        }
+        img.dataset.failed = '1';
+        img.style.display = 'none';
+      }
+      document.addEventListener('error', function (e) { handle(e.target); }, true);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img').forEach(function (i) {
+          if (i.complete && i.naturalWidth === 0 && i.getAttribute('src')) handle(i);
+        });
+      });
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#00c6ff" />
-  <style>
-    /* Accessibility helpers */
-    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    .search-result-item.active, .search-result-item:focus-visible { background: var(--blue-pale, #e8faff); outline: none; }
-
-    /* Tools (main) + Games (sidebar) side by side (desktop) */
-    .games-tools-wrap {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      gap: 2rem;
-      align-items: start;
-    }
-
-    /* ---- Tools grid (main content) ---- */
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 480px) {
-      .tools-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .tool-list-btn {
-      display: block; position: relative; border-radius: var(--radius-sm);
-      overflow: hidden; box-sizing: border-box;
-      outline: 3px solid transparent; outline-offset: 0;
-      text-decoration: none; cursor: pointer; background: var(--blue-pale);
-      transition: outline-color var(--transition), transform var(--transition);
-      aspect-ratio: 16 / 9;
-    }
-    .tool-list-btn:hover { outline-color: var(--blue); transform: translateY(-2px); }
-    .tool-list-btn img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
-    .tool-list-btn-placeholder {
-      width: 100%; height: 100%; padding: 8px; text-align: center;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: var(--blue-deep); background: var(--blue-pale);
-    }
-
-    .tools-column .section-head { margin-top: 0; margin-bottom: 10px; }
-
-    /* ---- Games sidebar (desktop) ---- */
-    .games-sidebar {
-      position: sticky; top: 58px;
-      display: flex; flex-direction: column;
-      max-height: calc(100vh - 58px - 16px);
-      max-height: calc(100dvh - 58px - 16px);
-    }
-
-    .games-sidebar-title { margin-bottom: 10px; flex-shrink: 0; }
-
-    .games-sidebar-list {
-      display: flex; flex-direction: column; gap: 8px;
-      flex: 1 1 auto; min-height: 0; overflow-y: auto;
-      scrollbar-width: thin; scrollbar-color: var(--blue-light) transparent;
-      padding-right: 4px;
-    }
-    .games-sidebar-list::-webkit-scrollbar { width: 3px; }
-    .games-sidebar-list::-webkit-scrollbar-thumb { background: var(--blue-light); border-radius: 3px; }
-
-    /* Compact the directory rows so they fit a narrow sidebar column */
-    .games-sidebar-list .dir-item { padding: 6px 12px 6px 6px; gap: 10px; }
-    .games-sidebar-list .dir-avatar { width: 36px; height: 36px; background: transparent; }
-    .games-sidebar-list .dir-name { font-size: 13px; }
-    .games-sidebar-list .dir-sub { font-size: 11px; }
-    .games-sidebar-list .game-links.open { max-height: 320px; }
-
-
-    /* ---- Jellycade live player count badge ---- */
-    .jc-live {
-      flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
-      font-size: 12px; font-weight: 800; color: var(--blue-deep); white-space: nowrap;
-    }
-    .jc-live[hidden] { display: none; }
-    .jc-icon { height: 14px; width: auto; display: block; background: none; border: 0; border-radius: 0; object-fit: contain; }
-    .jc-live.jc-zero { opacity: .6; }
-
-    /* Forum preview */
-    .forum-preview {
-      background: var(--blue-pale);
-      border: 1.5px solid var(--blue-light);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    .forum-preview-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; border-bottom: 1.5px solid var(--blue-light);
-      background: white;
-    }
-
-    .forum-preview-title {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 15px; font-weight: 800; color: var(--blue-deep);
-    }
-
-    .fp-icon {
-      width: 26px; height: 26px; background: var(--blue);
-      border-radius: 6px; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .forum-preview-msgs { display: flex; flex-direction: column; }
-
-    .fp-msg {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 16px; border-bottom: 1px solid var(--blue-light);
-      text-decoration: none; color: inherit;
-      transition: background var(--transition); cursor: pointer;
-    }
-    .fp-msg:last-child { border-bottom: none; }
-    .fp-msg:hover { background: white; }
-
-    .fp-avatar {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--blue-light); flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 800; color: var(--blue-deep); overflow: hidden;
-    }
-    .fp-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    .fp-body { flex: 1; min-width: 0; }
-
-    .fp-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
-    .fp-username { font-size: 12px; font-weight: 700; color: var(--blue-deep); }
-    .fp-channel {
-      font-size: 10px; font-weight: 700;
-      background: var(--blue-light); color: var(--blue-deep);
-      padding: 1px 6px; border-radius: 4px;
-    }
-    .fp-time { font-size: 10px; color: var(--gray-muted); margin-left: auto; flex-shrink: 0; }
-    .fp-text { font-size: 12px; color: var(--gray-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fp-empty { padding: 2rem; text-align: center; font-size: 13px; color: var(--gray-muted); }
-    .fp-loading { padding: 1.5rem; text-align: center; font-size: 13px; color: var(--blue-muted); }
-
-    @media (max-width: 900px) {
-      .games-tools-wrap { grid-template-columns: 1fr; }
-
-      /* Games drop out of the sidebar and become a normal stacked
-         section below tools — no horizontal sidebar on mobile. */
-      .games-sidebar {
-        position: static;
-        display: block;
-        max-height: none;
-        order: 2;
-        margin-top: 1.5rem;
-      }
-      .games-sidebar-list {
-        max-height: none;
-        overflow-y: visible;
-        padding-right: 0;
-      }
-      .games-sidebar-list .game-links.open { max-height: 260px; }
-
-      .tools-grid { order: 1; }
-    }
-
-    /* Thumbnail gallery preview (search only, no filters, capped at 8) */
-    .thumbs-search-wrap { margin: 0.5rem 0 6px; }
-    .thumbs-search-box {
-      display: flex; align-items: center; gap: 8px; max-width: 360px;
-      border: 1.5px solid var(--gray-border); border-radius: var(--radius-md);
-      padding: 8px 12px; background: white;
-    }
-    .thumbs-search-box svg { width: 18px; height: 18px; color: var(--gray-muted); flex-shrink: 0; }
-    .thumbs-search-box input {
-      border: none; outline: none; flex: 1; font-family: 'Baloo 2', cursive;
-      font-size: 17px; color: var(--blue-deep); background: transparent;
-    }
-    .thumbs-search-box input::placeholder { color: var(--gray-muted); }
-
-    .thumbs-grid-wrap { position: relative; margin-bottom: 2rem; }
-    .thumbs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    /* Mobile layout (same 900px breakpoint as the tools/games section):
-       2 columns x 3 rows, so only the first 6 of the 8 slots are shown. */
-    @media (max-width: 900px) {
-      .thumbs-grid { grid-template-columns: repeat(2, 1fr); }
-      .thumbs-grid > :nth-child(n+7) { display: none; }
-    }
-    .thumb-card {
-      border-radius: var(--radius-sm); overflow: hidden; border: none;
-      background: var(--blue-pale); cursor: pointer; padding: 0; aspect-ratio: 16 / 9;
-    }
-    .thumb-card img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: transform 0.25s ease;
-    }
-    .thumb-card:hover img { transform: scale(1.08); }
-    .thumbs-empty-slot { aspect-ratio: 16 / 9; visibility: hidden; }
-    .thumbs-empty-msg {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 13px; color: var(--gray-muted); text-align: center; padding: 1rem; pointer-events: none;
-    }
-
-    /* ── Community hub: compact, colour-coded, no hover movement ── */
-    .hub-body { padding: 12px; }
-    .sites-search {
-      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-      background: var(--blue-pale); border: 1.5px solid var(--gray-border);
-      border-radius: var(--radius-full); padding: 0 14px; transition: border-color var(--transition);
-    }
-    .sites-search:focus-within { border-color: var(--blue); background: white; }
-    .sites-search input {
-      flex: 1; border: none; background: transparent; outline: none;
-      font-family: 'Baloo 2', cursive; font-size: 14px; font-weight: 600;
-      color: var(--blue-deep); padding: 6px 0;
-    }
-
-    /* Official links: just the logos, no backgrounds */
-    .hub-dock { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; }
-    .hub-dock-label { font-size: 12px; font-weight: 800; color: var(--gray-mid); margin: 0 6px 0 4px; }
-    .dock-item { display: block; padding: 3px; border-radius: 10px; text-decoration: none; transition: background var(--transition); }
-    .dock-item:hover { background: var(--blue-pale); }
-    .dock-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .dock-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .icon-initial { font-size: 18px; font-weight: 800; color: var(--blue-deep); }
-
-    /* Cards: icon + text side by side */
-    .sites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
-    .sites-grid .site-card {
-      flex-direction: row; align-items: center; gap: 10px;
-      padding: 8px 10px; background: white;
-      border: 1.5px solid var(--gray-border); border-radius: 12px;
-      transition: background var(--transition), border-color var(--transition);
-    }
-    .sites-grid .site-card:hover { background: var(--blue-pale); border-color: var(--blue); }
-    .site-card .community-row-icon { width: 42px; height: 42px; border-radius: 10px; font-size: 22px; background: var(--blue-pale); }
-    .site-card .community-row-info { flex: 1; min-width: 0; }
-    .site-card .community-row-name { font-size: 14px; font-weight: 800; line-height: 1.2; }
-    .site-card .community-row-desc {
-      white-space: normal; font-size: 12px; line-height: 1.3;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    }
-    .site-card[hidden] { display: none; }
-    .sites-empty { grid-column: 1 / -1; padding: 1.5rem 1rem; text-align: center; font-size: 14px; color: var(--gray-muted); }
-
-  </style>
 </head>
 <body>
 
@@ -268,7 +66,7 @@
 <header class="hub-header">
   <div class="header-inner">
     <a href="index.html" class="logo">
-      <img src="ui/logo.png" alt="Pixel Community Logo" onerror="this.style.display='none'" />
+      <img src="ui/logo.png" alt="" />
       <span class="logo-name">Pixel<span>Community</span></span>
     </a>
     <nav class="header-nav">
@@ -295,7 +93,7 @@
     <a href="tools.html">Tools</a>
     <a href="gallery.html">Gallery</a>
     <a href="https://discord.gg/rU92jZcX4S" class="discord-mobile" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
       Join Discord
     </a>
   </nav>
@@ -326,6 +124,162 @@
   </div>
 </section>
 
+<!-- ===================== TEMPORARY: 2026 REWIND BUTTON (delete this whole block to remove) ===================== -->
+<style>
+  .rewind-wrap { max-width: 1200px; margin: 0 auto; padding: 34px 2rem 14px; box-sizing: border-box; }
+  .rewind-stage { position: relative; }
+  /* outer = black outline + slim 3D lip at the bottom */
+  .rewind-btn {
+    position: relative; z-index: 1;
+    display: block; box-sizing: border-box; text-decoration: none;
+    border: 2px solid #000; border-radius: 12px;
+    background: #2557D6; padding-bottom: 4px;
+    animation: rewind-glow 2.6s ease-in-out infinite;
+  }
+  .rewind-btn:hover { border-color: #1A3F99; }
+  @keyframes rewind-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,63,0); }
+    50%      { box-shadow: 0 0 18px 3px rgba(255,210,63,.65); }
+  }
+  /* face of the button */
+  .rewind-face {
+    position: relative; overflow: hidden; height: 44px;
+    border-radius: 10px 10px 8px 8px; background: #397AFF;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* scrolling tile, same motion as the hero, faded out along a "/" diagonal through the centre */
+  .rewind-tile {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url('ui/tile2.png'); background-repeat: repeat; background-size: auto;
+    animation: rewind-tile-scroll 20s linear infinite;
+    -webkit-mask-image: linear-gradient(135deg, #000 calc(50% - 40px), transparent calc(50% + 40px));
+            mask-image: linear-gradient(135deg, #000 calc(50% - 40px), transparent calc(50% + 40px));
+  }
+  @keyframes rewind-tile-scroll {
+    from { background-position: 0 0; }
+    to   { background-position: 120px 120px; }
+  }
+  /* a gleam that sweeps across the face every few seconds */
+  .rewind-face::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -90px; width: 60px; z-index: 1;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.6), rgba(255,255,255,0));
+    transform: skewX(-25deg); pointer-events: none;
+    animation: rewind-gleam 3.8s ease-in-out infinite;
+  }
+  @keyframes rewind-gleam {
+    0%, 50% { left: -90px; }
+    100%    { left: calc(100% + 30px); }
+  }
+  .rewind-text {
+    position: relative; z-index: 2; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: .2px;
+    -webkit-text-stroke: 4px #12307A; paint-order: stroke fill;
+  }
+
+  /* ---- New Year effects around the button ---- */
+  .rewind-fx { position: absolute; left: -6px; right: -6px; top: -28px; bottom: -28px; pointer-events: none; z-index: 0; }
+  /* confetti falls from above, passes behind the button, fades out below */
+  .rewind-fx .c {
+    position: absolute; top: 0; left: var(--x); width: 6px; height: 10px; background: var(--k); border-radius: 1px; opacity: 0;
+    animation: rewind-fall var(--t) linear var(--s) infinite;
+  }
+  @keyframes rewind-fall {
+    0%   { opacity: 0; transform: translate(0, 0) rotate(var(--r)); }
+    12%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), 108px) rotate(calc(var(--r) + 540deg)); }
+  }
+  /* twinkling four-point stars */
+  .rewind-fx .s {
+    position: absolute; left: var(--x); top: var(--y); width: var(--z); height: var(--z); margin: -6px 0 0 -6px;
+    background: #FFF3B0; opacity: 0; transform: scale(0);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    animation: rewind-twinkle 2.2s ease-in-out var(--d) infinite;
+  }
+  @keyframes rewind-twinkle {
+    0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1) rotate(90deg); }
+  }
+  /* little firework bursts */
+  .rewind-fx .burst {
+    position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%;
+    background: var(--k); opacity: 0; transform: scale(0);
+    box-shadow: 10px 0 var(--k), -10px 0 var(--k), 0 10px var(--k), 0 -10px var(--k),
+                7px 7px var(--k), -7px 7px var(--k), 7px -7px var(--k), -7px -7px var(--k);
+    animation: rewind-burst 2.8s ease-out var(--d) infinite;
+  }
+  @keyframes rewind-burst {
+    0%   { opacity: 1; transform: scale(0); }
+    45%  { opacity: 1; transform: scale(3.4); }
+    75%  { opacity: 0; transform: scale(4.2); }
+    100% { opacity: 0; transform: scale(4.2); }
+  }
+  @media (max-width: 700px) {
+    .rewind-wrap { padding: 30px 1rem 12px; }
+    .rewind-text { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rewind-fx { display: none; }
+    .rewind-btn, .rewind-face::after { animation: none; }
+  }
+</style>
+<div class="rewind-wrap">
+  <div class="rewind-stage">
+    <div class="rewind-fx" aria-hidden="true">
+      <i class="c" style="--x:2.0%;--t:2.4s;--s:0.0s;--dx:-18px;--k:#FFD23F;--r:0deg"></i>
+      <i class="c" style="--x:5.8%;--t:3.8s;--s:-1.2s;--dx:12px;--k:#FFFFFF;--r:47deg"></i>
+      <i class="c" style="--x:9.7%;--t:3.4s;--s:-2.4s;--dx:0px;--k:#FF5FA2;--r:94deg"></i>
+      <i class="c" style="--x:13.5%;--t:3.0s;--s:-3.6s;--dx:-12px;--k:#4FE3FF;--r:141deg"></i>
+      <i class="c" style="--x:17.4%;--t:2.6s;--s:-0.8s;--dx:18px;--k:#FF8A3D;--r:188deg"></i>
+      <i class="c" style="--x:21.2%;--t:4.0s;--s:-2.0s;--dx:6px;--k:#B8FF5F;--r:235deg"></i>
+      <i class="c" style="--x:25.0%;--t:3.6s;--s:-3.2s;--dx:-6px;--k:#FFD23F;--r:282deg"></i>
+      <i class="c" style="--x:28.9%;--t:3.2s;--s:-0.4s;--dx:-18px;--k:#FFFFFF;--r:329deg"></i>
+      <i class="c" style="--x:32.7%;--t:2.8s;--s:-1.6s;--dx:12px;--k:#FF5FA2;--r:16deg"></i>
+      <i class="c" style="--x:36.6%;--t:2.4s;--s:-2.8s;--dx:0px;--k:#4FE3FF;--r:63deg"></i>
+      <i class="c" style="--x:40.4%;--t:3.8s;--s:0.0s;--dx:-12px;--k:#FF8A3D;--r:110deg"></i>
+      <i class="c" style="--x:44.2%;--t:3.4s;--s:-1.2s;--dx:18px;--k:#B8FF5F;--r:157deg"></i>
+      <i class="c" style="--x:48.1%;--t:3.0s;--s:-2.4s;--dx:6px;--k:#FFD23F;--r:204deg"></i>
+      <i class="c" style="--x:51.9%;--t:2.6s;--s:-3.6s;--dx:-6px;--k:#FFFFFF;--r:251deg"></i>
+      <i class="c" style="--x:55.8%;--t:4.0s;--s:-0.8s;--dx:-18px;--k:#FF5FA2;--r:298deg"></i>
+      <i class="c" style="--x:59.6%;--t:3.6s;--s:-2.0s;--dx:12px;--k:#4FE3FF;--r:345deg"></i>
+      <i class="c" style="--x:63.4%;--t:3.2s;--s:-3.2s;--dx:0px;--k:#FF8A3D;--r:32deg"></i>
+      <i class="c" style="--x:67.3%;--t:2.8s;--s:-0.4s;--dx:-12px;--k:#B8FF5F;--r:79deg"></i>
+      <i class="c" style="--x:71.1%;--t:2.4s;--s:-1.6s;--dx:18px;--k:#FFD23F;--r:126deg"></i>
+      <i class="c" style="--x:75.0%;--t:3.8s;--s:-2.8s;--dx:6px;--k:#FFFFFF;--r:173deg"></i>
+      <i class="c" style="--x:78.8%;--t:3.4s;--s:0.0s;--dx:-6px;--k:#FF5FA2;--r:220deg"></i>
+      <i class="c" style="--x:82.6%;--t:3.0s;--s:-1.2s;--dx:-18px;--k:#4FE3FF;--r:267deg"></i>
+      <i class="c" style="--x:86.5%;--t:2.6s;--s:-2.4s;--dx:12px;--k:#FF8A3D;--r:314deg"></i>
+      <i class="c" style="--x:90.3%;--t:4.0s;--s:-3.6s;--dx:0px;--k:#B8FF5F;--r:1deg"></i>
+      <i class="c" style="--x:94.2%;--t:3.6s;--s:-0.8s;--dx:-12px;--k:#FFD23F;--r:48deg"></i>
+      <i class="c" style="--x:98.0%;--t:3.2s;--s:-2.0s;--dx:18px;--k:#FFFFFF;--r:95deg"></i>
+      <i class="s" style="--x:1%;--y:-8%;--d:0.0s;--z:10px"></i>
+      <i class="s" style="--x:8%;--y:100%;--d:0.4s;--z:14px"></i>
+      <i class="s" style="--x:17%;--y:-12%;--d:0.7s;--z:18px"></i>
+      <i class="s" style="--x:26%;--y:104%;--d:1.1s;--z:10px"></i>
+      <i class="s" style="--x:36%;--y:-10%;--d:1.5s;--z:14px"></i>
+      <i class="s" style="--x:46%;--y:106%;--d:1.9s;--z:18px"></i>
+      <i class="s" style="--x:56%;--y:-12%;--d:0.0s;--z:10px"></i>
+      <i class="s" style="--x:66%;--y:102%;--d:0.4s;--z:14px"></i>
+      <i class="s" style="--x:75%;--y:-10%;--d:0.8s;--z:18px"></i>
+      <i class="s" style="--x:84%;--y:106%;--d:1.1s;--z:10px"></i>
+      <i class="s" style="--x:93%;--y:-8%;--d:1.5s;--z:14px"></i>
+      <i class="s" style="--x:99%;--y:100%;--d:1.9s;--z:18px"></i>
+      <i class="s" style="--x:-1%;--y:45%;--d:0.0s;--z:10px"></i>
+      <i class="s" style="--x:101%;--y:40%;--d:0.4s;--z:14px"></i>
+      <b class="burst" style="--x:-1%;--y:50%;--k:#FFD23F;--d:0.0s"></b>
+      <b class="burst" style="--x:101%;--y:50%;--k:#FF5FA2;--d:1.1s"></b>
+      <b class="burst" style="--x:30%;--y:12%;--k:#4FE3FF;--d:0.6s"></b>
+      <b class="burst" style="--x:72%;--y:12%;--k:#FFFFFF;--d:1.7s"></b>
+    </div>
+    <a class="rewind-btn" href="https://wpgrecap.netlify.app/" target="_blank" rel="noopener">
+      <span class="rewind-face">
+        <span class="rewind-tile"></span>
+        <span class="rewind-text">Get your 2026 rewind!</span>
+      </span>
+    </a>
+  </div>
+</div>
+<!-- ===================== /TEMPORARY ===================== -->
+
 <!-- ===================== MAIN ===================== -->
 <main class="page-wrap">
 
@@ -335,9 +289,9 @@
     <a href="news.html" class="see-all">See all →</a>
   </div>
   <div class="news-scroll-wrap">
-    <div class="news-scroll" id="news-scroll">
+    <div class="news-scroll" id="news-scroll"><!--snapshot:news-->
       <div style="padding:2rem;color:#66d9f5;font-size:14px;">Loading…</div>
-    </div>
+    <!--/snapshot:news--></div>
   </div>
 
   <!-- Forum Preview -->
@@ -352,9 +306,9 @@
       </div>
 
     </div>
-    <div class="forum-preview-msgs" id="fp-msgs">
+    <div class="forum-preview-msgs" id="fp-msgs"><!--snapshot:forum-->
       <div class="fp-loading">Loading recent messages…</div>
-    </div>
+    <!--/snapshot:forum--></div>
   </div>
 
   <!-- Tools + Games -->
@@ -367,63 +321,63 @@
     </div>
     <div class="tools-grid" id="tools-grid">
       <a href="player.html" class="tool-list-btn" data-search-name="RBR User Stats" data-search-sub="View anyone's stats in rocket bot royale!">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbruserstats.png" alt="View anyone's stats in rocket bot royale!" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbruserstats.png" alt="View anyone's stats in rocket bot royale!" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR View Stats</div>
       </a>
       <a href="player.html?tab=leaderboard" class="tool-list-btn" data-search-name="RBR Season Leaderboards" data-search-sub="View all rocket bot royale leaderboards!">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrleaderboard.png" alt="View all Rocket Bot Royale leaderboards" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrleaderboard.png" alt="View all Rocket Bot Royale leaderboards" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR Leaderboards</div>
       </a>
       <a href="player.html?tab=skins" class="tool-list-btn" data-search-name="RBR View Cosmetics" data-search-sub="View anyone's full cosmetics inventory in rocket bot royale!">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrcosmetics.png" alt="View anyone's full cosmetics inventory in rocket bot royale!" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrcosmetics.png" alt="View anyone's full cosmetics inventory in rocket bot royale!" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR View Cosmetics</div>
       </a>
       <a href="friends.html" class="tool-list-btn" data-search-name="RBR Friend Manager!" data-search-sub="Manage all your friends, accept or deny all requests!">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrmanagefriends.png" alt="The most powerful Rocket Bot Royale Friend Manager" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrmanagefriends.png" alt="The most powerful Rocket Bot Royale Friend Manager" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR Friend Manager</div>
       </a>
       <a href="https://gooberstats.netlify.app/" class="tool-list-btn" data-search-name="Matrixical Goober Dash User Stats" data-search-sub="Goober Dash stats and leaderboards site by matrixical">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/gdstats.png" alt="Goober Dash User Stats" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/gdstats.png" alt="Goober Dash User Stats" />
         <div class="tool-list-btn-placeholder" style="display:none;">Goober Dash User Stats</div>
       </a>
       <a href="goobercreator.html" class="tool-list-btn" data-search-name="GD Create a Goober" data-search-sub="Create a goober dash character and download as image!">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/gdgoobercreator.png" alt="Create a goober dash character and download as image!" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/gdgoobercreator.png" alt="Create a goober dash character and download as image!" />
         <div class="tool-list-btn-placeholder" style="display:none;">GD Create a Goober</div>
       </a>
       <a href="moddedrbr.html" class="tool-list-btn" data-search-name="Play modded rbr" data-search-sub="Play modded versions of rocket bot royale by SPG_Adrien">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrmodded.png" alt="Modded rocket bot royale by SPG_Adrien" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrmodded.png" alt="Modded rocket bot royale by SPG_Adrien" />
         <div class="tool-list-btn-placeholder" style="display:none;">Play modded rbr</div>
       </a>
-      <a href="https://matrixical.github.io/gather/" class="tool-list-btn" data-search-name="RBR ACR" data-search-sub="Project Gatherwood enemy and items info">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/gatherwoodinfo.png" alt="All Project Gatherwood info" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <a href="https://matrixical.github.io/gather/" class="tool-list-btn" data-search-name="Project Gatherwood Enemies &amp; Items" data-search-sub="Project Gatherwood enemy and items info">
+        <img loading="lazy" decoding="async" src="ui/thumbnails/gatherwoodinfo.png" alt="All Project Gatherwood info" />
         <div class="tool-list-btn-placeholder" style="display:none;">Project Gatherwood information</div>
       </a>
       <a href="https://winterpixelthumbnails.netlify.app/" class="tool-list-btn" data-search-name="Winterpixel Thumbnails" data-search-sub="Free winterpixel thumbnails">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/pixelthumbnails.png" alt="Winterpixel Thumbnails" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/pixelthumbnails.png" alt="Winterpixel Thumbnails" />
         <div class="tool-list-btn-placeholder" style="display:none;">Winterpixel Thumbnails</div>
       </a>
-      <a href="https://rbr.sebastian-105.com/stats" class="tool-list-btn" data-search-name="RBR User Stats" data-search-sub="Rocket Bot Royale User Stats">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/sebrbruserstats.png" alt="RBR User Stats" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <a href="https://rbr.sebastian-105.com/stats" class="tool-list-btn" data-search-name="Sebastian RBR User Stats" data-search-sub="Rocket Bot Royale User Stats">
+        <img loading="lazy" decoding="async" src="ui/thumbnails/sebrbruserstats.png" alt="RBR User Stats" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR User Stats</div>
       </a>
       <a href="https://wph.ambersys.app/acrv2/" class="tool-list-btn" data-search-name="RBR ACR" data-search-sub="Rocket Bot Royale Automatic Coin Redeemer">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbracr.png" alt="RBR ACR" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbracr.png" alt="RBR ACR" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR ACR</div>
       </a>
       <a href="https://winterpixelcheats.netlify.app/crateopening" class="tool-list-btn" data-search-name="RBR Crate Opener" data-search-sub="Rocket Bot Royale Crate Opener">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrcrateopener.png" alt="RBR Crate Opener" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/rbrcrateopener.png" alt="RBR Crate Opener" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR Crate Opener</div>
       </a>
       <a href="https://twhlynch.me/goober-dash-level-modding/?tab=tools" class="tool-list-btn" data-search-name="GD Modding" data-search-sub="Goober Dash Modding">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/gdmodding.png" alt="GD Modding" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/gdmodding.png" alt="GD Modding" />
         <div class="tool-list-btn-placeholder" style="display:none;">GD Modding</div>
       </a>
       <a href="https://orbitrbr.netlify.app/" class="tool-list-btn" data-search-name="Best RBR Analysis" data-search-sub="The Best Stats Tracking site for Rocket Bot Royale">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/HormaRBRanalysis.png" alt="Best Rocket Bot Royale Stats Tracking App" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/HormaRBRanalysis.png" alt="Best Rocket Bot Royale Stats Tracking App" />
         <div class="tool-list-btn-placeholder" style="display:none;">Best RBR Analysis</div>
       </a>
       <!--<a href="https://rbrtiers.onrender.com/" class="tool-list-btn" data-search-name="RBR Tiers" data-search-sub="Best Rocket Bot Royale players based on tier ranking">
-        <img loading="lazy" decoding="async" src="ui/thumbnails/RBRTiers.png" alt="Rocket Bot Royale Tiers Ranking" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <img loading="lazy" decoding="async" src="ui/thumbnails/RBRTiers.png" alt="Rocket Bot Royale Tiers Ranking" />
         <div class="tool-list-btn-placeholder" style="display:none;">RBR Tiers</div>
       </a>
       -->
@@ -440,7 +394,7 @@
       <!-- Rocket Bot Royale -->
       <div class="game-entry" data-search-name="Rocket Bot Royale" data-search-sub="Multiplayer tank battle royale">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rocketbotroyale.png" alt="Rocket Bot Royale" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rocketbotroyale.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Rocket Bot Royale</div><div class="dir-sub">Multiplayer tank battle royale</div></div>
           <span class="jc-live" data-jc-game="rocket-bot-royale" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -463,7 +417,7 @@
       <!-- Goober Dash -->
       <div class="game-entry" data-search-name="Goober Dash" data-search-sub="Large multiplayer platformer">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberdash.png" alt="Goober Dash" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberdash.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober Dash</div><div class="dir-sub">Large multiplayer platformer</div></div>
           <span class="jc-live" data-jc-game="goober-dash" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -483,7 +437,7 @@
       <!-- Goober Royale -->
       <div class="game-entry" data-search-name="Goober Royale" data-search-sub="Mix of RBR and GD">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberroyale.png" alt="Goober Royale" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberroyale.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober Royale</div><div class="dir-sub">Mix of RBR and GD</div></div>
           <span class="jc-live" data-jc-game="goober-royale" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -497,7 +451,7 @@
       <!-- Goober Shot -->
       <div class="game-entry" data-search-name="Goober Shot" data-search-sub="Multiplayer goober archers">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobershot.png" alt="Goober Shot" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobershot.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober Shot</div><div class="dir-sub">Multiplayer goober archers</div></div>
           <span class="jc-live" data-jc-game="goober-shot" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -511,7 +465,7 @@
       <!-- Goober World -->
       <div class="game-entry" data-search-name="Goober World" data-search-sub="Single player platformer">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberworld.png" alt="Goober World" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberworld.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober World</div><div class="dir-sub">Single player platformer</div></div>
           <span class="jc-live" data-jc-game="goober-world" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -526,7 +480,7 @@
       <!-- Project Gatherwood -->
       <div class="game-entry" data-search-name="Project Gatherwood" data-search-sub="Exploration based MMO game">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/projectgatherwood.png" alt="Project Gatherwood" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/projectgatherwood.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Project Gatherwood</div><div class="dir-sub">Exploration based MMO game</div></div>
           <span class="dir-chevron">›</span>
         </button>
@@ -539,7 +493,7 @@
       <!-- Big Battle Mini -->
       <div class="game-entry" data-search-name="Big Battle Mini" data-search-sub="Play minigames with cursor!">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/bigbattlemini.png" alt="Big Battle Mini" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/bigbattlemini.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Big Battle Mini</div><div class="dir-sub">Play minigames with cursor!</div></div>
           <span class="dir-chevron">›</span>
         </button>
@@ -551,7 +505,7 @@
       <!-- Broski -->
       <div class="game-entry" data-search-name="Broski" data-search-sub="Open world skier game">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/broski.png" alt="Broski" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/broski.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Broski</div><div class="dir-sub">Open world skier game</div></div>
           <span class="jc-live" data-jc-game="broski" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -565,7 +519,7 @@
       <!-- Bobble -->
       <div class="game-entry" data-search-name="Bobble" data-search-sub="Destroy all slimes">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/bobble.png" alt="Bobble" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/bobble.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Bobble</div><div class="dir-sub">Destroy all slimes</div></div>
           <span class="dir-chevron">›</span>
         </button>
@@ -577,7 +531,7 @@
       <!-- Balloon -->
       <div class="game-entry" data-search-name="Balloon" data-search-sub="Keep the balloon safe">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/balloon.png" alt="Balloon" onerror="this.style.display='none';this.parentElement.style.background='#e8faff';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🎮</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/balloon.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Balloon</div><div class="dir-sub">Keep the balloon safe</div></div>
           <span class="dir-chevron">›</span>
         </button>
@@ -589,7 +543,7 @@
       <!-- Chained Up (Jellycade) -->
       <div class="game-entry" data-search-name="Chained Up" data-search-sub="Two skeletons, one chain, one haunted spire">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/chainedup.png" alt="Chained Up" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/chainedup.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Chained Up</div><div class="dir-sub">Two skeletons, one chain, one haunted spire</div></div>
           <span class="jc-live" data-jc-game="chainedup" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -602,7 +556,7 @@
       <!-- Goober Battle (Jellycade) -->
       <div class="game-entry" data-search-name="Goober Battle" data-search-sub="Archery brawl in a crumbling cavern">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberbattle.png" alt="Goober Battle" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/gooberbattle.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober Battle</div><div class="dir-sub">Archery brawl in a crumbling cavern</div></div>
           <span class="jc-live" data-jc-game="goober-battle" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -615,7 +569,7 @@
       <!-- Goober Golf (Jellycade) -->
       <div class="game-entry" data-search-name="Goober Golf" data-search-sub="Real-time multiplayer minigolf">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobergolf.png" alt="Goober Golf" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/goobergolf.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Goober Golf</div><div class="dir-sub">Real-time multiplayer minigolf</div></div>
           <span class="jc-live" data-jc-game="goobergolf" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -628,7 +582,7 @@
       <!-- Rackus (Jellycade) -->
       <div class="game-entry" data-search-name="Rackus" data-search-sub="Real-time pool with no turns">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rackus.png" alt="Rackus" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/rackus.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Rackus</div><div class="dir-sub">Real-time pool with no turns</div></div>
           <span class="jc-live" data-jc-game="livepool2" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -641,7 +595,7 @@
       <!-- Tilt To Live (Jellycade) -->
       <div class="game-entry" data-search-name="Tilt To Live" data-search-sub="Steer through swarms of red dots">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/tilttolive.png" alt="Tilt To Live" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/tilttolive.png" alt="" /></div>
           <div class="dir-info"><div class="dir-name">Tilt To Live</div><div class="dir-sub">Steer through swarms of red dots</div></div>
           <span class="jc-live" data-jc-game="tilt-to-live" hidden title="Players on Jellycade right now"><img class="jc-icon" src="ui/icons/friend-thing.png" alt="" /><span class="jc-num"></span></span>
           <span class="dir-chevron">›</span>
@@ -654,7 +608,7 @@
       <!-- Moonrock Miners (unavailable) -->
       <div class="game-entry" data-search-name="Moonrock Miners" data-search-sub="Multiplayer spaceship battle">
         <button class="dir-item game-toggle" aria-expanded="false">
-          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/moonrockminers.png" alt="Moonrock Miners" onerror="this.style.display='none';this.parentElement.style.background='#FEE2E2';this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:20px;&quot;>🔥</span>')" /></div>
+          <div class="dir-avatar"><img loading="lazy" decoding="async" src="ui/icons/moonrockminers.png" alt="" data-emoji="🔥" /></div>
           <div class="dir-info"><div class="dir-name">Moonrock Miners</div><div class="dir-sub">Multiplayer spaceship battle</div></div>
           <span class="dir-badge unavailable">Unavailable</span>
           <span class="dir-chevron">›</span>
@@ -685,7 +639,7 @@
   </div>
 
   <div class="thumbs-grid-wrap">
-    <div class="thumbs-grid" id="mini-gallery-grid"></div>
+    <div class="thumbs-grid" id="mini-gallery-grid"><!--snapshot:gallery--><!--/snapshot:gallery--></div>
     <div class="thumbs-empty-msg" id="mini-gallery-empty" style="display:none;">No thumbnails found.</div>
   </div>
 
@@ -703,37 +657,47 @@
 
       <div class="hub-dock">
         <span class="hub-dock-label">Official</span>
-          <a href="https://winterpixel.com" class="dock-item" target="_blank" rel="noopener" title="Official Site: Official site of Winterpixel Games and dev articles"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/winterpixel.png" alt="Official Winterpixel Website" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>O</b>')" /></div></a>
-          <a href="https://discord.com/invite/winterpixel" class="dock-item" target="_blank" rel="noopener" title="Official Discord: Announcements, chat &amp; support"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/discord.png" alt="Discord" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>O</b>')" /></div></a>
-          <a href="https://x.com/winterpixelco" class="dock-item" target="_blank" rel="noopener" title="Twitter / X: Quick updates &amp; highlights"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/twitter.png" alt="Twitter" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>T</b>')" /></div></a>
-          <a href="https://www.reddit.com/r/RocketBotRoyale/" class="dock-item" target="_blank" rel="noopener" title="Rocket Bot Royale Reddit: Discussions, dev posts, and fanarts"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="RBR Reddit" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div></a>
-          <a href="https://www.reddit.com/r/GooberDash/" class="dock-item" target="_blank" rel="noopener" title="Goober Dash Reddit"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="Goober Dash Reddit" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div></a>
-          <a href="https://winterpixel.itch.io/" class="dock-item" target="_blank" rel="noopener" title="Itch: Official itch site of Winterpixel Games"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/itch.png" alt="Itch" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>I</b>')" /></div></a>
-          <a href="https://www.youtube.com/@winterpixelgames6396" class="dock-item" target="_blank" rel="noopener" title="YouTube: Trailers, tutorials &amp; dev vlogs"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/youtube.png" alt="YouTube" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','&#x25B6;&#xFE0F;')" /></div></a>
-          <a href="https://www.redbubble.com/people/WntrPxl/explore?page=1&sortOrder=recent" class="dock-item" target="_blank" rel="noopener" title="Winterpixel Redbubble page: Buy official Winterpixel merch"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/redbubble.png" alt="Winterpixel Redbubble" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div></a>
+          <a href="https://winterpixel.com" class="dock-item" target="_blank" rel="noopener" title="Official Site: Official site of Winterpixel Games and dev articles"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/winterpixel.png" alt="Official Winterpixel Website" /></div></a>
+          <a href="https://discord.com/invite/winterpixel" class="dock-item" target="_blank" rel="noopener" title="Official Discord: Announcements, chat &amp; support"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/discord.png" alt="Discord" /></div></a>
+          <a href="https://x.com/winterpixelco" class="dock-item" target="_blank" rel="noopener" title="Twitter / X: Quick updates &amp; highlights"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/twitter.png" alt="Twitter" /></div></a>
+          <a href="https://www.reddit.com/r/RocketBotRoyale/" class="dock-item" target="_blank" rel="noopener" title="Rocket Bot Royale Reddit: Discussions, dev posts, and fanarts"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="RBR Reddit" /></div></a>
+          <a href="https://www.reddit.com/r/gooberdash/" class="dock-item" target="_blank" rel="noopener" title="Goober Dash Reddit"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="Goober Dash Reddit" /></div></a>
+          <a href="https://winterpixel.itch.io/" class="dock-item" target="_blank" rel="noopener" title="Itch: Official itch site of Winterpixel Games"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/itch.png" alt="Itch" /></div></a>
+          <a href="https://www.youtube.com/@winterpixelgames6396" class="dock-item" target="_blank" rel="noopener" title="YouTube: Trailers, tutorials &amp; dev vlogs"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/youtube.png" alt="YouTube" /></div></a>
+          <a href="https://www.redbubble.com/people/WntrPxl/explore?page=1&sortOrder=recent" class="dock-item" target="_blank" rel="noopener" title="Winterpixel Redbubble page: Buy official Winterpixel merch"><div class="dock-icon"><img loading="lazy" decoding="async" src="ui/icons/redbubble.png" alt="Winterpixel Redbubble" /></div></a>
       </div>
 
       <div class="sites-grid" id="hub-grid">
-        <a href="https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki" class="community-row site-card" data-search-name="Rocket Bot Royale Wiki" data-search-sub="Information about Rocket Bot Royale"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrwiki.png" alt="Wiki" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div><div class="community-row-info"><div class="community-row-name">Rocket Bot Royale Wiki</div><div class="community-row-desc">Information about Rocket Bot Royale</div></div></a>
-        <a href="https://winterpixelcheats.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Cheats" data-search-sub="Best tools available for RBR and GD!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelcheats.png" alt="Winterpixel Cheats" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>W</b>')" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Cheats</div><div class="community-row-desc">Best tools for RBR and GD</div></div></a>
-        <a href="https://winterpixelnews.blogspot.com/" class="community-row site-card" data-search-name="Winterpixel News" data-search-sub="News related to Winterpixel and guides!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/Winterpixelblog.png" alt="Winterpixel News" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>W</b>')" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel News</div><div class="community-row-desc">News and guides</div></div></a>
-        <a href="https://matrixical.github.io/gather/" class="community-row site-card" data-search-name="Project Gatherwood Info" data-search-sub="Project Gatherwood information"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/matrixicalgather.png" alt="Project Gatherwood Info" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>P</b>')" /></div><div class="community-row-info"><div class="community-row-name">Project Gatherwood Info</div><div class="community-row-desc">All informations you need for Project Gatherwood!</div></div></a>
-        <a href="https://www.reddit.com/r/RocketBotRoyale/" class="community-row site-card" data-search-name="Rocket Bot Royale Reddit" data-search-sub="Rocket Bot Royale Official Reddit"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="Rocket Bot Royale Reddit Community" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div><div class="community-row-info"><div class="community-row-name">Rocket Bot Royale Reddit</div><div class="community-row-desc">Official Rocket Bot Royale Reddit!</div></div></a>
-        <a href="https://rbrtiers.onrender.com/" class="community-row site-card" data-search-name="RBRTiers" data-search-sub="Best Rocket Bot Royale players based on tiers!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrtierlogo.png" alt="RBRTiers" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div><div class="community-row-info"><div class="community-row-name">RBRTiers</div><div class="community-row-desc">Best Rocket Bot Royale players based on tiers!</div></div></a>
-        <a href="https://orbitrbr.netlify.app/" class="community-row site-card" data-search-name="Orbitrbr" data-search-sub="The best RBR user stats and leaderboards and lobby controller site!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/orbitrbr.png" alt="Orbit RBR" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>O</b>')" /></div><div class="community-row-info"><div class="community-row-name">Orbit RBR</div><div class="community-row-desc">The best RBR user stats and leaderboards and lobby controller site!</div></div></a>
-        <a href="https://rbr.sebastian-105.com/stats" class="community-row site-card" data-search-name="RBR Sebastian User Stats" data-search-sub="Rocket Bot Royale user stats tool by Sebastian"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/105.jpg" alt="Rocket Bot Royale user stats tool by Sebastian" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>S</b>')" /></div><div class="community-row-info"><div class="community-row-name">Sebastian RBR User Stats</div><div class="community-row-desc">Rocket Bot Royale user stats tool by Sebastian</div></div></a>
-        <a href="https://winterpixelcommunity.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Community" data-search-sub="Everything in one community site!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/logo.png" alt="Winterpixel Community Logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>W</b>')" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Community</div><div class="community-row-desc">Everything in one community site!</div></div></a>
-        <a href="https://everyblaze3gg.wixsite.com/gooberdash-demonlist" class="community-row site-card" data-search-name="Goober Dash Demonlist" data-search-sub="Hardest goober dash levels!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="Goober Dash Demonlist Logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Demonlist</div><div class="community-row-desc">Hardest goober dash levels!</div></div></a>
-        <a href="https://docs.google.com/spreadsheets/d/1mDofZ4qCGyqpzyUf3IdTaaM6_fTXJ-ojbMxXIy6CBbg/" class="community-row site-card" data-search-name="Goober Dash Kaizo list" data-search-sub="Ranked and approved goober dash kaizo spreedsheet"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="Goober Dash Kaizo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Kaizo List</div><div class="community-row-desc">Full list of Kaizo Goober Dash levels!</div></div></a>
-        <a href="https://winterpixelthumbnails.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Thumbnails" data-search-sub="Full gallery of thumbnails by Taraskhan475"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelthumbnail.png" alt="Winterpixel Thumbnails logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>W</b>')" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Thumbnails</div><div class="community-row-desc">Full list of Winterpixel Thumbnails by Taraskhan475 free to use for yt!</div></div></a>
-        <a href="https://wph.ambersys.app/" class="community-row site-card" data-search-name="Winterpixel Helpers" data-search-sub="Rocket Bot Royale tools made by winterpixel helpers!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelhelper.png" alt="Winterpixelhelper logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>W</b>')" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Helper</div><div class="community-row-desc">Rocket Bot Royale tools made by winterpixel helpers!</div></div></a>
-        <a href="https://xavierbin.com/RBR/rbr.html" class="community-row site-card" data-search-name="Xavier Bin" data-search-sub="Dump of rocket bot royale and moonrock miners images"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="Xavier Bin" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>X</b>')" /></div><div class="community-row-info"><div class="community-row-name">Xavier Bin</div><div class="community-row-desc">Dump of rocket bot royale and moonrock miners images</div></div></a>
-        <a href="https://twhlynch.me/goober-dash-level-modding" class="community-row site-card" data-search-name="Goober Dash Level Modding" data-search-sub="Goober Dash level modding and stats!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/twhlynch.png" alt="Goober Dash Level Modding logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Level Modding</div><div class="community-row-desc">Make Goober Dash levels faster with Goober Dash level mods!</div></div></a>
-        <a href="https://rocketpiproyale.netlify.app/" class="community-row site-card" data-search-name="Rocket Pip Royale" data-search-sub="Rocket Bot Royale fan comic books made by TarasKhan475"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="Rocket Pip Royale logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>R</b>')" /></div><div class="community-row-info"><div class="community-row-name">Rocket Pip Royale</div><div class="community-row-desc">Rocket Bot Royale fan comic books made by TarasKhan475</div></div></a>
-        <a href="https://www.speedrun.com/gooberworld" class="community-row site-card" data-search-name="Goober World Speedrun" data-search-sub="Site for all the Goober World speedrunners!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberworldspeedrun.png" alt="Goober World Speedrun logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div><div class="community-row-info"><div class="community-row-name">Goober World Speedrun</div><div class="community-row-desc">Site for all the Goober World speedrunners!</div></div></a>
-        <a href="https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki" class="community-row site-card" data-search-name="Goober Dash Wiki" data-search-sub="Unofficial Goober Dash wiki!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberdashwiki.png" alt="Goober Dash wiki logo" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>G</b>')" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Wiki</div><div class="community-row-desc">Unofficial Goober Dash wiki!</div></div></a>
-        <a href="https://xeonyt.my.canva.site/" class="community-row site-card" data-search-name="Xeon website" data-search-sub="About Xeon, a rocket bot royale player"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="Xeon Website" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>X</b>')" /></div><div class="community-row-info"><div class="community-row-name">Xion Website</div><div class="community-row-desc">About Xeon, a rocket bot royale player</div></div></a>
-        <a href="https://discord.gg/rU92jZcX4S" class="community-row site-card discord-server-row" target="_blank" rel="noopener" data-name="TarasKhan475 Chaos Clan"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/discord/chaosclan.png" alt="Chaos Clan" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<b class=&quot;icon-initial&quot;>C</b>')" /></div><div class="community-row-info"><div class="community-row-name">Chaos Clan</div><div class="community-row-desc">One of the biggest Clan server in RBR community!</div></div></a>
+        <a href="https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki" class="community-row site-card" data-search-name="Rocket Bot Royale Wiki" data-search-sub="Information about Rocket Bot Royale"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrwiki.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Rocket Bot Royale Wiki</div><div class="community-row-desc">Information about Rocket Bot Royale</div></div></a>
+        <a href="https://winterpixelcheats.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Cheats" data-search-sub="Best tools available for RBR and GD!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelcheats.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Cheats</div><div class="community-row-desc">Best tools for RBR and GD</div></div></a>
+        <a href="https://winterpixelnews.blogspot.com/" class="community-row site-card" data-search-name="Winterpixel News" data-search-sub="News related to Winterpixel and guides!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/Winterpixelblog.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel News</div><div class="community-row-desc">News and guides</div></div></a>
+        <a href="https://matrixical.github.io/gather/" class="community-row site-card" data-search-name="Project Gatherwood Info" data-search-sub="Project Gatherwood information"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/matrixicalgather.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Project Gatherwood Info</div><div class="community-row-desc">All informations you need for Project Gatherwood!</div></div></a>
+        <a href="https://www.reddit.com/r/RocketBotRoyale/" class="community-row site-card" data-search-name="Rocket Bot Royale Reddit" data-search-sub="Rocket Bot Royale Official Reddit"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/reddit.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Rocket Bot Royale Reddit</div><div class="community-row-desc">Official Rocket Bot Royale Reddit!</div></div></a>
+        <a href="https://rbrtiers.onrender.com/" class="community-row site-card site-down" data-search-name="RBRTiers" data-search-sub="Best Rocket Bot Royale players based on tiers!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrtierlogo.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">RBRTiers</div><div class="community-row-desc">Best Rocket Bot Royale players based on tiers!</div></div></a>
+        <a href="https://orbitrbr.netlify.app/" class="community-row site-card site-down" data-search-name="Orbitrbr" data-search-sub="The best RBR user stats and leaderboards and lobby controller site!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/orbitrbr.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Orbit RBR</div><div class="community-row-desc">The best RBR user stats and leaderboards and lobby controller site!</div></div></a>
+        <a href="https://rbr.sebastian-105.com/stats" class="community-row site-card site-down" data-search-name="RBR Sebastian User Stats" data-search-sub="Rocket Bot Royale user stats tool by Sebastian"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/105.jpg" alt="" /></div><div class="community-row-info"><div class="community-row-name">Sebastian RBR User Stats</div><div class="community-row-desc">Rocket Bot Royale user stats tool by Sebastian</div></div></a>
+        <a href="https://winterpixelcommunity.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Community" data-search-sub="Everything in one community site!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/logo.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Community</div><div class="community-row-desc">Everything in one community site!</div></div></a>
+        <a href="https://everyblaze3gg.wixsite.com/gooberdash-demonlist" class="community-row site-card" data-search-name="Goober Dash Demonlist" data-search-sub="Hardest goober dash levels!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Demonlist</div><div class="community-row-desc">Hardest goober dash levels!</div></div></a>
+        <a href="https://docs.google.com/spreadsheets/d/1mDofZ4qCGyqpzyUf3IdTaaM6_fTXJ-ojbMxXIy6CBbg/" class="community-row site-card" data-search-name="Goober Dash Kaizo list" data-search-sub="Ranked and approved goober dash kaizo spreadsheet"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Kaizo List</div><div class="community-row-desc">Full list of Kaizo Goober Dash levels!</div></div></a>
+        <a href="https://winterpixelthumbnails.netlify.app/" class="community-row site-card" data-search-name="Winterpixel Thumbnails" data-search-sub="Full gallery of thumbnails by Taraskhan475"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelthumbnail.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Thumbnails</div><div class="community-row-desc">Full list of Winterpixel Thumbnails by Taraskhan475 free to use for yt!</div></div></a>
+        <a href="https://wph.ambersys.app/" class="community-row site-card" data-search-name="Winterpixel Helpers" data-search-sub="Rocket Bot Royale tools made by winterpixel helpers!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelhelper.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Helper</div><div class="community-row-desc">Rocket Bot Royale tools made by winterpixel helpers!</div></div></a>
+        <a href="https://xavierbin.com/RBR/rbr.html" class="community-row site-card" data-search-name="Xavier Bin" data-search-sub="Dump of rocket bot royale and moonrock miners images"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Xavier Bin</div><div class="community-row-desc">Dump of rocket bot royale and moonrock miners images</div></div></a>
+        <a href="https://twhlynch.me/goober-dash-level-modding" class="community-row site-card" data-search-name="Goober Dash Level Modding" data-search-sub="Goober Dash level modding and stats!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/twhlynch.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Level Modding</div><div class="community-row-desc">Make Goober Dash levels faster with Goober Dash level mods!</div></div></a>
+        <a href="https://rocketpiproyale.netlify.app/" class="community-row site-card" data-search-name="Rocket Pip Royale" data-search-sub="Rocket Bot Royale fan comic books made by TarasKhan475"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Rocket Pip Royale</div><div class="community-row-desc">Rocket Bot Royale fan comic books made by TarasKhan475</div></div></a>
+        <a href="https://www.speedrun.com/gooberworld" class="community-row site-card" data-search-name="Goober World Speedrun" data-search-sub="Site for all the Goober World speedrunners!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberworldspeedrun.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober World Speedrun</div><div class="community-row-desc">Site for all the Goober World speedrunners!</div></div></a>
+        <a href="https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki" class="community-row site-card" data-search-name="Goober Dash Wiki" data-search-sub="Unofficial Goober Dash wiki!"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberdashwiki.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Wiki</div><div class="community-row-desc">Unofficial Goober Dash wiki!</div></div></a>
+        <a href="https://xeonyt.my.canva.site/" class="community-row site-card" data-search-name="Xeon website" data-search-sub="About Xeon, a rocket bot royale player"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/temporary.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Xeon Website</div><div class="community-row-desc">About Xeon, a rocket bot royale player</div></div></a>
+        <a href="https://www.gooberboards.workers.dev" class="community-row site-card" data-search-name="Goober Boards" data-search-sub="Goober Dash player profiles and monthly winner leaderboards"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberboards.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Boards</div><div class="community-row-desc">Goober Dash player profiles and monthly winner leaderboards</div></div></a>
+        <a href="https://gooberstats.netlify.app/" class="community-row site-card" data-search-name="Goober Stats" data-search-sub="Goober Dash stats and leaderboards site by matrixical"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gooberstats.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Stats</div><div class="community-row-desc">Goober Dash stats and leaderboards site by matrixical</div></div></a>
+        <a href="https://kaizolist.github.io/" class="community-row site-card" data-search-name="Kaizo List" data-search-sub="Goober Dash kaizo level list"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/kaizolist.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Kaizo List</div><div class="community-row-desc">Goober Dash kaizo level list</div></div></a>
+        <a href="https://everyblaze3gg.wixsite.com/gd-demonlist-tp" class="community-row site-card" data-search-name="Goober Dash Demonlist TP" data-search-sub="Another Goober Dash demonlist"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/gddemonlisttp.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Goober Dash Demonlist TP</div><div class="community-row-desc">Another Goober Dash demonlist</div></div></a>
+        <a href="https://winterpixelgallery.netlify.app" class="community-row site-card" data-search-name="Winterpixel Gallery" data-search-sub="Winterpixel community gallery"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/winterpixelgallery.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Winterpixel Gallery</div><div class="community-row-desc">Winterpixel community gallery</div></div></a>
+        <a href="https://tank-maker.pages.dev/" class="community-row site-card" data-search-name="Tank Maker" data-search-sub="Build and customize your own tank"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/tankmaker.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Tank Maker</div><div class="community-row-desc">Build and customize your own tank</div></div></a>
+        <a href="https://rbr-aimtrainer.netlify.app/" class="community-row site-card" data-search-name="RBR Aim Trainer" data-search-sub="Practice your Rocket Bot Royale aim"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbraimtrainer.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">RBR Aim Trainer</div><div class="community-row-desc">Practice your Rocket Bot Royale aim</div></div></a>
+        <a href="https://rbr-spacemap.netlify.app/" class="community-row site-card" data-search-name="RBR Space Map" data-search-sub="Rocket Bot Royale space map"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrspacemap.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">RBR Space Map</div><div class="community-row-desc">Rocket Bot Royale space map</div></div></a>
+        <a href="https://rbr-simulations.pages.dev/" class="community-row site-card" data-search-name="RBR Simulations" data-search-sub="Rocket Bot Royale simulations"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/sites/rbrsimulations.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">RBR Simulations</div><div class="community-row-desc">Rocket Bot Royale simulations</div></div></a>
+        <a href="https://discord.gg/rU92jZcX4S" class="community-row site-card discord-server-row" target="_blank" rel="noopener" data-name="TarasKhan475 Chaos Clan"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/discord/chaosclan.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Chaos Clan</div><div class="community-row-desc">One of the biggest Clan server in RBR community!</div></div></a>
+        <a href="https://discord.gg/8NPE9nsYMP" class="community-row site-card discord-server-row" target="_blank" rel="noopener" data-name="Community Discord"><div class="community-row-icon"><img loading="lazy" decoding="async" src="ui/icons/discord.png" alt="" /></div><div class="community-row-info"><div class="community-row-name">Community Discord</div><div class="community-row-desc">Community Discord server</div></div></a>
         <div class="sites-empty" id="hub-empty" hidden>Nothing matches that. Try different words.</div>
       </div>
     </div>
@@ -762,11 +726,11 @@
   </div>
   <div class="yt-scroll-wrap">
     <div class="yt-scroll">
-      <a href="https://www.youtube.com/watch?v=ZnQg6pX6OvE" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/gatherwood.jpg" alt="Video" onerror="this.style.display='none'" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Winterpixel Games</div><div class="yt-title">Project Gatherwood - Teaser 1</div></div></a>
-      <a href="https://www.youtube.com/watch?v=7bn6-A70z7U" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/How to get slayer badges.png" alt="Video" onerror="this.style.display='none'" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">TarasKhan475</div><div class="yt-title">How to get every slayer badge!</div></div></a>
-      <a href="https://www.youtube.com/watch?v=pww95NpKpkw" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/Lucasoo-Final_Montage.png" alt="Video" onerror="this.style.display='none'" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Lucasoooo</div><div class="yt-title">This Is My Final Montage || Rocket Bot Royale</div></div></a>
-      <a href="https://www.youtube.com/watch?v=wflumgLwl4U" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/No Time-BoopMontage.png" alt="Video" onerror="this.style.display='none'" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Boop</div><div class="yt-title">No Time | Boop Rocket Bot Royale Montage</div></div></a>
-      <a href="https://www.youtube.com/watch?v=Ty_tgBlJ8Rs" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/soccer in rbr.png" alt="Video" onerror="this.style.display='none'" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">SPG_ADR13N</div><div class="yt-title">SOCCER in RBR!!! - A 1v1 with ‪@spacifyxd‬ (Rocket Bot Royale)</div></div></a>
+      <a href="https://www.youtube.com/watch?v=ZnQg6pX6OvE" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/gatherwood.jpg" alt="Video" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Winterpixel Games</div><div class="yt-title">Project Gatherwood - Teaser 1</div></div></a>
+      <a href="https://www.youtube.com/watch?v=7bn6-A70z7U" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/How to get slayer badges.png" alt="Video" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">TarasKhan475</div><div class="yt-title">How to get every slayer badge!</div></div></a>
+      <a href="https://www.youtube.com/watch?v=pww95NpKpkw" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/Lucasoo-Final_Montage.png" alt="Video" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Lucasoooo</div><div class="yt-title">This Is My Final Montage || Rocket Bot Royale</div></div></a>
+      <a href="https://www.youtube.com/watch?v=wflumgLwl4U" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/No Time-BoopMontage.png" alt="Video" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">Boop</div><div class="yt-title">No Time | Boop Rocket Bot Royale Montage</div></div></a>
+      <a href="https://www.youtube.com/watch?v=Ty_tgBlJ8Rs" class="yt-card" target="_blank" rel="noopener"><div class="yt-thumb"><img loading="lazy" decoding="async" src="ui/yt/soccer in rbr.png" alt="Video" /><div class="yt-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div><div class="yt-body"><div class="yt-channel">SPG_ADR13N</div><div class="yt-title">SOCCER in RBR!!! - A 1v1 with ‪@spacifyxd‬ (Rocket Bot Royale)</div></div></a>
     </div>
   </div>
 
@@ -823,6 +787,7 @@ function miniSearchableText(t) {
 }
 
 function filterMiniGallery() {
+  if (!MINI_DATA.length) return;   // keep the pre-rendered snapshot if the data file did not load
   var q = (document.getElementById('mini-gallery-search').value || '').toLowerCase().trim();
   var scored = [];
   MINI_DATA.forEach(function(t, i) {
@@ -922,7 +887,7 @@ function searchScore(name, sub, q) {
   }
 
   function iconHtml(item) {
-    if (item.icon) return '<img loading="lazy" decoding="async" alt="" src="' + escHTML(item.icon) + '" onerror="this.style.display=\'none\'" />';
+    if (item.icon) return '<img loading="lazy" decoding="async" alt="" src="' + escHTML(item.icon) + '" />';
     return '<span>' + escHTML(item.emoji || '•') + '</span>';
   }
 
@@ -1005,6 +970,7 @@ function searchScore(name, sub, q) {
   }
 
   function showError() {
+    if (container.querySelector('.fp-msg')) return;   // keep the pre-rendered snapshot
     container.innerHTML = '<div class="fp-empty">Couldn\u2019t load recent activity right now. <a href="forum.html" style="color:var(--blue);font-weight:700;">Open the forum \u2192</a></div>';
   }
 
@@ -1036,6 +1002,7 @@ function searchScore(name, sub, q) {
       var top = allMsgs.slice(0, 5);
       if (!top.length) {
         if (failed === channels.length) { showError(); return; }
+        if (container.querySelector('.fp-msg')) return;
         container.innerHTML = '<div class="fp-empty">No messages yet \u2014 <a href="forum.html" style="color:var(--blue);font-weight:700;">be the first to post!</a></div>';
         return;
       }
@@ -1045,7 +1012,7 @@ function searchScore(name, sub, q) {
         var short = plain.length > 80 ? plain.slice(0, 80) + '\u2026' : plain;
         var pfp = safeImgUrl(m.pfp);
         var name = String(m.username || '?');
-        var av = pfp ? '<img loading="lazy" decoding="async" src="' + escHTML(pfp) + '" alt="" onerror="this.style.display=\'none\'"/>' : escHTML(name.charAt(0).toUpperCase());
+        var av = pfp ? '<img loading="lazy" decoding="async" src="' + escHTML(pfp) + '" alt=""/>' : escHTML(name.charAt(0).toUpperCase());
         return '<a class="fp-msg" href="forum.html?ch=' + encodeURIComponent(m.channel) + '">' +
           '<div class="fp-avatar">' + av + '</div>' +
           '<div class="fp-body"><div class="fp-meta"><span class="fp-username">' + escHTML(name) + '</span><span class="fp-channel">#' + escHTML(CHANNELS[m.channel]) + '</span><span class="fp-time">' + escHTML(timeAgo(m.ts)) + '</span></div>' +
@@ -1114,10 +1081,14 @@ function searchScore(name, sub, q) {
 
   function show(map) {
     badges.forEach(function(b) {
-      var n = map[b.dataset.jcGame];
+      var n = map[b.dataset.jcGame], numEl = b.querySelector('.jc-num');
+      if (typeof n !== 'number') {
+        // keep the pre-rendered number if there is one; only fall back to a dash when there is nothing
+        if (!numEl.textContent.trim() || numEl.textContent === '…') { numEl.textContent = '—'; b.classList.add('jc-zero'); b.hidden = false; }
+        return;
+      }
       b.hidden = false;
-      if (typeof n !== 'number') { b.querySelector('.jc-num').textContent = '—'; b.classList.add('jc-zero'); return; }
-      b.querySelector('.jc-num').textContent = n.toLocaleString();
+      numEl.textContent = n.toLocaleString();
       b.classList.toggle('jc-zero', n === 0);
     });
   }
@@ -1160,12 +1131,28 @@ function searchScore(name, sub, q) {
       .catch(function(err) { console.warn('Jellycade player counts unavailable:', err); show({}); });
   }
 
-  badges.forEach(function(b) { b.querySelector('.jc-num').textContent = '…'; b.classList.add('jc-zero'); b.hidden = false; });
-  refresh();
-  var timer = setInterval(function() {
-    if (refreshes >= MAX_REFRESHES) { clearInterval(timer); return; }
-    if (!document.hidden) refresh();
-  }, REFRESH_MS);
+  badges.forEach(function(b) {
+    var numEl = b.querySelector('.jc-num');
+    if (!numEl.textContent.trim()) { numEl.textContent = '…'; b.classList.add('jc-zero'); b.hidden = false; }
+  });
+
+  var timer = null, lastRun = 0;
+  function tick() {
+    if (refreshes >= MAX_REFRESHES) { stop(); return; }
+    lastRun = Date.now();
+    refresh();
+  }
+  function start() { if (!timer && refreshes < MAX_REFRESHES) timer = setInterval(tick, REFRESH_MS); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  tick();
+  start();
+  // Pause polling while the tab is hidden; catch up when it comes back
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) { stop(); return; }
+    if (Date.now() - lastRun >= REFRESH_MS) tick();
+    start();
+  });
 })();
 
 /* Game directory expand/collapse */
@@ -1190,7 +1177,7 @@ function searchScore(name, sub, q) {
      style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,20,40,0.65);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;">
   <div style="min-height:100%;display:flex;align-items:center;justify-content:center;">
     <div style="position:relative;box-sizing:border-box;width:100%;max-width:480px;background:#ffffff;border-radius:20px;padding:clamp(20px,5vw,32px);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.35);font-family:'Baloo 2',cursive,sans-serif;color:#1a3a5c;">
-      <img src="ui/logo.png" alt="Winterpixel Community logo" onerror="this.style.display='none'"
+      <img src="ui/logo.png" alt="Winterpixel Community logo"
            style="display:block;margin:0 auto 12px;width:clamp(64px,22vw,96px);height:auto;object-fit:contain;" />
       <h2 id="disclaimer-title" style="margin:0 0 12px;font-size:clamp(20px,5.5vw,24px);font-weight:800;line-height:1.2;">Disclaimer</h2>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.5;font-weight:700;">
