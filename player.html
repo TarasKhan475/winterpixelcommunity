@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css" />
+  <!-- Example player data: preloaded + linked so web archives capture the file along with the page -->
+  <link rel="preload" href="data/examplestats.json" as="fetch" type="application/json" crossorigin="anonymous" />
+  <link rel="alternate" type="application/json" href="data/examplestats.json" title="Example player stats (JSON)" />
   <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -215,6 +218,7 @@
     @media (max-width: 900px) {
       .hub-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
       .hub-side { position: static; flex-direction: row; align-items: flex-end; gap: 14px; }
+      /* the ribbon sits in #side-pc, so that wrapper is the flex item that has to take the 1.35 share */
       #side-pc { flex: 1.35 1 0; min-width: 0; }
       .pc { min-width: 0; padding-top: 86px; }
       .pc-tank { width: 190px; height: 142px; }
@@ -373,9 +377,7 @@
 <footer class="hub-footer">
   <div class="footer-inner">
     <div class="footer-links">
-      <a href="tools.html">Tools</a>
-      <a href="guides.html">Guides</a>
-      <a href="gallery.html">Gallery</a>
+      <a href="#">About</a>
       <a href="contact.html">Contact</a>
     </div>
     <p class="footer-copy">Not affiliated with or endorsed by Winterpixel</p>
@@ -575,12 +577,13 @@ var RBRHub = (function() {
   }
   function renderPlayerList() {
     $('hub-players').innerHTML = state.players.map(function(p, i) {
-      var arch = p.profile._archived;
+      var arch = p.profile._archived, ex = p.profile._example;
       return '<div class="hub-player"><div class="hub-player-info">' +
         '<span class="hub-player-name">' + RBR.escHtml(p.profile.display_name || 'Unknown') +
-          (arch ? '<em class="hub-player-tag">Saved · ' + RBR.escHtml(arch.date) + '</em>' : '') + '</span>' +
+          (arch ? '<em class="hub-player-tag">Saved · ' + RBR.escHtml(arch.date) + '</em>' : '') +
+          (ex ? '<em class="hub-player-tag">Example data</em>' : '') + '</span>' +
         '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span></div>' +
-        '<button type="button" class="hp-btn txt" data-act="mode" data-i="' + i + '" title="' + (arch ? 'Try the live game data again' : 'Show the copy saved in the database') + '">' + (arch ? 'Live' : 'Saved') + '</button>' +
+        (ex ? '' : '<button type="button" class="hp-btn txt" data-act="mode" data-i="' + i + '" title="' + (arch ? 'Try the live game data again' : 'Show the copy saved in the database') + '">' + (arch ? 'Live' : 'Saved') + '</button>') +
         '<button type="button" class="hp-btn" data-act="copy" data-i="' + i + '" title="Copy User ID" aria-label="Copy User ID">' + COPY_SVG + '</button>' +
         '<button type="button" class="hp-btn del" data-act="del" data-i="' + i + '" title="Remove player" aria-label="Remove player">×</button></div>';
     }).join('');
@@ -642,8 +645,9 @@ var RBRHub = (function() {
     var p = new URLSearchParams(location.search);
     ['tab', 'id', 'vs', 'vs2', 'vs3'].forEach(function(k) { p.delete(k); });
     if (state.tab !== 'stats') p.set('tab', state.tab);
-    if (state.players[0]) p.set('id', state.players[0].userId);
-    ['vs', 'vs2', 'vs3'].forEach(function(k, i) { if (state.players[i + 1]) p.set(k, state.players[i + 1].userId); });
+    var real = state.players.filter(function(x) { return !x.profile._example; });
+    if (real[0]) p.set('id', real[0].userId);
+    ['vs', 'vs2', 'vs3'].forEach(function(k, i) { if (real[i + 1]) p.set(k, real[i + 1].userId); });
     var qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
@@ -667,10 +671,58 @@ var RBRHub = (function() {
     switchTab(n && state.tab === 'leaderboard' ? 'stats' : state.tab, { keepUrl: true });
   }
 
+  /* ---- Example data (data/examplestats.json) ----
+     Web archives (and any visitor who can't reach the game server) can't run live lookups,
+     so the hub can show this saved sample player instead. The same profile feeds the Stats
+     and Skins tabs. The file is also preloaded in <head> and linked in the footer so archive
+     crawlers record it with the page. */
+  var EXAMPLE_URL = 'data/examplestats.json';
+  var ARCHIVED_SITE = /(^|\.)archive\.(org|today|ph|is)$/i.test(location.hostname) || !!window.__wm;
+  var examplePromise = null;
+  function getExample() {
+    if (!examplePromise) {
+      examplePromise = fetch(EXAMPLE_URL).then(function(r) {
+        if (!r.ok) throw new Error('Could not read the example data (' + r.status + ').');
+        return r.json();
+      });
+      examplePromise.catch(function() { examplePromise = null; });
+    }
+    return examplePromise;
+  }
+  // Accepts a bare profile, { userId, profile }, a list of either, or { players: [...] }
+  function exampleEntries(raw) {
+    var list = Array.isArray(raw) ? raw : Array.isArray(raw && raw.players) ? raw.players : [raw];
+    return list.filter(Boolean).slice(0, MAX_PLAYERS).map(function(e, i) {
+      var prof = e.profile && typeof e.profile === 'object' ? e.profile : e;
+      prof = Object.assign({}, prof, { _example: true });
+      var id = e.userId || e.user_id || e.id || prof.user_id || prof.userId || prof.id || prof.owner_id || ('example-player-' + (i + 1));
+      return { userId: String(id), profile: prof };
+    });
+  }
+  async function loadExample(why) {
+    busy = true; updateInputState();
+    setStatus('Loading the example player…');
+    try {
+      var entries = exampleEntries(await getExample());
+      if (!entries.length) throw new Error('The example data file is empty.');
+      state.players = entries;
+      afterChange();
+      setStatus(why || 'Showing example data — a saved sample player, not live game data.');
+    } catch (e) {
+      setStatus(e.message, true);
+    } finally {
+      busy = false; updateInputState();
+    }
+  }
+  function isNetworkError(e) {
+    return e instanceof TypeError || /failed to fetch|network|load failed|timed? ?out/i.test((e && e.message) || '');
+  }
+
   async function addPlayer(input, opts) {
     input = (input || '').trim();
     if (!input) return;
     var replace = opts && opts.replace;
+    if (ARCHIVED_SITE) { await loadExample('This archived copy can\'t look players up — showing the example player instead.'); return; }
     if (!replace && state.players.length >= MAX_PLAYERS) return;
     busy = true; updateInputState();
     setStatus('Looking up…');
@@ -686,6 +738,11 @@ var RBRHub = (function() {
       noteSaved(profile);
       if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);   // live data only — a saved copy is never written back
     } catch (e) {
+      if (!state.players.length && isNetworkError(e)) {
+        busy = false;
+        await loadExample('Couldn\'t reach the game server — showing the example player instead.');
+        return;
+      }
       setStatus(e.message, true);
     } finally {
       busy = false; updateInputState();
@@ -700,7 +757,7 @@ var RBRHub = (function() {
   // Switch one player between the live game data and the copy saved in Firestore
   async function togglePlayer(i) {
     var pl = state.players[i];
-    if (!pl || busy) return;
+    if (!pl || busy || pl.profile._example) return;
     busy = true; updateInputState();
     setStatus(pl.profile._archived ? 'Asking the game server…' : 'Reading the saved copy…');
     try {
@@ -807,7 +864,9 @@ var RBRHub = (function() {
     } catch (e) {}
 
     updateInputState();
+    getExample().catch(function() {});   // fetched on every load so web archives record the file
     switchTab(params.get('tab') || 'stats', { keepUrl: true });
+    if (ARCHIVED_SITE) { loadExample('This is an archived copy, so live lookups don\'t work — showing the example player.'); return; }
     (async function() { for (var i = 0; i < ids.length; i++) await addPlayer(ids[i]); })();
   });
 

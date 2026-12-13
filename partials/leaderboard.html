@@ -79,6 +79,16 @@
   .lv-row .lv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .lv-row .lv-pass { color: var(--lv-pass); }
 
+  /* Change since the last cached copy: rank move + score gain/loss under the main number */
+  .lv-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; line-height: 1; }
+  .lv-cell.lv-r { align-items: flex-end; }
+  .lv-d {
+    font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; color: #fff;
+    paint-order: stroke fill; -webkit-text-stroke: 3px #000; text-shadow: 0 1px 0 #000;
+  }
+  .lv-up { color: #5CFF7A; }
+  .lv-down { color: #FF5C5C; }
+
   .lv-empty { padding: 2.5rem 1rem; text-align: center; }
   .lv-skel { height: 20px; margin: 12px 16px; border-radius: 6px; background: rgba(0,0,0,0.3); animation: lv-pulse 1.2s ease-in-out infinite; }
   @keyframes lv-pulse { 50% { opacity: 0.45; } }
@@ -153,6 +163,16 @@
   tileImg.onload = function() { tileW = tileImg.naturalWidth; sizePattern(); };
   tileImg.src = 'ui/panel-pattern.png';
 
+  /* Change since the server's hourly cache: the API sends prev_rank / prev_score for each player */
+  function deltaHtml(p) {
+    if (p.prev_rank == null) return { rank: '', score: '' };
+    var r = p.prev_rank - p.rank, sc = (Number(p.score) || 0) - (Number(p.prev_score) || 0);
+    return {
+      rank: r ? '<span class="lv-d ' + (r > 0 ? 'lv-up' : 'lv-down') + '">' + (r > 0 ? '▲' : '▼') + fmt(Math.abs(r)) + '</span>' : '',
+      score: sc ? '<span class="lv-d ' + (sc > 0 ? 'lv-up' : 'lv-down') + '">' + (sc > 0 ? '+' : '−') + fmt(Math.abs(sc)) + '</span>' : ''
+    };
+  }
+
   function writeUrl() {
     var p = new URLSearchParams(location.search);
     p.delete('season'); p.delete('type');
@@ -204,12 +224,12 @@
     }
     var next = st.filtered.slice(st.shown, st.shown + PAGE_SIZE);
     rows.insertAdjacentHTML('beforeend', next.map(function(p) {
-      var name = esc(p.username || 'Anonymous');
+      var name = esc(p.username || 'Anonymous'), dl = deltaHtml(p);
       return '<button type="button" class="lv-row" data-id="' + esc(p.owner_id) + '" title="Open ' + esc(p.username || 'player') + ' in Stats (' + esc(p.owner_id) + ')">' +
-        '<span class="lv-t">#' + fmt(p.rank) + '</span>' +
+        '<span class="lv-cell"><span class="lv-t">#' + fmt(p.rank) + '</span>' + dl.rank + '</span>' +
         '<span class="lv-t' + (p.pass ? ' lv-pass' : '') + '">' + name + '</span>' +
         '<span class="lv-t lv-r">' + fmt(p.num_score) + '</span>' +
-        '<span class="lv-t lv-r">' + fmt(p.score) + '</span></button>';
+        '<span class="lv-cell lv-r"><span class="lv-t">' + fmt(p.score) + '</span>' + dl.score + '</span></button>';
     }).join(''));
     st.shown += next.length;
   }
