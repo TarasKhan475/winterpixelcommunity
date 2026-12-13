@@ -29,90 +29,95 @@
     }
     @keyframes tile-scroll { from { background-position: 0 0; } to { background-position: 120px 120px; } }
 
-    .hub-wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; position: relative; z-index: 1; }
+    .hub-wrap { --tan: #FFC589; max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; position: relative; z-index: 1; }
 
     /* ── Top: tabs on top, search below, both centred ── */
     .hub-top { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; margin-bottom: 30px; }
     .hub-tabs { align-self: center; }
 
     .hub-search { position: relative; width: 100%; max-width: 560px; }
-    .hub-search-row { display: flex; align-items: center; gap: 8px; }
+    .hub-search-row { display: flex; align-items: center; gap: 14px; padding: 3px; }
+    /* Game-style controls: panel pattern, tan border, black ring, same language as the Stats/Leaderboard tabs */
     .hub-search-input {
-      flex: 1; min-width: 0; height: 46px; padding: 0 20px;
-      border: 2.5px solid var(--blue); border-radius: var(--radius-full); background: white;
-      font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 600; color: var(--blue-deep);
+      flex: 1; min-width: 0; height: 48px; padding: 0 22px;
+      background: #3b2a66 url('ui/panel-pattern.png') repeat;
+      border: 4px solid var(--tan); border-radius: var(--radius-full); box-shadow: 0 1.5px 0 3px #000;
+      font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #000;
       outline: none; transition: box-shadow var(--transition);
     }
-    .hub-search-input::placeholder { color: var(--blue-muted); }
-    .hub-search-input:focus { box-shadow: 0 0 0 4px rgba(0,198,255,0.2); }
+    .hub-search-input::placeholder { color: var(--tan); opacity: 1; text-shadow: none; font-weight: 700; }
+    .hub-search-input:focus { box-shadow: 0 1.5px 0 3px #000, 0 0 0 7px rgba(255,197,137,0.4); }
     .hub-search-btn {
-      width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
-      border: 2.5px solid var(--blue); background: white; padding: 0;
+      width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; padding: 0 0 4px;
+      background: var(--tan); border: 3px solid #000; box-shadow: 0 4px 0 #A8691F;
       display: flex; align-items: center; justify-content: center;
-      transition: transform var(--transition), box-shadow var(--transition);
+      font: 800 32px/1 'Baloo 2', cursive; color: #4B2E16;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
     }
-    .hub-search-btn { font: 800 32px/1 'Baloo 2', cursive; color: var(--blue); padding-bottom: 4px; }
-    .hub-search-btn:hover { transform: scale(1.06); box-shadow: 0 4px 14px rgba(0,198,255,0.35); }
-    .hub-search-btn:active { transform: scale(0.96); }
-    .hub-search-btn:disabled { opacity: 0.6; transform: none; }
+    .hub-search-btn:hover { background: #FFD6AE; transform: translateY(-1px); box-shadow: 0 5px 0 #A8691F; }
+    .hub-search-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #A8691F; }
+    .hub-search-btn:disabled { opacity: 0.55; transform: none; box-shadow: 0 4px 0 #A8691F; }
     .hub-status { font-size: 12px; font-weight: 700; color: var(--gray-mid); min-height: 18px; margin: 4px 0 0 20px; }
     .hub-status.err { color: #dc2626; }
 
-    .hub-players { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .hub-players { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 0 3px; }
     .hub-players:empty { display: none; }
     .hub-player {
-      display: flex; align-items: center; gap: 6px; background: white;
-      border: 2px solid var(--gray-border); border-radius: var(--radius-full); padding: 4px 6px 4px 16px;
+      display: flex; align-items: center; gap: 6px;
+      background: #3b2a66 url('ui/panel-pattern.png') repeat;
+      border: 3px solid var(--tan); border-radius: var(--radius-full); box-shadow: 0 1.5px 0 3px #000;
+      padding: 4px 6px 4px 16px;
     }
     .hub-player-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
-    .hub-player-name { font-size: 14px; font-weight: 800; color: var(--blue-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hub-player-id { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: var(--gray-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-player-name { font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-player-id { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: var(--tan); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hp-btn {
-      width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: none; border-radius: 50%;
-      background: var(--blue-pale); color: var(--blue-mid);
+      width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: none; border-radius: 6px;
+      background: rgba(0,0,0,0.45); color: var(--tan);
       display: flex; align-items: center; justify-content: center; font: 800 20px/1 'Baloo 2', cursive;
     }
-    .hp-btn:hover { background: var(--blue-soft); }
-    .hp-btn.del:hover { background: #fee2e2; color: #b91c1c; }
-    .hp-btn.copied { color: #16a34a; }
+    .hp-btn:hover { background: rgba(255,255,255,0.25); color: #fff; }
+    .hp-btn.del:hover { background: #B91C1C; color: #fff; }
+    .hp-btn.copied { color: #8CFF8C; }
     .hp-btn svg { width: 14px; height: 14px; }
-    .hp-btn.txt { width: auto; padding: 0 11px; border-radius: var(--radius-full); font-size: 13px; }
-    .hub-player-tag { margin-left: 6px; padding: 0 7px; border-radius: var(--radius-full); background: #FEF3C7; color: #92400E; font-size: 10px; font-style: normal; font-weight: 800; vertical-align: middle; }
+    .hp-btn.txt { width: auto; padding: 0 11px; font-size: 13px; }
+    .hub-player-tag { margin-left: 6px; padding: 0 7px; border-radius: var(--radius-full); background: var(--tan); color: #4B2E16; text-shadow: none; font-size: 10px; font-style: normal; font-weight: 800; vertical-align: middle; }
 
     .hub-dropdown {
-      display: none; position: absolute; top: 52px; left: 0; right: 60px; z-index: 300;
-      background: white; border: 1.5px solid var(--blue-light); border-radius: var(--radius-md);
-      box-shadow: 0 10px 28px rgba(30,58,138,0.14); overflow: hidden;
+      display: none; position: absolute; top: 60px; left: 0; right: 64px; z-index: 300;
+      background: #3b2a66 url('ui/panel-pattern.png') repeat;
+      border: 3px solid var(--tan); border-radius: 18px; box-shadow: 0 1.5px 0 3px #000, 0 14px 28px rgba(0,0,0,0.3); overflow: hidden;
     }
     .hub-dropdown.open { display: block; }
-    .hub-dd-item { display: block; width: 100%; text-align: left; padding: 9px 16px; background: white; border: none; border-bottom: 1px solid var(--blue-light); }
+    .hub-dd-item { display: block; width: 100%; text-align: left; padding: 9px 18px; background: rgba(0,0,0,0.35); border: none; border-bottom: 1px solid rgba(255,255,255,0.15); }
     .hub-dd-item:last-child { border-bottom: none; }
-    .hub-dd-item:hover, .hub-dd-item:focus { background: var(--blue-pale); outline: none; }
-    .hub-dd-name { display: block; font-size: 14px; font-weight: 700; color: var(--blue-deep); }
-    .hub-dd-id { display: block; font-size: 10px; color: var(--gray-muted); }
-    .hub-dd-empty { padding: 10px 16px; font-size: 12px; color: var(--gray-muted); }
+    .hub-dd-item:hover, .hub-dd-item:focus { background: rgba(255,255,255,0.22); outline: none; }
+    .hub-dd-name { display: block; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #000; }
+    .hub-dd-id { display: block; font-size: 10px; color: var(--tan); }
+    .hub-dd-empty { padding: 10px 18px; font-size: 12px; font-weight: 700; color: var(--tan); background: rgba(0,0,0,0.35); }
 
-    /* Tabs — the active tab hangs below the strip as a shield */
+    /* Tabs — the active tab hangs below the strip as a tan shield with a black outline */
     .hub-tabs {
       display: flex; align-items: flex-start; gap: 2px; padding: 4px;
-      background: white; border: 2.5px solid var(--blue); border-radius: var(--radius-full);
-      height: 46px; position: relative;
+      background: #3b2a66 url('ui/panel-pattern.png') repeat;
+      border: 4px solid var(--tan); border-radius: var(--radius-full); box-shadow: 0 1.5px 0 3px #000;
+      height: 50px; position: relative;
     }
     .hub-tab {
-      position: relative; height: 34px; padding: 0 20px;
+      position: relative; height: 34px; padding: 0 22px;
       background: none; border: none; border-radius: var(--radius-full);
-      font-size: 15px; font-weight: 800; color: var(--gray-mid);
+      font-size: 15px; font-weight: 800; color: var(--tan);
       transition: color var(--transition), background var(--transition);
     }
-    .hub-tab:hover { color: var(--blue-deep); background: var(--blue-pale); }
-    /* Full strip height (46px) as a rectangle, then a 16px point below it */
+    .hub-tab:hover { color: #fff; background: rgba(255,255,255,0.18); }
     .hub-tab.active {
-      height: 62px; margin-top: -6.5px; padding: 0 22px 16px;
-      background: var(--blue); color: white; border-radius: 12px 12px 0 0;
-      clip-path: polygon(0 0, 100% 0, 100% 74.2%, 50% 100%, 0 74.2%);
-      filter: drop-shadow(0 3px 0 var(--blue-dark));
-      z-index: 2;
+      height: 66px; margin-top: -8px; padding: 0 24px 16px;
+      background: none; color: #4B2E16; z-index: 2;
     }
+    .hub-tab.active:hover { background: none; color: #4B2E16; }
+    .hub-tab.active::before, .hub-tab.active::after { content: ""; position: absolute; z-index: -1; }
+    .hub-tab.active::before { inset: 0; background: var(--tan); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px)); }
+    .hub-tab.active::after { inset: 0 -3px -3px; z-index: -2; background: #000; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 19px), 50% 100%, 0 calc(100% - 19px)); }
 
     /* ── Body: sidebar + view ── */
     .hub-body { --side-w: 184px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -141,7 +146,7 @@
       transform: translateX(-50%) scale(1.5);
     }
     .pc-face { position: relative; z-index: 1; color: #fff; text-align: center; padding: 72px 8px 22px; }
-    .pc-name-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .pc-name-row { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; }
     .pc-name { font-size: 18px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
     .pc-badge { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
     .pc-level { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
@@ -168,7 +173,8 @@
     }
     .deal:hover { --face: #9666EB; --lip: #5C3797; }
     .deal-face { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 8px 12px; }
-    .deal-img { width: 160px; max-width: 100%; height: 112px; object-fit: contain; transform: rotate(-10deg); margin-bottom: 2px; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }
+    .deal-imgbox { width: 160px; max-width: 100%; height: 84px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; }
+    .deal-img { flex: none; width: 160px; max-width: 100%; height: 112px; object-fit: contain; transform: rotate(-10deg) scale(1.4); filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }
     .deal-title { font-size: 21px; font-weight: 800; line-height: 1; }
     .deal-name { font-size: 13px; font-weight: 800; opacity: 0.9; }
     .deal-timer {
@@ -178,8 +184,11 @@
     }
 
     /* Compare mode: both ribbons side by side above the stats */
-    .hub-cmp { display: flex; justify-content: center; align-items: flex-end; gap: 16px; max-width: 520px; margin: 0 auto 22px; }
+    .hub-cmp { display: flex; justify-content: center; align-items: stretch; gap: 16px; max-width: 520px; margin: 0 auto 22px; }
     .hub-cmp .pc { flex: 1 1 0; min-width: 0; max-width: 230px; padding-top: 66px; }
+    .hub-cmp .pc { display: flex; flex-direction: column; }
+    .hub-cmp .pc-shape { flex: 1 1 auto; display: flex; }
+    .hub-cmp .pc-face { flex: 1 1 auto; min-width: 0; }
     .hub-cmp .pc-tank { width: 150px; height: 112px; }
     .hub-cmp .pc-face { padding: 50px 6px 22px; }
     .hub-cmp .pc-name { font-size: 15px; }
@@ -197,13 +206,14 @@
     .hub-view { display: none; min-width: 0; }
     .hub-view.active { display: block; }
     .hub-empty {
-      background: white; border: 1.5px dashed var(--blue-muted); border-radius: var(--radius-lg);
-      padding: 3rem 1.5rem; text-align: center; color: var(--gray-mid);
+      background: #3b2a66 url('ui/panel-pattern.png') repeat;
+      border: 5px solid var(--tan); border-radius: 22px; box-shadow: 0 1.5px 0 4px #000;
+      padding: 3rem 1.5rem; text-align: center; color: #fff; font-weight: 800; text-shadow: 0 2px 0 #000;
     }
     .hub-empty img { width: 64px; height: 64px; margin: 0 auto 10px; }
-    .hub-empty h2 { font-size: 20px; font-weight: 800; color: var(--blue-deep); }
+    .hub-empty h2 { font-size: 22px; font-weight: 800; color: var(--tan); }
     .hub-empty p { font-size: 14px; }
-    .hub-loading { padding: 3rem; text-align: center; color: var(--gray-muted); font-weight: 700; }
+    .hub-loading { padding: 3rem; text-align: center; color: var(--gray-mid); font-weight: 800; }
 
     [hidden] { display: none !important; }
 
@@ -215,6 +225,7 @@
       .pc-tank { width: 190px; height: 142px; }
       .pc-face { padding-top: 62px; }
       .deal { flex: 1 1 0; min-width: 0; }
+      .deal-imgbox { width: 130px; height: 68px; }
       .deal-img { width: 130px; height: 92px; }
     }
     @media (max-width: 640px) {
@@ -227,6 +238,7 @@
       .pc-tank { width: 150px; height: 112px; }
       .pc-face { padding: 50px 6px 22px; }
       .pc-row { flex-wrap: nowrap; }
+      .deal-imgbox { width: 100px; height: 52px; }
       .deal-img { width: 100px; height: 72px; }
       .deal-title { font-size: 17px; }
       .deal-name { font-size: 12px; }
@@ -319,7 +331,7 @@
           <div class="deal-shape ribbon" data-kind="deal">
             <svg class="ribbon-svg" aria-hidden="true"></svg>
             <div class="deal-face">
-              <img class="deal-img" id="deal-img" alt="" />
+              <div class="deal-imgbox"><img class="deal-img" id="deal-img" alt="" /></div>
               <span class="deal-title">Daily Deal</span>
               <span class="deal-name" id="deal-name"></span>
             </div>
@@ -459,12 +471,25 @@ var RBRHub = (function() {
       return 'M' + r + ' 0H' + (w - r) + 'Q' + w + ' 0 ' + w + ' ' + r + 'V' + (h - r) + 'Q' + w + ' ' + h + ' ' + (w - r) + ' ' + h +
         'H' + r + 'Q0 ' + h + ' 0 ' + (h - r) + 'V' + r + 'Q0 0 ' + r + ' 0Z';
     }
-    // Player ribbon: rounded top corners, bottom is a point with a rounded tip
-    r = 14; d = 30;
-    var ax = w / 2, ay = h, cy = h - d, dx = w - ax, dy = cy - ay, len = Math.sqrt(dx * dx + dy * dy), t = 30;
-    var x1 = ax + dx / len * t, y1 = ay + dy / len * t, x0 = ax - dx / len * t;
-    return 'M0 ' + r + 'Q0 0 ' + r + ' 0H' + (w - r) + 'Q' + w + ' 0 ' + w + ' ' + r + 'V' + cy +
-      'L' + x1 + ' ' + y1 + 'Q' + ax + ' ' + ay + ' ' + x0 + ' ' + y1 + 'L0 ' + cy + 'Z';
+    // Player ribbon: five corners, each rounded with its own fixed radius, so the shape
+    // looks the same at any width/height (only the straight edges get longer)
+    var D = 30;   // how far the point hangs below the straight sides
+    return roundedPoly([[0, 0], [w, 0], [w, h - D], [w / 2, h], [0, h - D]], [14, 14, 12, 7, 12]);
+  }
+  // Polygon with a circular-ish fillet of radius r[i] at each vertex (quadratic curve, tangent length from the real corner angle)
+  function roundedPoly(pts, r) {
+    var n = pts.length, d = '';
+    for (var i = 0; i < n; i++) {
+      var p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+      var v1x = a[0] - p[0], v1y = a[1] - p[1], v2x = b[0] - p[0], v2y = b[1] - p[1];
+      var l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      v1x /= l1; v1y /= l1; v2x /= l2; v2y /= l2;
+      var ang = Math.acos(Math.max(-1, Math.min(1, v1x * v2x + v1y * v2y)));
+      var t = Math.min(r[i] / Math.tan(ang / 2), l1 / 2, l2 / 2);
+      d += (i ? 'L' : 'M') + (p[0] + v1x * t) + ' ' + (p[1] + v1y * t) +
+           'Q' + p[0] + ' ' + p[1] + ' ' + (p[0] + v2x * t) + ' ' + (p[1] + v2y * t);
+    }
+    return d + 'Z';
   }
   function drawRibbon(shape) {
     var svg = shape.querySelector('.ribbon-svg');
@@ -579,7 +604,7 @@ var RBRHub = (function() {
     if (!(opts && opts.keepUrl)) writeUrl();
 
     var n = state.players.length, cmp = n >= 2 && n <= (COMPARE[name] || 0);
-  
+    // Some tabs can only compare so many players — say so instead of silently showing one
     if (COMPARE[name] && n > COMPARE[name]) {
       tabNote = 'The ' + name + ' tab compares up to ' + COMPARE[name] + ' players — showing ' + (primary().profile.display_name || 'the first player') + '.';
       setStatus(tabNote);
@@ -628,7 +653,7 @@ var RBRHub = (function() {
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
-  /* Adding / removing players */
+  /* ---- Adding / removing players ---- */
   function afterChange() {
     var n = state.players.length;
     renderPlayerList();
@@ -643,7 +668,7 @@ var RBRHub = (function() {
     if (n >= 2) state.players.forEach(function(p) { cmp.appendChild(buildCard(p)); });
     Object.keys(views).forEach(function(k) { views[k]._renderedFor = null; });
     writeUrl();
-    // The leaderboard has no player view so jump to Stats once there is a player
+    // The leaderboard has no player view — jump to Stats once there is a player
     switchTab(n && state.tab === 'leaderboard' ? 'stats' : state.tab, { keepUrl: true });
   }
 
@@ -664,7 +689,7 @@ var RBRHub = (function() {
       $('hub-input').value = '';
       afterChange();
       noteSaved(profile);
-      if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);
+      if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);   // live data only — a saved copy is never written back
     } catch (e) {
       setStatus(e.message, true);
     } finally {
@@ -743,6 +768,10 @@ var RBRHub = (function() {
     });
   }
 
+  /* ---- Sticky sidebar that never traps content ----
+     Pinned 70px from the top when it fits; when it's taller than the
+     window, it scrolls with the page until its bottom (the Daily Deal)
+     is in view, then sticks there. */
   function fitSidebar() {
     var side = $('hub-side');
     if (side.hidden || getComputedStyle(side).position !== 'sticky') { side.style.top = ''; return; }
