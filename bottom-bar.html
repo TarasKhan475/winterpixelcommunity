@@ -510,11 +510,6 @@
       if (notifOpen && currentUser) markNotifsRead(allNotifs());
     });
 
-    // ---- Page views ----
-    var pvScript = document.createElement('script');
-    pvScript.src = 'js/pageviews.js';
-    document.body.appendChild(pvScript);
-
     // ---- Account pill ----
     document.getElementById('bb-account-pill').addEventListener('click', function(e) {
       e.stopPropagation();
