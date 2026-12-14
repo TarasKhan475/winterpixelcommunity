@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rank Chase — Rocket Bot Royale</title>
+  <meta name="description" content="Find your Rocket Bot Royale leaderboard rank, see who is right above you, and how long it would take to catch them at your current pace." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    .rc-page { position: relative; min-height: calc(100vh - 50px - 52px); overflow: hidden; }
+    .rc-bg { position: absolute; inset: 0; background: url('/ui/tile.png') repeat; pointer-events: none; }
+    .rc-fade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, #fff 100%); pointer-events: none; }
+
+    .rc {
+      --tan: #FFC589;
+      position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 24px 16px 40px;
+      font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 800; line-height: 1.25; color: #fff;
+      paint-order: stroke fill; -webkit-text-stroke: 4px #000; text-shadow: 0 2px 0 #000;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .rc button, .rc input, .rc select { font: inherit; color: inherit; }
+    .rc :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .rc [hidden] { display: none !important; }
+
+    .rc-title { margin: 0; font-size: 34px; line-height: 1; text-transform: uppercase; letter-spacing: 0.5px; -webkit-text-stroke-width: 6px; text-shadow: 0 3px 0 #000; }
+    .rc-sub { margin: 6px 0 0; color: var(--tan); font-size: 15px; }
+
+    .rc-box { background: #3b2a66 url('/ui/panel-pattern.png') repeat; border: 6.5px solid var(--tan); border-radius: 22px; box-shadow: 0 1.5px 0 4.5px #000; min-width: 0; }
+    .rc-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 16px; background: rgba(0,0,0,0.5); border-radius: 15px 15px 0 0; color: var(--tan); }
+    .rc-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .rc-dim { color: var(--tan); }
+
+    /* Flat dark controls */
+    .rc-in, .rc-seg button, .rc-btn, .rc-chip, .rc-select { -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; color: var(--tan); font-weight: 700; }
+    .rc-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .rc-in { height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: rgba(0,0,0,0.45); outline: none; min-width: 0; }
+    .rc-in::placeholder { color: var(--tan); opacity: 0.8; }
+    .rc-in:focus { background: rgba(0,0,0,0.65); }
+    .rc-grow { flex: 1; min-width: 180px; }
+    .rc-select { height: 38px; padding: 0 12px; border: 0; border-radius: 6px; background: rgba(0,0,0,0.45); }
+    .rc-select option { color: #222; }
+    .rc-seg { display: inline-flex; gap: 2px; padding: 3px; background: rgba(0,0,0,0.45); border-radius: 6px; height: 38px; }
+    .rc-seg button { padding: 0 14px; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+    .rc-seg button.active { background: rgba(255,255,255,0.5); }
+    .rc-btn { height: 38px; padding: 0 20px; border: 0; border-radius: 6px; background: rgba(255,255,255,0.5); cursor: pointer; }
+    .rc-btn:hover { background: rgba(255,255,255,0.65); }
+    .rc-chip { height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: rgba(0,0,0,0.45); cursor: pointer; }
+    .rc-chip:hover { background: rgba(255,255,255,0.15); }
+
+    .rc-msg { padding: 1.5rem 1rem; text-align: center; color: var(--tan); }
+    .rc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .rc-kpi { padding: 10px 12px; background: rgba(0,0,0,0.35); border-radius: 6px; min-width: 0; }
+    .rc-kpi .k { color: var(--tan); }
+    .rc-kpi .v { font-size: 24px; line-height: 1.1; overflow-wrap: anywhere; }
+    .rc-up { color: #8CFF8C; }
+    .rc-down { color: #FF7A7A; }
+
+    .rc-plan { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: rgba(0,0,0,0.35); border-radius: 6px; }
+    .rc-plan b { font-weight: 800; color: var(--tan); }
+    .rc-eta { font-size: 22px; }
+
+    .rc-table-head, .rc-tr { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px 88px; gap: 10px; align-items: center; padding: 0 16px; }
+    .rc-table-head { height: 38px; background: rgba(0,0,0,0.5); color: var(--tan); }
+    .rc-tr { min-height: 48px; border-top: 2px solid #4B2E16; color: inherit; text-decoration: none; }
+    .rc-tr:hover { background: rgba(255,255,255,0.14); }
+    .rc-tr.me { background: rgba(140,255,140,0.3); }
+    .rc-tr.tgt { background: rgba(255,197,137,0.25); }
+    .rc-r { text-align: right; }
+    .rc-cell-score { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+    .rc-cell-score small { font-size: 12px; color: var(--tan); -webkit-text-stroke-width: 3px; }
+    .rc-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .rc-tbl { overflow: hidden; border-radius: 0 0 15px 15px; }
+
+    @media (max-width: 600px) {
+      .rc { padding: 16px 10px 32px; gap: 18px; }
+      .rc-title { font-size: 28px; }
+      .rc-body { padding: 12px; }
+      .rc-table-head, .rc-tr { grid-template-columns: 48px minmax(0, 1fr) 96px 64px; gap: 6px; padding: 0 10px; }
+      .rc-kpi .v { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="hub-header">
+  <div class="header-inner">
+    <a href="/index.html" class="logo">
+      <img src="/ui/logo.png" alt="Pixel Community Logo" onerror="this.style.display='none'" />
+      <span class="logo-name">Pixel<span>Community</span></span>
+    </a>
+    <nav class="header-nav">
+      <a href="/index.html">Home</a>
+      <a href="/news.html">News</a>
+      <a href="/forum.html">Forum</a>
+      <a href="/tools.html">Tools</a>
+      <a href="/gallery.html">Gallery</a>
+    </nav>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-btn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Join Discord
+    </a>
+
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <a href="/index.html">Home</a>
+    <a href="/news.html">News</a>
+    <a href="/forum.html">Forum</a>
+    <a href="/tools.html">Tools</a>
+    <a href="/gallery.html">Gallery</a>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-mobile" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Join Discord
+    </a>
+  </nav>
+</header>
+
+<!-- ===================== RANK CHASE ===================== -->
+<div class="rc-page">
+  <div class="rc-bg"></div>
+  <main class="rc">
+    <div>
+      <h1 class="rc-title">Rank Chase</h1>
+      <p class="rc-sub">Find your rank, see who is right above you, and how long it would take to catch them.</p>
+    </div>
+
+    <div class="rc-box">
+      <div class="rc-hd"><span>Who are you?</span></div>
+      <div class="rc-body">
+        <div class="rc-row">
+          <input class="rc-in rc-grow" id="rc-q" list="rc-names" type="text" placeholder="Username or user ID" autocomplete="off" spellcheck="false" aria-label="Username or user ID" />
+          <datalist id="rc-names"></datalist>
+          <div class="rc-seg" role="group" aria-label="Board type">
+            <button type="button" data-type="trophies" class="active">Trophies</button>
+            <button type="button" data-type="points">Points</button>
+          </div>
+          <select class="rc-select" id="rc-season" aria-label="Season"></select>
+          <button class="rc-btn" id="rc-go" type="button">Find me</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-box" id="rc-msg-box"><div class="rc-msg" id="rc-msg">Loading the leaderboard…</div></div>
+
+    <div id="rc-out" class="rc" style="padding:0;max-width:none;" hidden>
+      <div class="rc-box">
+        <div class="rc-hd"><span id="rc-you-title">You</span><span class="rc-dim" id="rc-you-sub"></span></div>
+        <div class="rc-body"><div class="rc-kpis" id="rc-kpis"></div></div>
+      </div>
+
+      <div class="rc-box" id="rc-chase-box">
+        <div class="rc-hd"><span>Chase a rank</span></div>
+        <div class="rc-body">
+          <div class="rc-row">
+            <span class="rc-dim">Target rank #</span>
+            <input class="rc-in" id="rc-target" type="number" min="1" inputmode="numeric" style="width:110px" aria-label="Target rank" />
+            <span id="rc-chips" class="rc-row"></span>
+          </div>
+          <div class="rc-plan" id="rc-plan"></div>
+        </div>
+      </div>
+
+      <div class="rc-box">
+        <div class="rc-hd"><span>Around you</span><span class="rc-dim" id="rc-around-sub"></span></div>
+        <div class="rc-tbl">
+          <div class="rc-table-head"><span>RANK</span><span>PLAYER</span><span class="rc-r" id="rc-score-head">TROPHIES</span><span class="rc-r">PER HR</span></div>
+          <div id="rc-rows"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="rc-fade"></div>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="hub-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <p class="footer-copy">Not affiliated with or endorsed by Winterpixel</p>
+  </div>
+</footer>
+
+<script src="js/bottom-bar-loader.js"></script>
+
+<script>
+(function() {
+  var btn  = document.getElementById('hamburger');
+  var menu = document.getElementById('mobile-menu');
+  btn.addEventListener('click', function() {
+    var open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    menu.setAttribute('aria-hidden', !open);
+  });
+  menu.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      menu.setAttribute('aria-hidden', 'true');
+    });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  var API = '/.netlify/functions/leaderboard';
+  var LATEST_SEASON = 62;          // bump when a new season starts
+  var AROUND = 5, REFRESH_MS = 120000;
+  var st = { type: 'trophies', season: LATEST_SEASON, players: [], baseline: null, q: '', target: null, loadId: 0 };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function typeLabel() { return st.type === 'points' ? 'Points' : 'Trophies'; }
+
+  /* Hours between the server's cached snapshot and now (Neon sends "2026-12-13 10:05:22+00") */
+  function hoursSince(ts) {
+    if (!ts) return null;
+    var s = String(ts).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00');
+    var t = Date.parse(s);
+    return isNaN(t) ? null : Math.max(0.25, (Date.now() - t) / 3600000);
+  }
+  function rateOf(p) {
+    if (p.prev_score == null || st.hours == null) return null;
+    return (p.score - p.prev_score) / st.hours;
+  }
+  function signed(n) { n = Math.round(n); return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)); }
+  function rateHtml(r) {
+    if (r == null) return '<span class="rc-dim">—</span>';
+    var n = Math.round(r);
+    return '<span class="' + (n > 0 ? 'rc-up' : n < 0 ? 'rc-down' : 'rc-dim') + '">' + signed(n) + '</span>';
+  }
+  function etaText(hours) {
+    if (hours < 1) return Math.max(1, Math.round(hours * 60)) + ' min';
+    if (hours < 48) { var h = Math.floor(hours), m = Math.round((hours - h) * 60); return h + 'h' + (m ? ' ' + m + 'm' : ''); }
+    return Math.round(hours / 24) + ' days';
+  }
+
+  /* ---- data ---- */
+  async function load() {
+    var id = ++st.loadId;
+    try {
+      var res = await fetch(API + '?action=board&type=' + st.type + '&season=' + st.season);
+      if (!res.ok) throw new Error('Board request failed (' + res.status + ')');
+      var data = await res.json();
+      if (id !== st.loadId) return;
+      st.players = data.players || [];
+      st.baseline = data.changes && data.changes.state === 'compared' ? data.changes.baseline_at : null;
+      st.hours = hoursSince(st.baseline);
+      $('rc-names').innerHTML = st.players.slice(0, 1000).map(function(p) { return '<option value="' + esc(p.username) + '"></option>'; }).join('');
+      $('rc-score-head').textContent = typeLabel().toUpperCase();
+      render();
+    } catch (e) {
+      if (id !== st.loadId) return;
+      showMsg('Couldn\'t load this leaderboard. Please try again in a moment.');
+    }
+  }
+  function showMsg(t) { $('rc-msg').textContent = t; $('rc-msg-box').hidden = false; $('rc-out').hidden = true; }
+
+  function findMe() {
+    var q = st.q.trim().toLowerCase();
+    if (!q) return null;
+    var list = st.players, i;
+    for (i = 0; i < list.length; i++) if ((list[i].username || '').toLowerCase() === q) return list[i];
+    for (i = 0; i < list.length; i++) if ((list[i].owner_id || '').toLowerCase() === q) return list[i];
+    for (i = 0; i < list.length; i++) if ((list[i].username || '').toLowerCase().indexOf(q) !== -1) return list[i];
+    return null;
+  }
+  function at(rank) {   // the player holding a rank
+    return st.players.filter(function(p) { return p.rank === rank; })[0] || st.players[rank - 1] || null;
+  }
+
+  /* ---- render ---- */
+  function render() {
+    writeUrl();
+    var total = st.players.length;
+    if (!total) { showMsg('No leaderboard entries for this season.'); return; }
+    var me = findMe();
+    if (!st.q.trim()) { showMsg('Enter your username or user ID to see where you stand.'); return; }
+    if (!me) {
+      var last = st.players[total - 1];
+      showMsg('Not found in the top ' + fmt(total) + '. To get on this board you need more than ' + fmt(last.score) + ' ' + typeLabel().toLowerCase() + ' (rank #' + fmt(last.rank) + ').');
+      return;
+    }
+    $('rc-msg-box').hidden = true; $('rc-out').hidden = false;
+
+    var myRate = rateOf(me), gained = me.prev_score == null ? null : me.score - me.prev_score;
+    var moved = me.prev_rank == null ? null : me.prev_rank - me.rank;
+    $('rc-you-title').textContent = me.username || 'You';
+    $('rc-you-sub').textContent = 'Season ' + st.season;
+    function kpi(k, v) { return '<div class="rc-kpi"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+    $('rc-kpis').innerHTML =
+      kpi('Rank', '#' + fmt(me.rank) + (moved ? ' <span class="' + (moved > 0 ? 'rc-up' : 'rc-down') + '" style="font-size:16px">' + (moved > 0 ? '▲' : '▼') + fmt(Math.abs(moved)) + '</span>' : '')) +
+      kpi(typeLabel(), fmt(me.score) + (gained ? ' <span class="' + (gained > 0 ? 'rc-up' : 'rc-down') + '" style="font-size:16px">' + signed(gained) + '</span>' : '')) +
+      kpi('Games', fmt(me.num_score)) +
+      kpi('Pace per hour', rateHtml(myRate));
+
+    renderChase(me, myRate);
+    renderAround(me);
+  }
+
+  function renderChase(me, myRate) {
+    var box = $('rc-chase-box');
+    if (me.rank <= 1) { box.hidden = false; $('rc-chips').innerHTML = ''; $('rc-target').value = ''; $('rc-target').disabled = true;
+      $('rc-plan').innerHTML = '<div><b>You\'re #1.</b> Nobody to chase — now defend it.</div>'; return; }
+    $('rc-target').disabled = false;
+    var target = st.target;
+    if (!target || target >= me.rank || target < 1) target = me.rank - 1;
+    $('rc-target').max = me.rank - 1; $('rc-target').value = target;
+    var chips = [['Next up', me.rank - 1], ['Top 100', 100], ['Top 10', 10], ['#1', 1]].filter(function(c, i, a) {
+      return c[1] < me.rank && a.findIndex(function(x) { return x[1] === c[1]; }) === i;
+    });
+    $('rc-chips').innerHTML = chips.map(function(c) { return '<button type="button" class="rc-chip" data-t="' + c[1] + '">' + c[0] + '</button>'; }).join('');
+
+    var holder = at(target), plan = '';
+    if (!holder) { $('rc-plan').innerHTML = '<div>No player found at that rank.</div>'; return; }
+    var gap = holder.score - me.score + 1, hRate = rateOf(holder);
+    plan += '<div>To take <b>#' + fmt(target) + '</b> from <b>' + esc(holder.username) + '</b> you need <b>' + fmt(gap) + '</b> more ' + typeLabel().toLowerCase() + ' <span class="rc-dim">(they have ' + fmt(holder.score) + ')</span>.</div>';
+    if (myRate != null && hRate != null) {
+      var closing = myRate - hRate;
+      plan += '<div>Your pace <b>' + signed(myRate) + '/hr</b> · their pace <b>' + signed(hRate) + '/hr</b></div>';
+      plan += closing > 0
+        ? '<div class="rc-eta rc-up">≈ ' + etaText(gap / closing) + ' at the current pace</div>'
+        : '<div class="rc-eta rc-down">Not closing in at the current pace</div>';
+    } else {
+      plan += '<div class="rc-dim">Pace estimates appear once the hourly snapshot has something to compare with.</div>';
+    }
+    $('rc-plan').innerHTML = plan;
+    st.shownTarget = target;
+  }
+
+  function renderAround(me) {
+    var from = Math.max(1, me.rank - AROUND), to = Math.min(st.players.length, me.rank + AROUND);
+    var rows = st.players.filter(function(p) { return p.rank >= from && p.rank <= to; });
+    $('rc-around-sub').textContent = 'Ranks ' + fmt(from) + '–' + fmt(to);
+    $('rc-rows').innerHTML = rows.map(function(p) {
+      var isMe = p.owner_id === me.owner_id, diff = p.score - me.score;
+      var cls = 'rc-tr' + (isMe ? ' me' : '') + (!isMe && st.shownTarget === p.rank ? ' tgt' : '');
+      return '<a class="' + cls + '" href="player.html?id=' + encodeURIComponent(p.owner_id) + '" title="Open ' + esc(p.username) + ' in Stats">' +
+        '<span>#' + fmt(p.rank) + '</span><span class="rc-nm">' + esc(p.username || 'Anonymous') + '</span>' +
+        '<span class="rc-cell-score rc-r"><span>' + fmt(p.score) + '</span>' + (isMe ? '' : '<small>' + signed(diff) + ' vs you</small>') + '</span>' +
+        '<span class="rc-r">' + rateHtml(rateOf(p)) + '</span></a>';
+    }).join('');
+  }
+
+  /* ---- URL: ?u=name&type=points&season=62&target=10 ---- */
+  function writeUrl() {
+    var p = new URLSearchParams();
+    if (st.q.trim()) p.set('u', st.q.trim());
+    if (st.type !== 'trophies') p.set('type', st.type);
+    if (st.season !== LATEST_SEASON) p.set('season', st.season);
+    if (st.target) p.set('target', st.target);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+  /* ---- wiring ---- */
+  var sel = $('rc-season'), opts = '';
+  for (var n = LATEST_SEASON; n >= 0; n--) opts += '<option value="' + n + '">Season ' + n + (n === LATEST_SEASON ? ' (Live)' : '') + '</option>';
+  sel.innerHTML = opts;
+
+  var params = new URLSearchParams(location.search);
+  st.q = params.get('u') || '';
+  if (params.get('type') === 'points') st.type = 'points';
+  var ps = parseInt(params.get('season'), 10);
+  if (!isNaN(ps) && ps >= 0 && ps <= LATEST_SEASON) st.season = ps;
+  var pt = parseInt(params.get('target'), 10);
+  if (!isNaN(pt) && pt > 0) st.target = pt;
+  $('rc-q').value = st.q; sel.value = st.season;
+  document.querySelectorAll('.rc-seg button').forEach(function(b) { b.classList.toggle('active', b.dataset.type === st.type); });
+
+  function go() { st.q = $('rc-q').value; render(); }
+  $('rc-go').addEventListener('click', go);
+  $('rc-q').addEventListener('keydown', function(e) { if (e.key === 'Enter') go(); });
+  $('rc-q').addEventListener('change', go);   // picking a name from the suggestion list
+  sel.addEventListener('change', function() { st.season = parseInt(sel.value, 10); st.target = null; load(); });
+  document.querySelectorAll('.rc-seg button').forEach(function(b) {
+    b.addEventListener('click', function() {
+      if (st.type === b.dataset.type) return;
+      st.type = b.dataset.type; st.target = null;
+      document.querySelectorAll('.rc-seg button').forEach(function(x) { x.classList.toggle('active', x === b); });
+      load();
+    });
+  });
+  $('rc-target').addEventListener('input', function() { var v = parseInt(this.value, 10); st.target = isNaN(v) ? null : v; render(); });
+  $('rc-chips').addEventListener('click', function(e) { var c = e.target.closest('[data-t]'); if (!c) return; st.target = parseInt(c.dataset.t, 10); render(); });
+
+  load();
+  setInterval(function() { if (!document.hidden) load(); }, REFRESH_MS);
+})();
+</script>
+
+</body>
+</html>
