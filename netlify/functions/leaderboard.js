@@ -91,6 +91,62 @@ function parseMeta(m) {
 
 function isTrue(v) { return v === true || v === 'true'; }
 
+/* ---- Hourly cache of live boards (Neon) ----
+   The first request of each hour stores that board's ranks and scores. Every live board is then
+   compared with the newest snapshot from an earlier hour, and each player gets prev_rank / prev_score
+   so the page can show gains, losses and rank moves. Snapshots older than 3 days are deleted. */
+let cacheReady = null;
+function ensureCacheTable() {
+  if (!cacheReady) {
+    cacheReady = dbQuery(
+      `CREATE TABLE IF NOT EXISTS leaderboard_cache (
+         season integer NOT NULL,
+         type   text    NOT NULL,
+         bucket bigint  NOT NULL,
+         taken_at timestamptz NOT NULL DEFAULT now(),
+         data   jsonb   NOT NULL,
+         PRIMARY KEY (season, type, bucket)
+       )`
+    ).catch(function(e) { cacheReady = null; throw e; });
+  }
+  return cacheReady;
+}
+
+async function attachChanges(type, season, players) {
+  if (!hasDb()) return { state: 'off' };
+  try {
+    await ensureCacheTable();
+    const bucket = Math.floor(Date.now() / 3600000);   // hours since epoch
+    const rows = await dbQuery(
+      `SELECT bucket, taken_at, data FROM leaderboard_cache
+        WHERE season = $1::int AND type = $2 AND bucket <= $3::bigint
+        ORDER BY bucket DESC LIMIT 2`,
+      [season, type, bucket]
+    );
+    const base = rows.find(function(r) { return Number(r.bucket) < bucket; });
+    if (!rows.some(function(r) { return Number(r.bucket) === bucket; })) {
+      const snap = {};
+      players.forEach(function(p) { snap[p.owner_id] = [p.rank, p.score]; });
+      await dbQuery(
+        `INSERT INTO leaderboard_cache (season, type, bucket, data)
+         VALUES ($1::int, $2, $3::bigint, $4::jsonb) ON CONFLICT DO NOTHING`,
+        [season, type, bucket, JSON.stringify(snap)]
+      );
+      await dbQuery('DELETE FROM leaderboard_cache WHERE season = $1::int AND type = $2 AND bucket < $3::bigint', [season, type, bucket - 72]);
+    }
+    if (!base) return { state: 'collecting' };   // first snapshot only just saved; changes appear after the next hour starts
+    const old = typeof base.data === 'string' ? JSON.parse(base.data) : base.data;
+    players.forEach(function(p) {
+      const o = old[p.owner_id];
+      if (o) { p.prev_rank = Number(o[0]); p.prev_score = Number(o[1]); }
+    });
+    return { state: 'compared', baseline_at: base.taken_at };
+  } catch (e) {
+    console.error('[leaderboard] change cache failed:', e.message);   // changes are optional — the board still loads
+    return { state: 'unavailable', error: e.message };
+  }
+}
+
 /* ---- Actions ---- */
 async function getBoard(type, season) {
   if (hasDb() && season <= ARCHIVED_THROUGH) {
@@ -120,7 +176,7 @@ async function getBoard(type, season) {
 
   const raw = await rpc('query_leaderboard', { leaderboard: BOARDS[type], season: season, limit: TOP_N });
   const list = Array.isArray(raw) ? raw : (raw.records || raw.values || []);
-  return {
+  const live = {
     source: 'live',
     players: list.slice(0, TOP_N).map(p => ({
       owner_id:  p.owner_id,
@@ -131,6 +187,8 @@ async function getBoard(type, season) {
       pass:      isTrue(parseMeta(p.metadata).has_season_pass),
     })),
   };
+  if (season > ARCHIVED_THROUGH) live.changes = await attachChanges(type, season, live.players);
+  return live;
 }
 
 async function getHistory(id) {
@@ -182,7 +240,15 @@ exports.handler = async function(event) {
   try {
     if (action === 'status') {
       if (!hasDb()) return reply(200, { database: 'not configured (DATABASE_URL missing) — boards are fetched live' });
-      try { await dbQuery('SELECT 1 AS ok'); return reply(200, { database: 'ok', archived_through: ARCHIVED_THROUGH }); }
+      try {
+        await dbQuery('SELECT 1 AS ok');
+        let cache;
+        try {
+          await ensureCacheTable();
+          cache = await dbQuery('SELECT season, type, count(*)::int AS snapshots, max(bucket) AS latest_bucket FROM leaderboard_cache GROUP BY season, type ORDER BY season DESC, type');
+        } catch (e) { cache = 'error: ' + e.message; }
+        return reply(200, { database: 'ok', archived_through: ARCHIVED_THROUGH, hourly_cache: cache });
+      }
       catch (e) { return reply(200, { database: 'error: ' + e.message }); }
     }
 

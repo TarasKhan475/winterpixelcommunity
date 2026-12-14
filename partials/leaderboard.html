@@ -194,6 +194,7 @@
       var data = await RBR.leaderboard({ action: 'board', type: st.type, season: st.season });
       if (id !== st.loadId) return;
       st.players = data.players || [];
+      if (data.changes && data.changes.state === 'unavailable') console.warn('[leaderboard] changes unavailable:', data.changes.error);
       setStatus('Top ' + fmt(st.players.length) + ' players');
       $('lv-source').textContent = data.source === 'archive' ? 'Archived season' : 'Live';
       filter();
