@@ -514,13 +514,21 @@
     var head = '<span></span>' + players.map(function(p, i) {
       return '<span>' + esc(p.profile.display_name || 'Player ' + (i + 1)) + '</span>';
     }).join('');
+    // First row: how many stats each player is best at (ties count for everyone tied)
+    var wins = players.map(function() { return 0; });
     var body = rows.map(function(k) {
       var w = winners(k);
+      w.forEach(function(x, i) { if (x) wins[i]++; });
       return '<div class="sv-cmp-row"><span class="l"><span>' + esc(label(k)) + '</span></span>' + flat.map(function(f, i) {
         if (f[k] === undefined) return '<span class="v">—</span>';
         return '<span class="v' + (w[i] ? ' win' : '') + '">' + esc(format(k, f[k])) + '</span>';
       }).join('') + '</div>';
     }).join('');
+    var top = Math.max.apply(null, wins), tied = wins.every(function(v) { return v === wins[0]; });
+    var winsRow = '<div class="sv-cmp-row"><span class="l"><span>Stats won</span></span>' + wins.map(function(v) {
+      return '<span class="v' + (!tied && v === top ? ' win' : '') + '">' + v + '</span>';
+    }).join('') + '</div>';
+    body = winsRow + body;
     $('sv-compare').innerHTML = '<div class="sv-cmp sv-box' + (n > 2 ? ' many' : '') + '" style="--n:' + n + '"><div class="sv-cmp-head">' + head + '</div>' + body + '</div>';
   }
   function setCompare(on) {
