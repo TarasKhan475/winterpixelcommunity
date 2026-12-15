@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Feedback inbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script defer src="js/rbr-api.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Baloo 2', cursive; background: #EFF6FF; color: #1E3A8A; padding: 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 24px; font-weight: 800; }
+    .sub { font-size: 13px; font-weight: 600; color: #64748B; margin: 2px 0 14px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    button { font-family: inherit; cursor: pointer; }
+    .tab, .btn { height: 34px; padding: 0 14px; border-radius: 9999px; border: 2px solid #00c6ff; background: #fff; color: #1E3A8A; font-size: 13px; font-weight: 800; }
+    .tab.active, .btn.primary { background: #00c6ff; color: #fff; }
+    .btn.danger { border-color: #dc2626; color: #dc2626; }
+    .btn.danger.armed { background: #dc2626; color: #fff; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    #msg { font-size: 14px; font-weight: 700; padding: 14px 0; }
+    #msg.err { color: #dc2626; }
+    .card { background: #fff; border: 2px solid #DBEAFE; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .card.done { opacity: .65; }
+    .card h2 { font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+    .card p { font-size: 14px; font-weight: 600; color: #334155; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .meta { font-size: 12px; font-weight: 600; color: #94A3B8; }
+    .acts { display: flex; gap: 8px; margin-top: 10px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Feedback inbox</h1>
+  <div class="sub" id="who">Checking sign-in…</div>
+  <div id="msg" role="status"></div>
+  <div id="app" hidden>
+    <div class="bar">
+      <button class="tab active" data-f="new">New</button>
+      <button class="tab" data-f="done">Done</button>
+      <button class="tab" data-f="all">All</button>
+      <button class="btn" id="refresh">Refresh</button>
+    </div>
+    <div id="list"></div>
+    <button class="btn" id="more" hidden>Load more</button>
+  </div>
+</div>
+
+<script>
+/* Mod-only page. It uses the same Firebase login as the rest of your site (users/{uid}.mod must be true),
+   and the Firestore rules enforce that: a non-mod can open this page but reads nothing.
+   Everything is written with textContent, never innerHTML, because feedback text is typed by strangers. */
+document.addEventListener('DOMContentLoaded', function() {
+  var PAGE = 50, filter = 'new', last = null, docs = [];
+  function $(id) { return document.getElementById(id); }
+  function say(t, err) { $('msg').textContent = t || ''; $('msg').className = err ? 'err' : ''; }
+  if (!window.RBR || !window.firebase) { $('who').textContent = ''; say('Could not load Firebase. Check js/rbr-api.js is on this site.', true); return; }
+  var db = RBR.db;
+
+  firebase.auth().onAuthStateChanged(async function(user) {
+    if (!user) { $('who').textContent = 'Not signed in'; $('app').hidden = true; say('Log in on your main site with your mod account, then reload this page.', true); return; }
+    try {
+      var snap = await db.collection('users').doc(user.uid).get();
+      var u = snap.exists ? snap.data() : {};
+      if (u.mod !== true) { $('who').textContent = 'Signed in as ' + (u.username || 'this account'); $('app').hidden = true; say('This account is not a mod.', true); return; }
+      $('who').textContent = 'Signed in as ' + (u.username || 'mod');
+      say(''); $('app').hidden = false; load(true);
+    } catch (e) { say('Could not check your account: ' + e.message, true); }
+  });
+
+  async function load(reset) {
+    if (reset) { last = null; docs = []; }
+    say('Loading…');
+    try {
+      var q = db.collection('feedback').orderBy('createdAt', 'desc').limit(PAGE);
+      if (last) q = q.startAfter(last);
+      var s = await q.get();
+      s.forEach(function(d) { docs.push(d); });
+      last = s.docs.length ? s.docs[s.docs.length - 1] : last;
+      $('more').hidden = s.size < PAGE;
+      say(''); render();
+    } catch (e) { say(e.code === 'permission-denied' ? 'Permission denied. Publish the feedback rules and make sure you are a mod.' : 'Load failed: ' + e.message, true); }
+  }
+
+  function render() {
+    var list = $('list'); list.textContent = '';
+    var shown = docs.filter(function(d) { var s = d.data().status || 'new'; return filter === 'all' || s === filter; });
+    if (!shown.length) { var e = document.createElement('div'); e.className = 'sub'; e.textContent = 'Nothing here.'; list.appendChild(e); return; }
+    shown.forEach(function(d) { list.appendChild(card(d)); });
+  }
+
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function card(d) {
+    var x = d.data(), done = x.status === 'done', c = el('div', 'card' + (done ? ' done' : ''));
+    c.appendChild(el('h2', '', x.title || '(no title)'));
+    c.appendChild(el('p', '', x.message || ''));
+    var when = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString() : 'unknown time';
+    c.appendChild(el('div', 'meta', when + (x.tab ? ' · ' + x.tab + ' tab' : '')));
+    var acts = el('div', 'acts'), toggle = el('button', 'btn primary', done ? 'Reopen' : 'Mark done'), del = el('button', 'btn danger', 'Delete');
+    toggle.addEventListener('click', async function() {
+      toggle.disabled = true;
+      try { await d.ref.update({ status: done ? 'new' : 'done' }); d.data = (function(o) { return function() { return Object.assign({}, o, { status: done ? 'new' : 'done' }); }; })(x); render(); }
+      catch (e) { say('Update failed: ' + e.message, true); toggle.disabled = false; }
+    });
+    var armed = false;
+    del.addEventListener('click', async function() {
+      if (!armed) { armed = true; del.textContent = 'Really delete?'; del.classList.add('armed'); setTimeout(function() { armed = false; del.textContent = 'Delete'; del.classList.remove('armed'); }, 3000); return; }
+      del.disabled = true;
+      try { await d.ref.delete(); docs = docs.filter(function(k) { return k.id !== d.id; }); render(); }
+      catch (e) { say('Delete failed: ' + e.message, true); del.disabled = false; }
+    });
+    acts.appendChild(toggle); acts.appendChild(del); c.appendChild(acts);
+    return c;
+  }
+
+  document.querySelectorAll('.tab').forEach(function(b) {
+    b.addEventListener('click', function() {
+      filter = b.dataset.f;
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t === b); });
+      render();
+    });
+  });
+  $('refresh').addEventListener('click', function() { load(true); });
+  $('more').addEventListener('click', function() { load(false); });
+});
+</script>
+</body>
+</html>

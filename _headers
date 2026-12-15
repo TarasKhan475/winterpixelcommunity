@@ -1,0 +1,8 @@
+/embed.html
+  Content-Security-Policy: frame-ancestors https://jellycade.com https://winterpixel.io
+/embed
+  Content-Security-Policy: frame-ancestors https://jellycade.com https://winterpixel.io
+/feedback.html
+  X-Frame-Options: DENY
+/feedback
+  X-Frame-Options: DENY

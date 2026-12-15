@@ -1,0 +1,367 @@
+/* ================================================================
+   embed.css: standalone stylesheet for embed.html (Jellycade mod frame)
+   Deliberately does NOT load main.css, so none of the site chrome rules
+   apply here: no header, no footer, no bottom-bar padding, no 100vh
+   minimum height. The page is exactly as tall as its content.
+================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { font-family: 'Baloo 2', cursive; background: #ffffff; color: #1E3A8A; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+ul { list-style: none; }
+button { cursor: pointer; font-family: 'Baloo 2', cursive; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --blue:        #00c6ff;
+  --blue-dark:   #13b0ec;
+  --blue-deep:   #1E3A8A;
+  --blue-mid:    #1D4ED8;
+  --blue-light:  #FFFFFF;
+  --blue-pale:   #EFF6FF;
+  --blue-muted:  #93C5FD;
+  --blue-soft:   #BFDBFE;
+  --purple-light: #EDE9FE;
+  --purple:       #7C3AED;
+  --green-light: #D1FAE5;
+  --green:       #065F46;
+  --amber-light: #FEF3C7;
+  --red-light:   #FEE2E2;
+  --red:         #991B1B;
+  --gray-mid:    #64748B;
+  --gray-muted:  #94A3B8;
+  --gray-border: #DBEAFE;
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-full: 9999px;
+  --transition:  0.15s ease;
+}
+
+/* ---- Player hub (from player.html, minus the site-chrome offsets) ---- */
+    /* ── Background ── */
+    .hub-page { position: relative; }
+    .hub-tile-bg {
+      position: absolute; inset: 0;
+      background-image: url('../ui/tile.png'); background-repeat: repeat; background-size: auto;
+      animation: tile-scroll 20s linear infinite;
+      pointer-events: none; z-index: 0;
+    }
+    @keyframes tile-scroll {
+      from { background-position: 0 0; }
+      to   { background-position: 120px 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hub-tile-bg { animation: none; }
+    }
+    .hub-tile-fade {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.75) 30%, rgba(255,255,255,0.96) 60%, #fff 100%);
+    }
+
+    .hub-wrap { max-width: 1240px; margin: 0 auto; padding: 14px 14px 14px; position: relative; z-index: 1; }
+
+    /* ── Top: tabs on top, search below, both centred ── */
+    .hub-top { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; margin-bottom: 30px; }
+    .hub-tabs { align-self: center; }
+
+    .hub-search { position: relative; width: 100%; max-width: 560px; }
+    .hub-search-row { display: flex; align-items: center; gap: 8px; }
+    .hub-search-input {
+      flex: 1; min-width: 0; height: 46px; padding: 0 20px;
+      border: 2.5px solid var(--blue); border-radius: var(--radius-full); background: white;
+      font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 600; color: var(--blue-deep);
+      outline: none; transition: box-shadow var(--transition);
+    }
+    .hub-search-input::placeholder { color: var(--blue-muted); }
+    .hub-search-input:focus { box-shadow: 0 0 0 4px rgba(0,198,255,0.2); }
+    .hub-search-btn {
+      width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
+      border: 2.5px solid var(--blue); background: white; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .hub-search-btn { font: 800 32px/1 'Baloo 2', cursive; color: var(--blue); padding-bottom: 4px; }
+    .hub-search-btn:hover { transform: scale(1.06); box-shadow: 0 4px 14px rgba(0,198,255,0.35); }
+    .hub-search-btn:active { transform: scale(0.96); }
+    .hub-search-btn:disabled { opacity: 0.6; transform: none; }
+    .hub-status { font-size: 12px; font-weight: 700; color: var(--gray-mid); min-height: 18px; margin: 4px 0 0 20px; }
+    .hub-status.err { color: #dc2626; }
+
+    .hub-players { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .hub-players:empty { display: none; }
+    .hub-player {
+      display: flex; align-items: center; gap: 6px; background: white;
+      border: 2px solid var(--gray-border); border-radius: var(--radius-full); padding: 4px 6px 4px 16px;
+    }
+    .hub-player-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+    .hub-player-name { font-size: 14px; font-weight: 800; color: var(--blue-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-player-id { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: var(--gray-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hp-btn {
+      width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: none; border-radius: 50%;
+      background: var(--blue-pale); color: var(--blue-mid);
+      display: flex; align-items: center; justify-content: center; font: 800 20px/1 'Baloo 2', cursive;
+    }
+    .hp-btn:hover { background: var(--blue-soft); }
+    .hp-btn.del:hover { background: #fee2e2; color: #b91c1c; }
+    .hp-btn.copied { color: #16a34a; }
+    .hp-btn svg { width: 14px; height: 14px; }
+    .hp-btn.txt { width: auto; padding: 0 11px; border-radius: var(--radius-full); font-size: 13px; }
+    .hub-player-tag { margin-left: 6px; padding: 0 7px; border-radius: var(--radius-full); background: #FEF3C7; color: #92400E; font-size: 10px; font-style: normal; font-weight: 800; vertical-align: middle; }
+
+    .hub-dropdown {
+      display: none; position: absolute; top: 52px; left: 0; right: 60px; z-index: 300;
+      background: white; border: 1.5px solid var(--blue-light); border-radius: var(--radius-md);
+      box-shadow: 0 10px 28px rgba(30,58,138,0.14); overflow: hidden;
+    }
+    .hub-dropdown.open { display: block; }
+    .hub-dd-item { display: block; width: 100%; text-align: left; padding: 9px 16px; background: white; border: none; border-bottom: 1px solid var(--blue-light); }
+    .hub-dd-item:last-child { border-bottom: none; }
+    .hub-dd-item:hover, .hub-dd-item:focus { background: var(--blue-pale); outline: none; }
+    .hub-dd-name { display: block; font-size: 14px; font-weight: 700; color: var(--blue-deep); }
+    .hub-dd-id { display: block; font-size: 10px; color: var(--gray-muted); }
+    .hub-dd-empty { padding: 10px 16px; font-size: 12px; color: var(--gray-muted); }
+
+    /* Tabs — the active tab hangs below the strip as a shield */
+    .hub-tabs {
+      display: flex; align-items: flex-start; gap: 2px; padding: 4px;
+      background: white; border: 2.5px solid var(--blue); border-radius: var(--radius-full);
+      height: 46px; position: relative;
+    }
+    .hub-tab {
+      position: relative; height: 34px; padding: 0 20px;
+      background: none; border: none; border-radius: var(--radius-full);
+      font-size: 15px; font-weight: 800; color: var(--gray-mid);
+      transition: color var(--transition), background var(--transition);
+    }
+    .hub-tab:hover { color: var(--blue-deep); background: var(--blue-pale); }
+    /* Full strip height (46px) as a rectangle, then a 16px point below it */
+    .hub-tab.active {
+      height: 62px; margin-top: -6.5px; padding: 0 22px 16px;
+      background: var(--blue); color: white; border-radius: 12px 12px 0 0;
+      clip-path: polygon(0 0, 100% 0, 100% 74.2%, 50% 100%, 0 74.2%);
+      filter: drop-shadow(0 3px 0 var(--blue-dark));
+      z-index: 2;
+    }
+
+    /* ── Body: sidebar + view ── */
+    .hub-body { --side-w: 184px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .hub-body.no-side { grid-template-columns: minmax(0, 1fr); }
+    .hub-body.no-side .hub-side { display: none; }
+    .hub-side { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Ribbons are drawn as SVG (see drawRibbon): one black outline wraps the face and the lip */
+    .ribbon { position: relative; margin-bottom: 6px; }
+    .ribbon-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+    .r-line { fill: #000; stroke: #000; stroke-width: 6; stroke-linejoin: round; }
+    .r-ext { fill: var(--lip); }
+    .r-face { fill: var(--face); }
+
+    /* Player ribbon: tank bursting out of the top */
+    .pc { --face: #0093FF; --lip: #0048A0; position: relative; padding-top: 96px; }
+    .pc-tank {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 220px;
+      height: 165px;
+      object-fit: contain;
+      z-index: 2;
+      filter: drop-shadow(0 5px 6px rgba(0,0,0,0.3));
+      transform: translateX(-50%) scale(1.5);
+    }
+    .pc-face { position: relative; z-index: 1; color: #fff; text-align: center; padding: 72px 8px 22px; }
+    .pc-name-row { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; }
+    .pc-name { font-size: 18px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+    .pc-badge { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+    .pc-level { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .pc-rows { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; }
+    .pc-row { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+    .pc-row strong { font-weight: 800; }
+    .pc-online { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+    .pc-online::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px #fff; }
+    .pc-code { font-weight: 800; letter-spacing: 0.5px; background: rgba(0,0,0,0.22); border-radius: var(--radius-full); padding: 0 10px; }
+    .copy-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border-radius: 6px;
+      background: none; border: none; color: #fff; opacity: 0.8;
+    }
+    .copy-btn:hover { opacity: 1; background: rgba(255,255,255,0.2); }
+    .copy-btn.copied { color: #bbf7d0; opacity: 1; }
+    .copy-btn svg { width: 14px; height: 14px; }
+
+    /* Daily deal: flat purple button, no animation, timer straddling the top-right edge */
+    .deal {
+      --face: #A36FFF; --lip: #643CA4;
+      position: relative; display: block; margin-top: 8px;
+      text-decoration: none; color: #fff;
+    }
+    .deal-face { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 8px 12px; }
+    .deal-imgbox { width: 160px; max-width: 100%; height: 86px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; }
+    .deal-img { flex: none; width: 160px; max-width: 100%; height: 112px; object-fit: contain; transform: rotate(-10deg) scale(1.3); }
+    .deal-title { font-size: 21px; font-weight: 800; line-height: 1; }
+    .deal-name { font-size: 13px; font-weight: 800; opacity: 0.9; }
+    .deal-timer {
+      position: absolute; top: 0; right: 10px; z-index: 1; transform: translateY(-50%);
+      font-size: 11px; font-weight: 800; line-height: 1.6; color: #fff; white-space: nowrap;
+      background: #643CA4; border: 2.5px solid #000; border-radius: var(--radius-full); padding: 0 9px;
+    }
+
+    /* Compare mode: both ribbons side by side above the stats */
+    .hub-cmp { display: flex; justify-content: center; align-items: stretch; gap: 16px; max-width: 520px; margin: 0 auto 22px; }
+    .hub-cmp .pc { flex: 1 1 0; min-width: 0; max-width: 230px; padding-top: 66px; }
+    .hub-cmp .pc { display: flex; flex-direction: column; }
+    .hub-cmp .pc-shape { flex: 1 1 auto; display: flex; }
+    .hub-cmp .pc-face { flex: 1 1 auto; min-width: 0; }
+    .hub-cmp .pc-tank { width: 150px; height: 112px; }
+    .hub-cmp .pc-face { padding: 50px 6px 22px; }
+    .hub-cmp .pc-name { font-size: 15px; }
+    .hub-cmp .pc-row { flex-wrap: nowrap; }
+    .hub-cmp.n3 { max-width: 760px; }
+    .hub-cmp.n4 { max-width: 990px; }
+    .hub-cmp.n4 .pc-name, .hub-cmp.n3 .pc-name { font-size: 14px; }
+    /* 3-4 players on a phone: two ribbons per row */
+    @media (max-width: 640px) {
+      .hub-cmp.many { flex-wrap: wrap; gap: 14px 12px; }
+      .hub-cmp.many .pc { flex: 0 0 calc(50% - 6px); max-width: none; }
+    }
+
+    /* ── Views ── */
+    .hub-view { display: none; min-width: 0; }
+    .hub-view.active { display: block; }
+    .hub-empty {
+      background: white; border: 1.5px dashed var(--blue-muted); border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem; text-align: center; color: var(--gray-mid);
+    }
+    .hub-empty img { width: 64px; height: 64px; margin: 0 auto 10px; }
+    .hub-empty h2 { font-size: 20px; font-weight: 800; color: var(--blue-deep); }
+    .hub-empty p { font-size: 14px; }
+    .hub-loading { padding: 3rem; text-align: center; color: var(--gray-muted); font-weight: 700; }
+
+    [hidden] { display: none !important; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .hub-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .hub-side { position: static; flex-direction: row; align-items: flex-end; gap: 14px; }
+      /* the ribbon sits in #side-pc, so that wrapper is the flex item that has to take the 1.35 share */
+      #side-pc { flex: 1.35 1 0; min-width: 0; }
+      .pc { min-width: 0; padding-top: 86px; }
+      .pc-tank { width: 190px; height: 142px; }
+      .pc-face { padding-top: 62px; }
+      .deal { flex: 1 1 0; min-width: 0; }
+      .deal-imgbox { width: 130px; height: 72px; }
+      .deal-img { width: 130px; height: 92px; }
+    }
+    @media (max-width: 640px) {
+      .hub-tab { padding: 0 14px; font-size: 14px; }
+      .hub-tab.active { padding: 0 16px 16px; }
+    }
+    @media (max-width: 420px) {
+      .hub-side { gap: 10px; }
+      .pc { padding-top: 66px; }
+      .pc-tank { width: 150px; height: 112px; }
+      .pc-face { padding: 50px 6px 22px; }
+      .pc-row { flex-wrap: nowrap; }
+      .deal-imgbox { width: 100px; height: 54px; }
+      .deal-img { width: 100px; height: 72px; }
+      .deal-title { font-size: 17px; }
+      .deal-name { font-size: 12px; }
+    }
+
+/* ---- Embed tweaks ---- */
+@media (max-width: 640px) {
+  .hub-wrap { padding: 10px 10px 12px; }
+  .hub-top { margin-bottom: 24px; }
+}
+
+/* ---- Footer + feedback popup ---- */
+.hub-footer { display: flex; justify-content: center; padding: 4px 10px 12px; background: #fff; }
+.fb-open {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 18px;
+  background: #fff; color: var(--blue-deep); border: 2.5px solid var(--blue); border-radius: var(--radius-full);
+  font-size: 14px; font-weight: 800; transition: background var(--transition);
+}
+.fb-open:hover { background: var(--blue-pale); }
+.fb-open svg { width: 16px; height: 16px; color: var(--blue); }
+
+.fb-overlay {
+  position: fixed; inset: 0; z-index: 900; display: flex; overflow-y: auto;
+  padding: 12px; background: rgba(15, 23, 42, 0.6);
+}
+.fb-panel {
+  position: relative; width: 100%; max-width: 440px; margin: auto; padding: 18px 18px 16px;
+  background: #fff; border: 3px solid var(--blue); border-radius: var(--radius-lg);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.35);
+}
+.fb-x {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: var(--blue-pale); color: var(--blue-deep); font-size: 20px; line-height: 1;
+}
+.fb-x:hover { background: var(--blue-soft); }
+.fb-heading { font-size: 20px; font-weight: 800; color: var(--blue-deep); margin-bottom: 10px; padding-right: 34px; }
+.fb-label { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: var(--blue-deep); }
+.fb-count { font-size: 11px; font-weight: 700; color: var(--gray-muted); }
+.fb-input {
+  display: block; width: 100%; padding: 9px 12px; border: 2px solid var(--gray-border); border-radius: var(--radius-sm);
+  background: #F8FAFF; font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 600; color: var(--blue-deep);
+  outline: none; transition: border-color var(--transition);
+}
+.fb-input::placeholder { color: var(--blue-muted); font-weight: 500; }
+.fb-input:focus { border-color: var(--blue); background: #fff; }
+.fb-textarea { resize: none; min-height: 110px; line-height: 1.35; }
+.fb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fb-note { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--gray-mid); }
+.fb-status { min-height: 18px; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--gray-mid); }
+.fb-status.err { color: #dc2626; }
+.fb-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.fb-btn { height: 38px; padding: 0 20px; border: 2px solid var(--blue); border-radius: var(--radius-full); font-size: 14px; font-weight: 800; }
+.fb-cancel { background: #fff; color: var(--blue-deep); }
+.fb-cancel:hover { background: var(--blue-pale); }
+.fb-send { background: var(--blue); color: #fff; }
+.fb-send:hover { background: var(--blue-dark); }
+.fb-send:disabled { opacity: 0.6; cursor: default; }
+
+
+/* ================================================================
+   Jellycade frame: sizing, copy feedback, typing
+================================================================ */
+
+/* One tap selects a whole code/ID, so copying by hand is easy if a browser ever blocks the clipboard */
+.pc-code, .hub-player-id { -webkit-user-select: all; user-select: all; }
+
+/* "Copied!" toast: every copy button shows it, including the text pills that have no icon to change */
+.copy-toast {
+  position: fixed; left: 50%; bottom: 14px; z-index: 1000; max-width: calc(100% - 24px);
+  padding: 7px 16px; border-radius: var(--radius-full); text-align: center;
+  background: #0f172a; color: #fff; font: 800 14px/1.2 'Baloo 2', cursive;
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.copy-toast.err { background: var(--red); }
+
+/* Fingers: bigger copy / remove buttons */
+@media (pointer: coarse) {
+  .copy-btn { width: 34px; height: 34px; }
+  .hp-btn { width: 36px; height: 36px; }
+}
+
+/* Short frames (the 16:9 Jellycade player is only ~540px tall on desktop and far less on a phone):
+   tighter header and a smaller player ribbon, so the tab content below gets more of the frame.
+   The ribbon / deal sizes are the same set the 420px layout already uses. */
+@media (max-height: 760px) {
+  .hub-wrap { padding-top: 8px; }
+  .hub-top { gap: 8px; margin-bottom: 22px; }
+  .hub-players { gap: 4px; margin-top: 6px; }
+  .hub-status { min-height: 14px; margin-top: 2px; }
+  .hub-body { gap: 18px; }
+
+  .pc { padding-top: 66px; }
+  .pc-tank { width: 150px; height: 112px; }
+  .pc-face { padding: 50px 6px 22px; }
+  .deal-imgbox { width: 100px; height: 54px; }
+  .deal-img { width: 100px; height: 72px; }
+  .deal-title { font-size: 17px; }
+  .deal-name { font-size: 12px; }
+}

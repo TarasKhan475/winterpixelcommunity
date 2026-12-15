@@ -1,0 +1,323 @@
+<!-- Player hub · Leaderboard tab. Loaded into the hub by RBRHub; not a standalone page. -->
+<style>
+  /* Game-style leaderboard: a rounded box tiled with ui/panel-pattern.png, double outline
+     (#FFC589 inside, black outside). All text is one size, white with a black outline.
+     The page itself never scrolls: JS sizes the root to the viewport and only the list scrolls. */
+  [data-view-root="leaderboard"] {
+    --lv-tan: #FFC589;
+    --lv-pass: #FFD83D;
+    --lv-text: 15px;
+    display: flex; flex-direction: column; gap: 10px; min-height: 0;
+  }
+  [data-view-root="leaderboard"] button, [data-view-root="leaderboard"] input { font-family: inherit; }
+
+  /* Outlined text: white fill, black outline */
+  .lv-t {
+    font-size: var(--lv-text); font-weight: 800; line-height: 1.2; color: #fff;
+    paint-order: stroke fill; -webkit-text-stroke: 4px #000;
+    text-shadow: 0 2px 0 #000;
+  }
+
+  /* Controls */
+  .lv-controls { flex: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* Plain dark boxes, slightly rounded, flat #FFC589 text */
+  .lv-search, .lv-dd, .lv-toggle {
+    height: 38px; background: rgba(0,0,0,0.45); border: none; border-radius: 6px; box-shadow: none;
+  }
+  .lv-input, .lv-dd-btn, .lv-toggle button {
+    font-size: var(--lv-text); font-weight: 700; color: #FFC589; opacity: 1;
+    -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
+  }
+  .lv-search { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .lv-search:focus-within { background: rgba(0,0,0,0.65); }
+  .lv-search svg { width: 18px; height: 18px; flex-shrink: 0; color: #fff; filter: none; }
+  .lv-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; }
+  .lv-input::placeholder { color: #FFC589; opacity: 1; }
+  /* Custom season dropdown (the native list can't be styled) */
+  .lv-dd { position: relative; --lv-menu-bg: rgba(10, 30, 100, 0.2); }
+  .lv-dd::after {
+    content: ''; position: absolute; right: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 3.8h7L6 9z' fill='%23fff' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .lv-dd-btn { width: 100%; height: 100%; padding: 0 34px 0 12px; text-align: left; background: transparent; border: none; border-radius: inherit; cursor: pointer; white-space: nowrap; }
+  .lv-dd-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 280px; overflow-y: auto; z-index: 30;
+    padding: 4px 0; background: var(--lv-menu-bg); border-radius: 6px;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.6) transparent;
+  }
+  .lv-dd-opt {
+    display: block; width: 100%; padding: 8px 14px; text-align: left; white-space: nowrap; cursor: pointer;
+    background: transparent; border: none; border-radius: 0; font-size: var(--lv-text); font-weight: 700; color: #fff;
+  }
+  .lv-dd-opt:hover, .lv-dd-opt:focus-visible { background: rgba(255,255,255,0.2); outline: none; }
+  .lv-dd-opt.sel { background: rgba(255,255,255,0.35); }
+  .lv-toggle { display: flex; gap: 2px; padding: 3px; }
+  .lv-toggle button { border: none; background: none; border-radius: 4px; padding: 0 14px; cursor: pointer; }
+  .lv-toggle button.active { background: rgba(255,255,255,0.5); }
+  [data-view-root="leaderboard"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* Box */
+  .lv-box {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin: 8px 8px 10px;
+    background: #3b2a66 url('ui/panel-pattern.png') repeat;
+    border: 6.5px solid var(--lv-tan); border-radius: 22px;
+    box-shadow: 0 1.5px 0 4.5px #000;   /* black outline pushed down: thin on top, thick on the bottom */
+  }
+  .lv-head, .lv-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 80px 110px; align-items: center; gap: 10px; padding: 0 16px; }
+  .lv-head {
+    flex: none; height: 42px; scrollbar-gutter: stable; overflow: hidden;
+    background: rgba(0,0,0,0.5); border-radius: 15px 15px 0 0;
+  }
+  .lv-head span { color: var(--lv-tan); }
+  .lv-r { text-align: right; }
+
+  .lv-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--lv-tan) rgba(0,0,0,0.35); }
+  .lv-row {
+    width: 100%; height: 44px; text-align: left; cursor: pointer; background: transparent; border: none;
+  }
+  .lv-row:hover, .lv-row:focus-visible { background: rgba(255,255,255,0.14); outline: none; }
+  .lv-row .lv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lv-row .lv-pass { color: var(--lv-pass); }
+
+  /* Change since the last cached copy: rank move + score gain/loss under the main number */
+  .lv-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; line-height: 1; }
+  .lv-cell.lv-r { align-items: flex-end; }
+  .lv-d {
+    font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; color: #fff;
+    paint-order: stroke fill; -webkit-text-stroke: 3px #000; text-shadow: 0 1px 0 #000;
+  }
+  .lv-up { color: #5CFF7A; }
+  .lv-down { color: #FF5C5C; }
+
+  .lv-empty { padding: 2.5rem 1rem; text-align: center; }
+  .lv-skel { height: 20px; margin: 12px 16px; border-radius: 6px; background: rgba(0,0,0,0.3); animation: lv-pulse 1.2s ease-in-out infinite; }
+  @keyframes lv-pulse { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .lv-skel { animation: none; } .lv-row { transition: none; } }
+
+  .lv-foot { flex: none; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: rgba(0,0,0,0.5); border-top: 2px solid #000; }
+  .lv-foot .lv-t { color: var(--lv-tan); }
+  #lv-status.err { color: #ff8a8a; }
+
+  @media (max-width: 600px) {
+    .lv-head, .lv-row { grid-template-columns: 46px minmax(0, 1fr) 56px 80px; gap: 6px; padding: 0 10px; }
+    .lv-search { flex: 1 1 100%; }   /* search gets its own line; season + type share the next one */
+    .lv-dd { flex: 1; }
+  }
+
+  /* Inputs stay 16px so phones don't zoom the frame when you tap them */
+  [data-view-root="leaderboard"] .lv-input { font-size: 16px; }
+
+  /* Short frames (the 16:9 Jellycade player): smaller rows and chrome so more rows show at once */
+  @media (max-height: 760px) {
+    [data-view-root="leaderboard"] { --lv-text: 14px; gap: 6px; }
+    .lv-search, .lv-dd, .lv-toggle { height: 34px; }
+    .lv-box { margin: 4px 6px 6px; }
+    .lv-head { height: 32px; }
+    .lv-row { height: 36px; }
+    .lv-foot { height: 28px; }
+    .lv-dd-opt { padding: 6px 12px; }
+    .lv-skel { height: 16px; margin: 10px 16px; }
+  }
+</style>
+
+<div data-view-root="leaderboard">
+  <div class="lv-controls">
+    <label class="lv-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
+      <input class="lv-input" id="lv-search" type="text" placeholder="Filter by username or user ID" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="search" spellcheck="false" aria-label="Filter players" />
+    </label>
+    <div class="lv-dd" id="lv-dd">
+      <button type="button" class="lv-dd-btn" id="lv-season-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Season"></button>
+      <div class="lv-dd-menu" id="lv-season-menu" role="listbox" hidden></div>
+    </div>
+    <div class="lv-toggle" role="group" aria-label="Leaderboard type">
+      <button type="button" data-type="trophies" class="active">Trophies</button>
+      <button type="button" data-type="points">Points</button>
+    </div>
+  </div>
+
+  <div class="lv-box">
+    <div class="lv-head">
+      <span class="lv-t">RANK</span><span class="lv-t">NAME</span>
+      <span class="lv-t lv-r">GAMES</span><span class="lv-t lv-r" id="lv-score-head">TROPHIES</span>
+    </div>
+    <div class="lv-list" id="lv-list"><div id="lv-rows"></div></div>
+    <div class="lv-foot"><span class="lv-t" id="lv-status"></span><span class="lv-t" id="lv-source"></span></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var ARCHIVED_THROUGH = 61, LATEST_SEASON = 62, DEFAULT_SEASON = 62, PAGE_SIZE = 100, EXTRA_HEIGHT = 0;   // 0-60 archived, 61 = live
+  var st = { type: 'trophies', season: DEFAULT_SEASON, players: [], filtered: [], shown: 0, loadId: 0, loaded: false };
+  var esc = RBR.escHtml, fmt = RBR.fmt;
+  function $(id) { return document.getElementById(id); }
+  function typeLabel(t) { return t === 'points' ? 'Points' : 'Trophies'; }
+  function setStatus(msg, err) { $('lv-status').textContent = msg || ''; $('lv-status').className = 'lv-t' + (err ? ' err' : ''); }
+
+  /* Fill the viewport exactly so the page never scrolls; only .lv-list does. */
+  function fit() {
+    var root = document.querySelector('#view-leaderboard [data-view-root="leaderboard"]');
+    if (!root || !root.offsetParent) return;
+    var top = root.getBoundingClientRect().top + window.pageYOffset;
+    var wrap = root.closest('.hub-wrap');
+    var pad = wrap ? parseFloat(getComputedStyle(wrap).paddingBottom) || 0 : 0;
+    var foot = document.querySelector('.hub-footer');
+    sizePattern();
+    var h = window.innerHeight - top - pad - (foot ? foot.offsetHeight : 0);
+    root.style.height = (Math.max(h, window.innerHeight < 760 ? 250 : 320) + EXTRA_HEIGHT) + 'px';   // embed: fill the frame exactly, no extra scroll
+  }
+
+  /* Keep the panel pattern at no more than half the box width, so at least two tiles show across. */
+  var tileW = 0;
+  function sizePattern() {
+    var box = document.querySelector('#view-leaderboard .lv-box');
+    if (!box || !tileW) return;
+    box.style.backgroundSize = Math.min(tileW, box.clientWidth / 2) + 'px auto';
+  }
+  var tileImg = new Image();
+  tileImg.onload = function() { tileW = tileImg.naturalWidth; sizePattern(); };
+  tileImg.src = 'ui/panel-pattern.png';
+
+  /* Change since the server's hourly cache: the API sends prev_rank / prev_score for each player */
+  function deltaHtml(p) {
+    if (p.prev_rank == null) return { rank: '', score: '' };
+    var r = p.prev_rank - p.rank, sc = (Number(p.score) || 0) - (Number(p.prev_score) || 0);
+    return {
+      rank: r ? '<span class="lv-d ' + (r > 0 ? 'lv-up' : 'lv-down') + '">' + (r > 0 ? '▲' : '▼') + fmt(Math.abs(r)) + '</span>' : '',
+      score: sc ? '<span class="lv-d ' + (sc > 0 ? 'lv-up' : 'lv-down') + '">' + (sc > 0 ? '+' : '−') + fmt(Math.abs(sc)) + '</span>' : ''
+    };
+  }
+
+  function writeUrl() {
+    var p = new URLSearchParams(location.search);
+    p.delete('season'); p.delete('type');
+    if (st.season !== DEFAULT_SEASON) p.set('season', st.season);
+    if (st.type !== 'trophies') p.set('type', st.type);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+  async function load() {
+    var id = ++st.loadId;
+    $('lv-rows').innerHTML = Array(10).join('<div class="lv-skel"></div>');
+    $('lv-list').scrollTop = 0;
+    $('lv-source').textContent = '';
+    $('lv-score-head').textContent = typeLabel(st.type).toUpperCase();
+    setStatus('Loading season ' + st.season + '…');
+    writeUrl();
+    try {
+      var data = await RBR.leaderboard({ action: 'board', type: st.type, season: st.season });
+      if (id !== st.loadId) return;
+      st.players = data.players || [];
+      if (data.changes && data.changes.state === 'unavailable') console.warn('[leaderboard] changes unavailable:', data.changes.error);
+      setStatus('Top ' + fmt(st.players.length) + ' players');
+      $('lv-source').textContent = data.source === 'archive' ? 'Archived season' : 'Live';
+      filter();
+    } catch (e) {
+      if (id !== st.loadId) return;
+      st.players = [];
+      $('lv-rows').innerHTML = '<div class="lv-empty lv-t">Couldn\'t load this leaderboard. Please try again in a moment.</div>';
+      setStatus(e.message, true);
+    }
+  }
+
+  function filter() {
+    var q = $('lv-search').value.trim().toLowerCase();
+    st.filtered = !q ? st.players : st.players.filter(function(p) {
+      return (p.username || '').toLowerCase().indexOf(q) !== -1 || (p.owner_id || '').toLowerCase().indexOf(q) !== -1;
+    });
+    st.shown = 0;
+    $('lv-rows').innerHTML = '';
+    $('lv-list').scrollTop = 0;
+    more();
+  }
+
+  function more() {
+    var rows = $('lv-rows');
+    if (!st.filtered.length) {
+      rows.innerHTML = '<div class="lv-empty lv-t">' + (st.players.length ? 'No players match that filter.' : 'No leaderboard entries for this season.') + '</div>';
+      return;
+    }
+    var next = st.filtered.slice(st.shown, st.shown + PAGE_SIZE);
+    rows.insertAdjacentHTML('beforeend', next.map(function(p) {
+      var name = esc(p.username || 'Anonymous'), dl = deltaHtml(p);
+      return '<button type="button" class="lv-row" data-id="' + esc(p.owner_id) + '" title="Open ' + esc(p.username || 'player') + ' in Stats (' + esc(p.owner_id) + ')">' +
+        '<span class="lv-cell"><span class="lv-t">#' + fmt(p.rank) + '</span>' + dl.rank + '</span>' +
+        '<span class="lv-t' + (p.pass ? ' lv-pass' : '') + '">' + name + '</span>' +
+        '<span class="lv-t lv-r">' + fmt(p.num_score) + '</span>' +
+        '<span class="lv-cell lv-r"><span class="lv-t">' + fmt(p.score) + '</span>' + dl.score + '</span></button>';
+    }).join(''));
+    st.shown += next.length;
+  }
+
+  /* ---- Init ---- */
+  var ddBtn = $('lv-season-btn'), ddMenu = $('lv-season-menu');
+  function seasonLabel(n) { return n === 0 ? 'Season 0 (Launch)' : n > ARCHIVED_THROUGH ? 'Season ' + n + ' (Live)' : 'Season ' + n; }
+  ddMenu.innerHTML = (function() {
+    var h = '';
+    for (var n = LATEST_SEASON; n >= 0; n--) h += '<button type="button" class="lv-dd-opt" role="option" data-season="' + n + '">' + seasonLabel(n) + '</button>';
+    return h;
+  })();
+  function markSeason() {
+    ddBtn.textContent = seasonLabel(st.season);
+    ddMenu.querySelectorAll('.lv-dd-opt').forEach(function(o) {
+      var on = parseInt(o.dataset.season, 10) === st.season;
+      o.classList.toggle('sel', on); o.setAttribute('aria-selected', on);
+    });
+  }
+  function toggleMenu(open) {
+    ddMenu.hidden = !open; ddBtn.setAttribute('aria-expanded', open);
+    if (open) { var cur = ddMenu.querySelector('.sel'); if (cur) cur.scrollIntoView({ block: 'nearest' }); }
+  }
+  ddBtn.addEventListener('click', function() { toggleMenu(ddMenu.hidden); });
+  ddMenu.addEventListener('click', function(e) {
+    var o = e.target.closest('.lv-dd-opt'); if (!o) return;
+    var n = parseInt(o.dataset.season, 10);
+    toggleMenu(false); ddBtn.focus();
+    if (n !== st.season) { st.season = n; markSeason(); load(); }
+  });
+  document.addEventListener('click', function(e) { if (!ddMenu.hidden && !e.target.closest('#lv-dd')) toggleMenu(false); });
+  $('lv-dd').addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !ddMenu.hidden) { toggleMenu(false); ddBtn.focus(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (ddMenu.hidden) toggleMenu(true);
+    var opts = Array.prototype.slice.call(ddMenu.querySelectorAll('.lv-dd-opt'));
+    var i = opts.indexOf(document.activeElement);
+    i = i === -1 ? opts.indexOf(ddMenu.querySelector('.sel')) : i + (e.key === 'ArrowDown' ? 1 : -1);
+    if (opts[i]) opts[i].focus();
+  });
+  var params = new URLSearchParams(location.search);
+  var ps = parseInt(params.get('season'), 10);
+  if (!isNaN(ps) && ps >= 0 && ps <= LATEST_SEASON) st.season = ps;
+  if (params.get('type') === 'points') st.type = 'points';
+  markSeason();
+  document.querySelectorAll('.lv-toggle button').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.type === st.type);
+    b.addEventListener('click', function() {
+      if (st.type === b.dataset.type) return;
+      st.type = b.dataset.type;
+      document.querySelectorAll('.lv-toggle button').forEach(function(x) { x.classList.toggle('active', x === b); });
+      load();
+    });
+  });
+  var t = null;
+  $('lv-search').addEventListener('input', function() { clearTimeout(t); t = setTimeout(filter, 200); });
+  $('lv-search').addEventListener('keydown', function(e) { if (e.key === 'Enter') this.blur(); });   // Enter/Search puts the phone keyboard away
+  $('lv-list').addEventListener('scroll', function() {
+    var l = $('lv-list');
+    if (st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();
+  });
+  $('lv-rows').addEventListener('click', function(e) { var el = e.target.closest('[data-id]'); if (el) RBRHub.openPlayer(el.dataset.id); });
+  window.addEventListener('resize', fit);
+
+  RBRHub.registerView('leaderboard', {
+    needsPlayer: false,
+    onShow: function() {
+      fit(); requestAnimationFrame(fit);
+      if (!st.loaded) { st.loaded = true; load(); } else writeUrl();
+    },
+  });
+})();
+</script>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="jellycade-creator" content="dvQTxnGTB19epXrcMO5fl3q6MgRopSY1">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rocket Bot Royale Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/embed.css" />
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script defer src="js/rbr-api.js"></script>
+</head>
+<body>
+
+<div class="hub-page">
+  <div class="hub-tile-bg"></div>
+  <div class="hub-tile-fade"></div>
+
+  <div class="hub-wrap">
+    <div class="hub-top">
+      <form class="hub-search" id="hub-search" autocomplete="off">
+        <div class="hub-search-row">
+          <input class="hub-search-input" id="hub-input" type="text" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go"
+                 placeholder="Username, ID, or Friend Code…" aria-label="Find a player" />
+          <button class="hub-search-btn" id="hub-search-btn" type="submit" aria-label="Add player">+</button>
+        </div>
+        <div class="hub-players" id="hub-players"></div>
+        <div class="hub-dropdown" id="hub-dropdown" role="listbox"></div>
+        <div class="hub-status" id="hub-status" role="status"></div>
+      </form>
+
+      <nav class="hub-tabs" role="tablist" aria-label="Player hub sections">
+        <button class="hub-tab active" role="tab" data-tab="stats">Stats</button>
+        <button class="hub-tab" role="tab" data-tab="leaderboard">Leaderboard</button>
+        <button class="hub-tab" role="tab" data-tab="skins">Skins</button>
+      </nav>
+    </div>
+
+    <div class="hub-cmp" id="hub-cmp" hidden></div>
+
+    <div class="hub-body" id="hub-body">
+      <aside class="hub-side" id="hub-side" hidden>
+        <div id="side-pc"></div>
+
+        <div class="deal" id="deal" hidden>
+          <div class="deal-shape ribbon" data-kind="deal">
+            <svg class="ribbon-svg" aria-hidden="true"></svg>
+            <div class="deal-face">
+              <div class="deal-imgbox"><img class="deal-img" id="deal-img" alt="" /></div>
+              <span class="deal-title">Daily Deal</span>
+              <span class="deal-name" id="deal-name"></span>
+            </div>
+          </div>
+          <span class="deal-timer" id="deal-timer" hidden></span>
+        </div>
+      </aside>
+
+      <main class="hub-main">
+        <section class="hub-view active" id="view-stats" data-view="stats" role="tabpanel"></section>
+        <section class="hub-view" id="view-leaderboard" data-view="leaderboard" role="tabpanel"></section>
+        <section class="hub-view" id="view-skins" data-view="skins" role="tabpanel"></section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<template id="pc-tpl">
+  <div class="pc">
+    <img class="pc-tank" src="ui/icons/pfp/default_tank.png" alt="" />
+    <div class="pc-shape ribbon" data-kind="pc">
+      <svg class="ribbon-svg" aria-hidden="true"></svg>
+      <div class="pc-face">
+        <div class="pc-name-row">
+          <div class="pc-name">—</div>
+          <img class="pc-badge" alt="" hidden />
+        </div>
+        <div class="pc-level"></div>
+        <div class="pc-rows">
+          <div class="pc-row pc-code-row" hidden>
+            <span class="pc-code" title="Friend code"></span>
+            <button class="copy-btn" type="button" title="Copy friend code" aria-label="Copy friend code">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="pc-row pc-status"></div>
+          <div class="pc-row pc-joined"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<footer class="hub-footer">
+  <button type="button" class="fb-open" id="fb-open" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+    Give feedback
+  </button>
+</footer>
+
+<!-- Feedback popup: an in-page overlay (no alert(), no new window), so it works inside the Jellycade frame -->
+<div class="fb-overlay" id="fb-overlay" hidden>
+  <div class="fb-panel" role="dialog" aria-modal="true" aria-labelledby="fb-heading">
+    <button type="button" class="fb-x" id="fb-x" aria-label="Close">×</button>
+    <form id="fb-form" autocomplete="off" novalidate>
+      <h2 class="fb-heading" id="fb-heading">Give feedback</h2>
+      <label class="fb-label" for="fb-title-input">Title <span class="fb-count" id="fb-title-n">0/80</span></label>
+      <input class="fb-input" id="fb-title-input" name="title" type="text" maxlength="80" placeholder="A short summary" />
+      <label class="fb-label" for="fb-body">Details <span class="fb-count" id="fb-body-n">0/500</span></label>
+      <textarea class="fb-input fb-textarea" id="fb-body" name="message" maxlength="500" rows="5" placeholder="Report a bug, suggest a feature, or say anything you want!"></textarea>
+      <div class="fb-trap" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="fb-note">Please don't include personal info.</p>
+      <div class="fb-status" id="fb-status" role="status" aria-live="polite"></div>
+      <div class="fb-actions">
+        <button type="button" class="fb-btn fb-cancel" id="fb-cancel">Cancel</button>
+        <button type="submit" class="fb-btn fb-send" id="fb-send">Send</button>
+      </div>
+    </form>
+    <div class="fb-thanks" id="fb-thanks" hidden>
+      <h2 class="fb-heading">Thank you!</h2>
+      <p class="fb-note">Your feedback was sent.</p>
+      <div class="fb-actions"><button type="button" class="fb-btn fb-send" id="fb-done">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+var RBRHub = (function() {
+  var PARTIALS_DIR = 'partials/embed/';
+  var TABS = ['stats', 'leaderboard', 'skins'];
+  // Tabs that need a looked-up player aren't downloaded until there is one
+  var NEEDS_PLAYER = { stats: true, skins: true, leaderboard: false };
+  var COMPARE = { stats: 4, skins: 4 };
+  var MAX_PLAYERS = 4;
+  var tabNote = '';
+  var views = {}, loading = {};
+  var state = { tab: 'stats', players: [] };
+  var busy = false, dealTimer = null;
+  var COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+  function $(id) { return document.getElementById(id); }
+  function primary() { return state.players[0] || null; }
+  // Touch screens: once a player is added, put the keyboard away so the result is visible in a short frame
+  function dismissKeyboard() {
+    try { if (matchMedia('(pointer: coarse)').matches && document.activeElement === $('hub-input')) $('hub-input').blur(); } catch (e) {}
+  }
+
+  function setStatus(msg, isErr) {
+    $('hub-status').textContent = msg || '';
+    $('hub-status').className = 'hub-status' + (isErr ? ' err' : '');
+  }
+
+  /* ---- Lazy view loading ---- */
+  function loadView(name) {
+    if (views[name]) return Promise.resolve(views[name]);
+    if (loading[name]) return loading[name];
+    var el = $('view-' + name);
+    el.innerHTML = '<div class="hub-loading">Loading…</div>';
+    loading[name] = fetch(PARTIALS_DIR + name + '.html')
+      .then(function(res) {
+        if (!res.ok) throw new Error('Could not load the ' + name + ' tab (' + res.status + ')');
+        return res.text();
+      })
+      .then(function(html) {
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        var scripts = Array.from(tpl.content.querySelectorAll('script'));
+        scripts.forEach(function(s) { s.remove(); });
+        tpl.content.querySelectorAll('style').forEach(function(s) { document.head.appendChild(s); });
+        el.innerHTML = '';
+        el.appendChild(tpl.content);
+        // Scripts inserted via innerHTML don't run — re-create them
+        scripts.forEach(function(old) {
+          var s = document.createElement('script');
+          s.textContent = old.textContent;
+          el.appendChild(s);
+        });
+        if (!views[name]) throw new Error('The ' + name + ' tab did not register');
+        return views[name];
+      })
+      .catch(function(e) {
+        delete loading[name];
+        el.innerHTML = '<div class="hub-empty"><h2>Couldn\'t load this tab</h2><p>' + RBR.escHtml(e.message) + '</p></div>';
+        throw e;
+      });
+    return loading[name];
+  }
+
+  function emptyState() {
+    return '<div class="hub-empty"><img src="ui/icons/insight.png" alt="" />' +
+      '<h2>Look up a player</h2><p>Search by username, User ID or friend code to see their stats and skins.</p></div>';
+  }
+  function showEmpty(name) {
+    var v = views[name];
+    if (!v) { $('view-' + name).innerHTML = emptyState(); return; }
+    v.root.hidden = true;
+    if (!v._empty) {
+      var d = document.createElement('div');
+      d.innerHTML = emptyState();
+      v._empty = d.firstChild;
+      v.root.parentNode.insertBefore(v._empty, v.root);
+    }
+  }
+
+  var LIP = 6;
+  function ribbonPath(kind, w, h) {
+    var r, d;
+    if (kind === 'deal') {
+      r = 18;
+      return 'M' + r + ' 0H' + (w - r) + 'Q' + w + ' 0 ' + w + ' ' + r + 'V' + (h - r) + 'Q' + w + ' ' + h + ' ' + (w - r) + ' ' + h +
+        'H' + r + 'Q0 ' + h + ' 0 ' + (h - r) + 'V' + r + 'Q0 0 ' + r + ' 0Z';
+    }
+    // Player ribbon: five corners, each rounded with its own fixed radius, so the shape
+    // looks the same at any width/height
+    var D = 30;   // how far the point hangs below the straight sides
+    return roundedPoly([[0, 0], [w, 0], [w, h - D], [w / 2, h], [0, h - D]], [14, 14, 12, 7, 12]);
+  }
+  // Polygon with a circular-ish fillet of radius r[i] at each vertex (quadratic curve, tangent length from the real corner angle)
+  function roundedPoly(pts, r) {
+    var n = pts.length, d = '';
+    for (var i = 0; i < n; i++) {
+      var p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+      var v1x = a[0] - p[0], v1y = a[1] - p[1], v2x = b[0] - p[0], v2y = b[1] - p[1];
+      var l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      v1x /= l1; v1y /= l1; v2x /= l2; v2y /= l2;
+      var ang = Math.acos(Math.max(-1, Math.min(1, v1x * v2x + v1y * v2y)));
+      var t = Math.min(r[i] / Math.tan(ang / 2), l1 / 2, l2 / 2);
+      d += (i ? 'L' : 'M') + (p[0] + v1x * t) + ' ' + (p[1] + v1y * t) +
+           'Q' + p[0] + ' ' + p[1] + ' ' + (p[0] + v2x * t) + ' ' + (p[1] + v2y * t);
+    }
+    return d + 'Z';
+  }
+  function drawRibbon(shape) {
+    var svg = shape.querySelector('.ribbon-svg');
+    var w = shape.offsetWidth, h = shape.offsetHeight;
+    if (!svg || !w || !h) return;
+    var d = ribbonPath(shape.dataset.kind, w, h), lip = ' transform="translate(0 ' + LIP + ')"';
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h + LIP);
+    svg.innerHTML = '<path class="r-line"' + lip + ' d="' + d + '"/><path class="r-line" d="' + d + '"/>' +
+      '<path class="r-ext"' + lip + ' d="' + d + '"/><path class="r-face" d="' + d + '"/>';
+  }
+  var ribbonObserver = window.ResizeObserver ? new ResizeObserver(function(entries) {
+    entries.forEach(function(e) { drawRibbon(e.target); });
+  }) : null;
+  function watchRibbon(shape) { if (ribbonObserver) ribbonObserver.observe(shape); drawRibbon(shape); }
+
+  /* ---- Player card (cloned from the template) ---- */
+  function buildCard(p) {
+    var card = $('pc-tpl').content.firstElementChild.cloneNode(true);
+    var prof = p.profile, meta = prof.metadata || {};
+    function q(c) { return card.querySelector('.' + c); }
+
+    var tank = q('pc-tank');
+    tank.onerror = function() { this.onerror = null; this.src = RBR.DEFAULT_TANK; };
+    tank.src = RBR.tankSrc(meta.skin || 'default_tank');
+    tank.alt = RBR.niceName(meta.skin || 'default tank');
+
+    q('pc-name').textContent = prof.display_name || 'Unknown';
+    var badge = q('pc-badge');
+    badge.hidden = !meta.badge;
+    if (meta.badge) {
+      badge.onerror = function() { this.hidden = true; };
+      badge.src = RBR.PATH_BADGE + meta.badge + '.png';
+      badge.title = RBR.niceName(meta.badge);
+    }
+    q('pc-level').textContent = 'Level ' + (meta.progress ? meta.progress.level : '?');
+
+    q('pc-code-row').hidden = !meta.friend_code;
+    q('pc-code').textContent = meta.friend_code || '';
+    q('copy-btn').onclick = function() { RBR.copyText(meta.friend_code, this); };
+
+    var lastSeen = meta.timed_bonus_last_collect || meta.results_rewarded_video_last_collect;
+    var arch = prof._archived;
+    q('pc-status').innerHTML = arch ? 'Saved copy from <strong>' + RBR.escHtml(arch.date) + '</strong>'
+      : prof.online ? '<span class="pc-online">Online</span>'
+      : 'Last online: <strong>' + (lastSeen ? RBR.timeAgo(lastSeen) : 'unknown') + '</strong>';
+    q('pc-joined').innerHTML = prof.create_time
+      ? 'Joined <strong>' + new Date(prof.create_time * 1000).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) + '</strong>' : '';
+
+    watchRibbon(q('pc-shape'));
+    return card;
+  }
+
+  function renderDeal(meta) {
+    clearInterval(dealTimer);
+    var dealId = meta.dailydeal && Array.isArray(meta.dailydeal.awards) && meta.dailydeal.awards[0];
+    var deal = $('deal');
+    deal.hidden = !dealId;
+    if (!dealId) return;
+
+    var img = $('deal-img');
+    img.onerror = function() { this.onerror = null; this.src = RBR.PATH_404; };
+    img.onload = fitSidebar;
+    img.src = RBR.tankSrc(dealId);
+    $('deal-name').textContent = RBR.niceName(dealId);
+    deal.setAttribute('aria-label', 'Daily Deal: ' + RBR.niceName(dealId));
+
+    var expiry = meta.deal_expiry_times && meta.deal_expiry_times.dailydeal;
+    var timer = $('deal-timer');
+    function tick() {
+      var left = expiry ? Math.floor(expiry - Date.now() / 1000) : 0;
+      if (left <= 0) { timer.hidden = true; clearInterval(dealTimer); return; }
+      var h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
+      timer.textContent = 'Ends in ' + (h ? h + 'h ' : '') + m + 'm';
+      timer.hidden = false;
+    }
+    tick();
+    dealTimer = setInterval(tick, 30000);
+  }
+
+  /* ---- Players list under the search bar ---- */
+  function updateInputState() {
+    var full = state.players.length >= MAX_PLAYERS;
+    // readOnly while looking up (not disabled): a disabled input loses focus and closes the on-screen keyboard
+    $('hub-input').disabled = full;
+    $('hub-input').readOnly = busy;
+    $('hub-search-btn').disabled = busy || full;
+    $('hub-input').placeholder = !state.players.length ? 'Username, ID, or Friend Code…'
+      : full ? 'Remove a player to add another' : state.players.length === 1 ? 'Add another player to compare stats' : 'Add another player (up to ' + MAX_PLAYERS + ')';
+  }
+  function renderPlayerList() {
+    $('hub-players').innerHTML = state.players.map(function(p, i) {
+      var arch = p.profile._archived, ex = p.profile._example;
+      return '<div class="hub-player"><div class="hub-player-info">' +
+        '<span class="hub-player-name">' + RBR.escHtml(p.profile.display_name || 'Unknown') +
+          (arch ? '<em class="hub-player-tag">Saved · ' + RBR.escHtml(arch.date) + '</em>' : '') +
+          (ex ? '<em class="hub-player-tag">Example data</em>' : '') + '</span>' +
+        '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span></div>' +
+        (ex ? '' : '<button type="button" class="hp-btn txt" data-act="mode" data-i="' + i + '" title="' + (arch ? 'Try the live game data again' : 'Show the copy saved in the database') + '">' + (arch ? 'Live' : 'Saved') + '</button>') +
+        '<button type="button" class="hp-btn" data-act="copy" data-i="' + i + '" title="Copy User ID" aria-label="Copy User ID">' + COPY_SVG + '</button>' +
+        '<button type="button" class="hp-btn del" data-act="del" data-i="' + i + '" title="Remove player" aria-label="Remove player">×</button></div>';
+    }).join('');
+  }
+
+  /* ---- Tabs ---- */
+  function switchTab(name, opts) {
+    if (TABS.indexOf(name) === -1) name = 'stats';
+    state.tab = name;
+    document.querySelectorAll('.hub-tab').forEach(function(t) {
+      var on = t.dataset.tab === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on);
+    });
+    document.querySelectorAll('.hub-view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === name); });
+    if (!(opts && opts.keepUrl)) writeUrl();
+
+    var n = state.players.length, cmp = n >= 2 && n <= (COMPARE[name] || 0);
+    // Some tabs can only compare so many players — say so instead of silently showing one
+    if (COMPARE[name] && n > COMPARE[name]) {
+      tabNote = 'The ' + name + ' tab compares up to ' + COMPARE[name] + ' players — showing ' + (primary().profile.display_name || 'the first player') + '.';
+      setStatus(tabNote);
+    } else if (tabNote) {
+      if ($('hub-status').textContent === tabNote) setStatus('');
+      tabNote = '';
+    }
+    $('hub-search').hidden = name === 'leaderboard';   // the leaderboard has its own filter
+    $('hub-cmp').hidden = !cmp;
+
+    if (NEEDS_PLAYER[name] && !n) {
+      $('hub-body').classList.add('no-side');
+      $('hub-side').hidden = true;
+      showEmpty(name);
+      return Promise.resolve();
+    }
+
+    return loadView(name).then(function(view) {
+      var hasSide = view.needsPlayer && n > 0 && !cmp;
+      $('hub-body').classList.toggle('no-side', !hasSide);
+      $('hub-side').hidden = !hasSide;
+      fitSidebar();
+      if (view.needsPlayer) {
+        if (view._empty) { view._empty.remove(); view._empty = null; }
+        view.root.hidden = false;
+        // Render lazily: only when this tab is shown and the players changed
+        var key = cmp ? state.players.map(function(p) { return p.userId; }).join('+') : primary().userId;
+        if (view._renderedFor !== key) {
+          view._renderedFor = key;
+          if (cmp && view.showCompare) view.showCompare(state.players);
+          else view.showPlayer(primary().profile, primary().userId);
+        }
+      }
+      if (view.onShow) view.onShow();
+    }).catch(function(e) { console.warn(e); });
+  }
+
+  /* ---- URL: ?tab=skins&id=<uuid>&vs=<uuid>&vs2=<uuid>&vs3=<uuid> ---- */
+  function writeUrl() {
+    var p = new URLSearchParams(location.search);
+    ['tab', 'id', 'vs', 'vs2', 'vs3'].forEach(function(k) { p.delete(k); });
+    if (state.tab !== 'stats') p.set('tab', state.tab);
+    var real = state.players.filter(function(x) { return !x.profile._example; });
+    if (real[0]) p.set('id', real[0].userId);
+    ['vs', 'vs2', 'vs3'].forEach(function(k, i) { if (real[i + 1]) p.set(k, real[i + 1].userId); });
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+  /* ---- Adding / removing players ---- */
+  function afterChange() {
+    var n = state.players.length;
+    renderPlayerList();
+    updateInputState();
+    var cmp = $('hub-cmp');
+    cmp.innerHTML = '';
+    cmp.className = 'hub-cmp' + (n > 2 ? ' many' : '') + (n >= 2 ? ' n' + n : '');
+    if (n) {
+      $('side-pc').replaceChildren(buildCard(primary()));
+      renderDeal(primary().profile.metadata || {});
+    }
+    if (n >= 2) state.players.forEach(function(p) { cmp.appendChild(buildCard(p)); });
+    Object.keys(views).forEach(function(k) { views[k]._renderedFor = null; });
+    writeUrl();
+    // The leaderboard has no player view — jump to Stats once there is a player
+    switchTab(n && state.tab === 'leaderboard' ? 'stats' : state.tab, { keepUrl: true });
+  }
+
+  /* ---- Example data (data/examplestats.json) ----
+     Web archives (and any visitor who can't reach the game server) can't run live lookups,
+     so the hub can show this saved sample player instead. The same profile feeds the Stats
+     and Skins tabs. The file is also preloaded in <head> and linked in the footer so archive
+     crawlers record it with the page. */
+  var EXAMPLE_URL = 'data/examplestats.json';
+  var ARCHIVED_SITE = /(^|\.)archive\.(org|today|ph|is)$/i.test(location.hostname) || !!window.__wm;
+  var examplePromise = null;
+  function getExample() {
+    if (!examplePromise) {
+      examplePromise = fetch(EXAMPLE_URL).then(function(r) {
+        if (!r.ok) throw new Error('Could not read the example data (' + r.status + ').');
+        return r.json();
+      });
+      examplePromise.catch(function() { examplePromise = null; });
+    }
+    return examplePromise;
+  }
+  // Accepts a bare profile, { userId, profile }, a list of either, or { players: [...] }
+  function exampleEntries(raw) {
+    var list = Array.isArray(raw) ? raw : Array.isArray(raw && raw.players) ? raw.players : [raw];
+    return list.filter(Boolean).slice(0, MAX_PLAYERS).map(function(e, i) {
+      var prof = e.profile && typeof e.profile === 'object' ? e.profile : e;
+      prof = Object.assign({}, prof, { _example: true });
+      var id = e.userId || e.user_id || e.id || prof.user_id || prof.userId || prof.id || prof.owner_id || ('example-player-' + (i + 1));
+      return { userId: String(id), profile: prof };
+    });
+  }
+  async function loadExample(why) {
+    busy = true; updateInputState();
+    setStatus('Loading the example player…');
+    try {
+      var entries = exampleEntries(await getExample());
+      if (!entries.length) throw new Error('The example data file is empty.');
+      state.players = entries;
+      afterChange();
+      setStatus(why || 'Showing example data — a saved sample player, not live game data.');
+    } catch (e) {
+      setStatus(e.message, true);
+    } finally {
+      busy = false; updateInputState();
+    }
+  }
+  function isNetworkError(e) {
+    return e instanceof TypeError || /failed to fetch|network|load failed|timed? ?out/i.test((e && e.message) || '');
+  }
+
+  async function addPlayer(input, opts) {
+    input = (input || '').trim();
+    if (!input) return;
+    var replace = opts && opts.replace;
+    if (ARCHIVED_SITE) { await loadExample('This archived copy can\'t look players up — showing the example player instead.'); return; }
+    if (!replace && state.players.length >= MAX_PLAYERS) return;
+    busy = true; updateInputState();
+    setStatus('Looking up…');
+    try {
+      var userId = await RBR.resolveInput(input, setStatus);
+      if (!userId) { setStatus('No player found for "' + input + '". Try their User ID or friend code.', true); return; }
+      if (!replace && state.players.some(function(p) { return p.userId === userId; })) { setStatus('That player is already added.', true); return; }
+      var profile = await RBR.fetchProfile(userId);
+      if (replace) state.players = [];
+      state.players.push({ userId: userId, profile: profile });
+      $('hub-input').value = '';
+      dismissKeyboard();
+      afterChange();
+      noteSaved(profile);
+      if (window.RBRArchive && !profile._archived) RBRArchive.save(userId, profile);   // live data only — a saved copy is never written back
+    } catch (e) {
+      if (!state.players.length && isNetworkError(e)) {
+        busy = false;
+        await loadExample('Couldn\'t reach the game server — showing the example player instead.');
+        return;
+      }
+      setStatus(e.message, true);
+    } finally {
+      busy = false; updateInputState();
+    }
+  }
+
+  function noteSaved(profile) {
+    var a = profile._archived;
+    setStatus(a ? 'Showing the saved copy from ' + a.date + (a.reason && a.reason !== 'requested' ? ' — the game server couldn\'t provide this player.' : '.') : '');
+  }
+
+  // Switch one player between the live game data and the copy saved in Firestore
+  async function togglePlayer(i) {
+    var pl = state.players[i];
+    if (!pl || busy || pl.profile._example) return;
+    busy = true; updateInputState();
+    setStatus(pl.profile._archived ? 'Asking the game server…' : 'Reading the saved copy…');
+    try {
+      var profile = pl.profile._archived ? await RBR.fetchLive(pl.userId) : await RBRArchive.loadSaved(pl.userId);
+      if (!profile) throw new Error('There is no saved copy of this player yet.');
+      pl.profile = profile;
+      afterChange();
+      noteSaved(profile);
+      if (window.RBRArchive && !profile._archived) RBRArchive.save(pl.userId, profile);
+    } catch (e) {
+      setStatus(e.message, true);
+    } finally {
+      busy = false; updateInputState();
+    }
+  }
+
+  function removePlayer(i) {
+    state.players.splice(i, 1);
+    setStatus('');
+    afterChange();
+  }
+
+  /* ---- Autocomplete ---- */
+  function initSearch() {
+    var input = $('hub-input'), dd = $('hub-dropdown'), timer = null;
+    function close() { dd.classList.remove('open'); dd.innerHTML = ''; }
+
+    input.addEventListener('input', function() {
+      clearTimeout(timer);
+      var val = input.value.trim();
+      if (val.length < 2 || RBR.UUID_RE.test(val)) { close(); return; }
+      timer = setTimeout(function() {
+        RBR.suggestPlayers(val, 6).then(function(list) {
+          if (input.value.trim() !== val) return;
+          dd.innerHTML = list.length ? list.map(function(p) {
+            return '<button type="button" class="hub-dd-item" role="option" data-id="' + RBR.escHtml(p.id) + '">' +
+              '<span class="hub-dd-name">' + RBR.escHtml(p.name) + '</span><span class="hub-dd-id">' + RBR.escHtml(p.id) + '</span></button>';
+          }).join('') : '<div class="hub-dd-empty">No tracked players found — try their User ID or friend code</div>';
+          dd.classList.add('open');
+        });
+      }, 250);
+    });
+    dd.addEventListener('mousedown', function(e) {
+      var item = e.target.closest('.hub-dd-item');
+      if (!item) return;
+      e.preventDefault();
+      close();
+      addPlayer(item.dataset.id);
+    });
+    input.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', function(e) { if (!$('hub-search').contains(e.target)) close(); });
+    $('hub-search').addEventListener('submit', function(e) { e.preventDefault(); close(); addPlayer(input.value); });
+    $('hub-players').addEventListener('click', function(e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var i = parseInt(b.dataset.i, 10);
+      if (b.dataset.act === 'copy') RBR.copyText(state.players[i].userId, b);
+      else if (b.dataset.act === 'mode') togglePlayer(i);
+      else removePlayer(i);
+    });
+  }
+
+  function fitSidebar() {
+    var side = $('hub-side');
+    if (side.hidden || getComputedStyle(side).position !== 'sticky') { side.style.top = ''; return; }
+    var bottomGap = 12; // no bottom bar in the embed
+    side.style.top = Math.min(10, window.innerHeight - side.offsetHeight - bottomGap) + 'px';
+  }
+  window.addEventListener('resize', fitSidebar);
+  if (window.ResizeObserver) new ResizeObserver(fitSidebar).observe($('hub-side'));
+
+  /* ---- Public API for views ---- */
+  var api = {
+    registerView: function(name, impl) {
+      impl.root = $('view-' + name).querySelector('[data-view-root]') || $('view-' + name);
+      views[name] = impl;
+    },
+    // From the leaderboard: open one player on their own (replaces anyone already added)
+    openPlayer: function(userId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      addPlayer(userId, { replace: true });
+    },
+    get profile() { return primary() && primary().profile; },
+    get userId() { return primary() && primary().userId; },
+  };
+
+  /* ---- Copy buttons inside the Jellycade frame ----
+     The frame is sandboxed with allow="clipboard-write", so navigator.clipboard.writeText works after a click.
+     If it is refused (older browser, missing permission), fall back to a hidden textarea + execCommand.
+     Every outcome shows a small toast, so a copy never fails silently. */
+  function patchClipboard() {
+    var toastEl = null, toastTimer = null;
+    function toast(msg, isErr) {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'copy-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.toggle('err', !!isErr);
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, isErr ? 3200 : 1500);
+    }
+    RBR.copyText = function(text, btn) {
+      text = text == null ? '' : String(text);
+      function ok() {
+        if (btn) { btn.classList.add('copied'); setTimeout(function() { btn.classList.remove('copied'); }, 1400); }
+        toast('Copied!');
+      }
+      function legacy() {
+        var done = false, t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', '');
+        t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none';
+        document.body.appendChild(t);
+        try {
+          t.focus({ preventScroll: true });
+          t.select(); t.setSelectionRange(0, text.length);   // setSelectionRange is what makes iOS select it
+          done = document.execCommand('copy');
+        } catch (e) {}
+        t.remove();
+        if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+        if (done) ok(); else toast('Couldn\u2019t copy here \u2014 tap the text to select it, then copy', true);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, legacy);
+      else legacy();
+    };
+  }
+
+  /* ---- Boot ---- */
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!window.RBR) { setStatus('Could not load the game data library. Check your connection and reload.', true); return; }
+    patchClipboard();
+    initSearch();
+    document.querySelectorAll('.hub-tab').forEach(function(t) {
+      t.addEventListener('click', function() { switchTab(t.dataset.tab); });
+    });
+    document.querySelectorAll('.ribbon').forEach(watchRibbon);
+
+    var params = new URLSearchParams(location.search);
+    var ids = [params.get('id'), params.get('vs'), params.get('vs2'), params.get('vs3')].filter(Boolean);
+    try {
+      var prefill = sessionStorage.getItem('ftoid_prefill');
+      if (prefill && !ids.length) { ids = [prefill]; sessionStorage.removeItem('ftoid_prefill'); }
+    } catch (e) {}
+
+    updateInputState();
+    switchTab(params.get('tab') || 'stats', { keepUrl: true });
+    if (ARCHIVED_SITE) { loadExample('This is an archived copy, so live lookups don\'t work — showing the example player.'); return; }
+    (async function() { for (var i = 0; i < ids.length; i++) await addPlayer(ids[i]); })();
+  });
+
+  return api;
+})();
+</script>
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  var TITLE_MAX = 80, BODY_MAX = 500, COOLDOWN_MS = 30000, TIMEOUT_MS = 15000, KEY = 'fb_last_sent';
+  function $(id) { return document.getElementById(id); }
+  var overlay = $('fb-overlay'), form = $('fb-form'), thanks = $('fb-thanks'), titleIn = $('fb-title-input'), bodyIn = $('fb-body'),
+      statusEl = $('fb-status'), sendBtn = $('fb-send'), sending = false, lastSent = 0, lastFocus = null;
+
+  function storedLast() { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } }
+  function say(msg, err) { statusEl.textContent = msg || ''; statusEl.className = 'fb-status' + (err ? ' err' : ''); }
+  function counts() { $('fb-title-n').textContent = titleIn.value.length + '/' + TITLE_MAX; $('fb-body-n').textContent = bodyIn.value.length + '/' + BODY_MAX; }
+  function currentTab() { var t = document.querySelector('.hub-tab.active'); return t ? t.dataset.tab : ''; }
+
+  function open() {
+    lastFocus = document.activeElement;
+    form.hidden = false; thanks.hidden = true; say('');
+    overlay.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    titleIn.focus();
+  }
+  function close() {
+    overlay.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function reset() { form.reset(); counts(); say(''); }
+
+  $('fb-open').addEventListener('click', open);
+  $('fb-x').addEventListener('click', close);
+  $('fb-cancel').addEventListener('click', close);
+  $('fb-done').addEventListener('click', function() { close(); reset(); });
+  overlay.addEventListener('mousedown', function(e) { if (e.target === overlay) close(); });
+  titleIn.addEventListener('input', counts);
+  bodyIn.addEventListener('input', counts);
+
+  // Escape closes; Tab stays inside the popup
+  overlay.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    var items = Array.prototype.filter.call(overlay.querySelectorAll('input:not([tabindex="-1"]), textarea, button'), function(el) { return !el.disabled && el.offsetParent !== null; });
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (sending) return;
+    if (form.elements.website.value) { form.hidden = true; thanks.hidden = false; return; }   // honeypot: bots see a fake success
+    var title = titleIn.value.trim(), message = bodyIn.value.trim();
+    if (!title) { say('Please add a title.', true); titleIn.focus(); return; }
+    if (!message) { say('Please add a few words of detail.', true); bodyIn.focus(); return; }
+    var wait = COOLDOWN_MS - (Date.now() - Math.max(lastSent, storedLast()));
+    if (wait > 0) { say('Please wait ' + Math.ceil(wait / 1000) + ' seconds before sending another.', true); return; }
+    if (!window.RBR || !RBR.db || !window.firebase) { say('Could not reach the feedback service. Please try again later.', true); return; }
+
+    sending = true; sendBtn.disabled = true; say('Sending…');
+    try {
+      var write = RBR.db.collection('feedback').add({
+        title: title.slice(0, TITLE_MAX), message: message.slice(0, BODY_MAX), tab: currentTab(),
+        status: 'new', createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      var timeout = new Promise(function(_, no) { setTimeout(function() { no(new Error('timeout')); }, TIMEOUT_MS); });
+      await Promise.race([write, timeout]);
+      lastSent = Date.now();
+      try { localStorage.setItem(KEY, String(lastSent)); } catch (x) {}
+      say(''); form.hidden = true; thanks.hidden = false;
+    } catch (err) {
+      console.warn('Feedback not sent:', err && (err.code || err.message));
+      say(err && err.message === 'timeout' ? 'That is taking too long. Check your connection and try again.' : 'Could not send right now. Please try again later.', true);
+    } finally {
+      sending = false; sendBtn.disabled = false;
+    }
+  });
+  counts();
+});
+</script>
+</body>
+</html>

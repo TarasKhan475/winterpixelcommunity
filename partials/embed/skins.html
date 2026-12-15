@@ -1,0 +1,490 @@
+<!-- Player hub · Skins tab. Loaded into player.html by RBRHub; not a standalone page. -->
+<style>
+  /* Game-style Skins tab, same language as Stats and Leaderboard: boxes tiled with ui/panel-pattern.png,
+     a #FFC589 inner outline plus a black outer outline pushed slightly down, white text with a black outline,
+     #FFC589 labels in translucent dark header bands, flat dark controls. */
+  [data-view-root="skins"] {
+    --tan: #FFC589;
+    padding: 8px 8px 14px;
+    font-size: 15px; font-weight: 800; line-height: 1.25; color: #fff;
+    paint-order: stroke fill; -webkit-text-stroke: 4px #000; text-shadow: 0 2px 0 #000;
+  }
+  [data-view-root="skins"] button { font: inherit; color: inherit; cursor: pointer; }
+  [data-view-root="skins"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  [data-view-root="skins"] [hidden] { display: none !important; }
+
+  .sk-box {
+    min-width: 0; background: #3b2a66 url('ui/panel-pattern.png') repeat;
+    border: 6.5px solid var(--tan); border-radius: 22px; box-shadow: 0 1.5px 0 4.5px #000;
+  }
+  .sk-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(0,0,0,0.5); border-radius: 15px 15px 0 0; color: var(--tan);
+  }
+  .sk-hd > span { min-width: 0; }
+  .sk-body { padding: 14px 16px 16px; }
+  .sk-dim { color: var(--tan); }
+  .sk-stack { display: flex; flex-direction: column; gap: 24px; }
+  .sk-top { margin-bottom: 22px; }
+
+  /* Flat controls: dark box, slightly rounded, #FFC589 text with no outline or shadow */
+  .sk-subtab, .sk-pill { -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; color: var(--tan); font-weight: 700; }
+  .sk-subtabs, .sk-pills { display: inline-flex; gap: 2px; flex-wrap: wrap; padding: 3px; background: rgba(0,0,0,0.45); border-radius: 6px; }
+  .sk-subtab { padding: 0 16px; height: 32px; border: 0; border-radius: 4px; background: none; }
+  .sk-pill { padding: 0 12px; height: 28px; border: 0; border-radius: 4px; background: none; }
+  .sk-subtab.active, .sk-pill.active { background: rgba(255,255,255,0.5); }
+  .sk-pill:hover:not(.active) { background: rgba(255,255,255,0.15); }
+  .sk-pill:disabled { opacity: 1; cursor: default; }
+  .sk-pills { gap: 4px; }
+
+  /* Collection */
+  .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(112px, calc((100% - 10px) / 2)), 1fr)); gap: 10px; }
+  .sk-card {
+    position: relative; min-width: 0; padding: 8px 6px 6px; background: rgba(0,0,0,0.35); border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  }
+  .sk-card[data-base] { cursor: pointer; }
+  .sk-card[data-base]:hover { background: rgba(255,255,255,0.14); }
+  .sk-card.is-equipped { background: rgba(140,255,140,0.3); }
+  .sk-img { width: 76px; height: 57px; object-fit: contain; transform: scale(1.5); }
+  .sk-name { font-size: 12px; -webkit-text-stroke-width: 3px; text-shadow: 0 1px 0 #000; word-break: break-word; line-height: 1.2; margin-top: 6px; }
+  .sk-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--tan); -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; font-weight: 700; }
+  .sk-tag {
+    position: absolute; top: 4px; left: 4px; padding: 0 7px; border-radius: 99px; line-height: 1.5;
+    background: var(--tan); color: #4B2E16; font-size: 11px; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
+  }
+  .sk-card.is-equipped::after {
+    content: 'equipped'; position: absolute; top: 4px; right: 4px; padding: 0 7px; border-radius: 99px; line-height: 1.5;
+    background: var(--tan); color: #4B2E16; font-size: 11px; text-transform: uppercase; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
+  }
+
+  /* History */
+  .sk-tl { max-height: 560px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tan) rgba(0,0,0,0.35); }
+  .sk-tl-group { margin-bottom: 18px; }
+  .sk-tl-group:last-child { margin-bottom: 0; }
+  .sk-tl-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 8px; color: var(--tan); }
+  .sk-tl-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-top: 2px solid #4B2E16; }
+  .sk-tl-date { flex: none; min-width: 96px; padding-top: 6px; color: var(--tan); }
+  .sk-tl-items { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .sk-tl-item { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 72px; padding: 5px 3px; background: rgba(0,0,0,0.35); border-radius: 6px; }
+  .sk-tl-item img { width: 52px; height: 39px; object-fit: contain; }
+  .sk-tl-item span { font-size: 11px; -webkit-text-stroke-width: 2.5px; text-shadow: 0 1px 0 #000; text-align: center; word-break: break-word; line-height: 1.15; }
+  .sk-tl-more { width: 72px; min-height: 66px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--tan); border-radius: 6px; background: rgba(0,0,0,0.35); color: var(--tan); }
+  .sk-tl-more:hover { background: rgba(255,255,255,0.14); }
+  .sk-tl-note { width: 100%; padding: 6px 10px; background: rgba(0,0,0,0.35); border-radius: 6px; }
+  .sk-tl-goal { padding: 6px 10px; background: rgba(140,255,140,0.3); border-radius: 6px; white-space: nowrap; }
+  .sk-empty { padding: 2rem 1rem; text-align: center; color: var(--tan); }
+
+  /* Raw */
+  .sk-raw {
+    margin: 0; padding: 14px; max-height: 560px; overflow: auto; background: rgba(0,0,0,0.45); border-radius: 6px;
+    font: 12px/1.6 ui-monospace, Consolas, monospace; color: #fff; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
+  }
+
+  /* Compare: up to 4 players. A line above every stat row, same hover highlight as the leaderboard */
+  .sk-cmp { --n: 2; overflow: clip; margin-bottom: 24px; }
+  .sk-cmp-head, .sk-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), 100px); gap: 6px; align-items: center; padding: 0 14px; }
+  .sk-cmp-head {
+    position: sticky; top: 0; z-index: 2; padding-top: 10px; padding-bottom: 10px;
+    background: rgba(0,0,0,0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--tan); border-radius: 15px 15px 0 0;
+  }
+  .sk-cmp-head span { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sk-cmp-row { padding-top: 6px; padding-bottom: 6px; border-top: 2px solid #4B2E16; }
+  .sk-cmp-row:hover { background: rgba(255,255,255,0.14); }
+  .sk-cmp-row .v { text-align: center; border-radius: 6px; padding: 1px 4px; }
+  .sk-cmp-row .v.win { background: rgba(140,255,140,0.3); }
+
+  /* Popup */
+  .sk-overlay { display: none; position: fixed; inset: 0; z-index: 700; background: rgba(10,26,36,0.6); align-items: center; justify-content: center; padding: 1rem; }
+  .sk-overlay.open { display: flex; }
+  .sk-popup { width: 100%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column; }
+  .sk-popup .sk-hd button { padding: 0 8px; border: 0; background: none; color: var(--tan); -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; font-size: 20px; line-height: 1; }
+  .sk-popup .sk-body { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tan) rgba(0,0,0,0.35); }
+  .sk-pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(88px, calc((100% - 8px) / 2)), 1fr)); gap: 8px; }
+  .sk-pitem { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; background: rgba(0,0,0,0.35); border-radius: 6px; text-align: center; }
+  .sk-pitem img { width: 64px; height: 48px; object-fit: contain; }
+  .sk-pitem span { font-size: 12px; -webkit-text-stroke-width: 3px; text-shadow: 0 1px 0 #000; }
+
+  @media (max-width: 600px) {
+    .sk-body { padding: 12px; }
+    .sk-grid { grid-template-columns: repeat(auto-fill, minmax(min(96px, calc((100% - 8px) / 2)), 1fr)); gap: 8px; }
+    .sk-img { width: 62px; height: 47px; }
+    .sk-tl-row { flex-direction: column; gap: 4px; }
+    .sk-tl-date { padding-top: 0; }
+    .sk-cmp { --col: 76px; }
+    .sk-cmp-head, .sk-cmp-row { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 76px); padding: 0 8px; gap: 4px; }
+    .sk-cmp.many .sk-cmp-head, .sk-cmp.many .sk-cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .sk-cmp.many .sk-cmp-head > span:first-child { display: none; }
+    .sk-cmp.many .sk-cmp-head span { font-size: 13px; }
+    .sk-cmp.many .sk-cmp-row .l { grid-column: 1 / -1; }
+  }
+
+  /* Short frames (the 16:9 Jellycade player): smaller cards and spacing so two rows of skins fit on screen */
+  @media (max-height: 760px) {
+    [data-view-root="skins"] { padding: 4px 6px 10px; font-size: 14px; }
+    .sk-top { margin-bottom: 12px; }
+    .sk-subtab { height: 28px; padding: 0 12px; }
+    .sk-stack { gap: 16px; }
+    .sk-hd { padding: 6px 12px; }
+    .sk-body { padding: 10px 12px 12px; }
+    .sk-grid { grid-template-columns: repeat(auto-fill, minmax(min(88px, calc((100% - 8px) / 2)), 1fr)); gap: 8px; }
+    .sk-card { padding: 5px 4px 4px; gap: 1px; }
+    .sk-img { width: 56px; height: 42px; transform: scale(1.3); }
+    .sk-name { font-size: 11px; margin-top: 4px; }
+    .sk-sub { font-size: 10px; }
+    .sk-tag, .sk-card.is-equipped::after { font-size: 10px; top: 3px; }
+    .sk-tl { max-height: 340px; }
+    .sk-tl-row { padding: 5px 0; }
+    .sk-raw { max-height: 320px; }
+    .sk-popup { max-height: 92vh; }
+  }
+</style>
+
+<div data-view-root="skins">
+  <div id="sk-compare" hidden></div>
+
+  <div class="sk-top" id="sk-head">
+    <div class="sk-subtabs" role="tablist">
+      <button class="sk-subtab active" data-sub="gallery">Collection</button>
+      <button class="sk-subtab" data-sub="history">History</button>
+      <button class="sk-subtab" data-sub="raw">Raw</button>
+    </div>
+  </div>
+
+  <div class="sk-stack" id="sk-panel-gallery"><div class="sk-stack" id="sk-gallery"></div></div>
+
+  <div class="sk-box" id="sk-panel-history" hidden>
+    <div class="sk-hd">
+      <span>Skin history</span>
+      <div class="sk-pills">
+        <button class="sk-pill active" data-zoom="week">Week</button>
+        <button class="sk-pill" data-zoom="month">Month</button>
+        <button class="sk-pill" data-zoom="year">Year</button>
+        <button class="sk-pill" id="sk-export" type="button" title="Every saved snapshot, complete, as one JSON file">Export full history (JSON)</button>
+      </div>
+    </div>
+    <div class="sk-body"><div class="sk-tl" id="sk-timeline"></div></div>
+  </div>
+
+  <div class="sk-box" id="sk-panel-raw" hidden>
+    <div class="sk-hd">
+      <span>Raw cosmetics JSON</span>
+      <div class="sk-pills"><button class="sk-pill" id="sk-dl" type="button">Download</button></div>
+    </div>
+    <div class="sk-body"><pre class="sk-raw" id="sk-raw"></pre></div>
+  </div>
+
+  <div class="sk-overlay" id="sk-overlay">
+    <div class="sk-popup sk-box" role="dialog" aria-modal="true" aria-labelledby="sk-popup-title">
+      <div class="sk-hd"><span id="sk-popup-title">Tank colors</span><button id="sk-popup-close" aria-label="Close">✕</button></div>
+      <div class="sk-body"><div class="sk-pgrid" id="sk-pgrid"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var PFP = RBR.PATH_PFP, BADGE = RBR.PATH_BADGE, P404 = RBR.PATH_404, esc = RBR.escHtml, nice = RBR.niceName;
+  var TL_MAX_INLINE = 10, CHUNK = 120;
+  var COLORS = ['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink', 'mint', 'gold', 'white', 'black', 'brown', 'olive', 'grey', 'gray'];
+  var cur = { userId: null, profile: null, snaps: null, zoom: 'week', sub: 'gallery', tanks: {}, galleryDone: false, rawText: null };
+  var snapCache = {}, snapData = {}, renderToken = 0;
+  function $(id) { return document.getElementById(id); }
+  var root = document.querySelector('[data-view-root="skins"]');
+
+  function classify(id) {
+    if (id.indexOf('trail_') === 0) return { type: 'trail' };
+    if (id.indexOf('parachute_') === 0) return { type: 'parachute' };
+    var parts = id.split('_');
+    if (parts.length >= 2 && COLORS.indexOf(parts[0]) !== -1) return { type: 'tank', base: parts.slice(1).join('_'), color: parts[0] };
+    return { type: 'badge' };   // moved to "Unknown" if no badge image exists
+  }
+  function srcFor(id) { return (classify(id).type === 'tank' ? PFP : BADGE) + id + '.png'; }
+
+  /* ---- Panel pattern: never bigger than half a box, so at least two tiles show across ---- */
+  var tileW = 0;
+  function tileBoxes() {
+    if (!tileW) return;
+    root.querySelectorAll('.sk-box').forEach(function(b) {
+      if (b.clientWidth) b.style.backgroundSize = Math.min(tileW, b.clientWidth / 2) + 'px auto';
+    });
+  }
+  var tileImg = new Image();
+  tileImg.onload = function() { tileW = tileImg.naturalWidth; tileBoxes(); };
+  tileImg.src = 'ui/panel-pattern.png';
+  window.addEventListener('resize', tileBoxes);
+
+  /* ---- Every image falls back to the 404 picture. One listener for the whole tab (error events don't bubble, so capture) ---- */
+  root.addEventListener('error', function(e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
+    im.dataset.fb = '1';
+    if (im.dataset.badge) moveToUnknown(im.closest('.sk-card'));
+    im.src = P404;
+  }, true);
+  function moveToUnknown(card) {
+    var grid = $('sk-unknown-g'), box = $('sk-unknown');
+    if (!card || !grid) return;
+    grid.appendChild(card);
+    box.hidden = false;
+    $('sk-unknown-n').textContent = grid.children.length;
+    $('sk-badges-n').textContent = Math.max(0, parseInt($('sk-badges-n').textContent, 10) - 1);
+  }
+
+  function img(src, cls, extra) {
+    return '<img class="' + cls + '" alt="" loading="lazy" decoding="async" src="' + esc(src) + '"' + (extra || '') + '>';
+  }
+  function cardHtml(src, name, o) {
+    o = o || {};
+    return '<div class="sk-card' + (o.eq ? ' is-equipped' : '') + '"' + (o.attrs || '') + '>' +
+      (o.count ? '<span class="sk-tag">' + o.count + '</span>' : '') + img(src, 'sk-img', o.imgAttrs) +
+      '<div class="sk-name">' + esc(name) + '</div>' + (o.sub ? '<div class="sk-sub" title="' + esc(o.sub) + '">' + esc(o.sub) + '</div>' : '') + '</div>';
+  }
+  function boxHtml(id, title, count, hidden) {
+    return '<div class="sk-box" id="' + id + '"' + (hidden ? ' hidden' : '') + '><div class="sk-hd"><span>' + esc(title) + '</span>' +
+      '<span class="sk-dim" id="' + id + '-n">' + count + '</span></div><div class="sk-body"><div class="sk-grid" id="' + id + '-g"></div></div></div>';
+  }
+  /* Big grids are filled a chunk at a time so the tab appears straight away */
+  function fill(gridId, cards, token) {
+    var grid = $(gridId);
+    (function step(i) {
+      if (token !== renderToken || !grid) return;
+      grid.insertAdjacentHTML('beforeend', cards.slice(i, i + CHUNK).join(''));
+      if (i + CHUNK < cards.length) requestAnimationFrame(function() { step(i + CHUNK); });
+      else tileBoxes();
+    })(0);
+  }
+
+  /* ---- Collection ---- */
+  function renderGallery() {
+    var token = ++renderToken, meta = cur.profile.metadata || {};
+    var tanks = {}, badges = [], trails = [], paras = [];
+    (meta.awards || []).forEach(function(id) {
+      var cl = classify(id);
+      if (cl.type === 'tank') (tanks[cl.base] = tanks[cl.base] || []).push({ color: cl.color, id: id });
+      else if (cl.type === 'trail') trails.push(id);
+      else if (cl.type === 'parachute') paras.push(id);
+      else badges.push(id);
+    });
+    cur.tanks = tanks;
+
+    var bases = Object.keys(tanks).sort(), jobs = [];
+    var html = boxHtml('sk-tanks', 'Tanks', bases.length);
+    jobs.push(['sk-tanks-g', bases.map(function(base) {
+      var variants = tanks[base], display = null;
+      ['gold', 'black', 'white', 'brown'].some(function(c) { display = variants.find(function(v) { return v.color === c; }); return display; });
+      display = display || variants[0];
+      return cardHtml(PFP + display.id + '.png', nice(base), {
+        eq: variants.some(function(v) { return v.id === meta.skin; }), count: variants.length,
+        sub: variants.map(function(v) { return v.color; }).join(', '), attrs: ' data-base="' + esc(base) + '"'
+      });
+    })]);
+    if (badges.length) {
+      html += boxHtml('sk-badges', 'Badges', badges.length) + boxHtml('sk-unknown', 'Unknown', 0, true);
+      jobs.push(['sk-badges-g', badges.map(function(id) { return cardHtml(BADGE + id + '.png', nice(id), { eq: id === meta.badge, imgAttrs: ' data-badge="1"' }); })]);
+    }
+    [['sk-trails', 'Trails', trails, meta.trail], ['sk-paras', 'Parachutes', paras, meta.parachute]].forEach(function(s) {
+      if (!s[2].length) return;
+      html += boxHtml(s[0], s[1], s[2].length);
+      jobs.push([s[0] + '-g', s[2].map(function(id) { return cardHtml(BADGE + id + '.png', nice(id), { eq: id === s[3] }); })]);
+    });
+    $('sk-gallery').innerHTML = html;
+    jobs.forEach(function(j) { fill(j[0], j[1], token); });
+    cur.galleryDone = true;
+    tileBoxes();
+  }
+  $('sk-gallery').addEventListener('click', function(e) {
+    var c = e.target.closest('[data-base]'); if (!c) return;
+    var variants = cur.tanks[c.dataset.base] || [];
+    openPopup(nice(c.dataset.base) + ' — all colors', variants.map(function(v) { return { src: PFP + v.id + '.png', label: v.color }; }));
+  });
+
+  /* ---- Compare (up to 4): tank-skin totals, gold, black, and the skins everyone has ---- */
+  function skinInfo(profile) {
+    var tanks = ((profile.metadata || {}).awards || []).filter(function(id) { return classify(id).type === 'tank'; });
+    function n(color) { return tanks.filter(function(id) { return classify(id).color === color; }).length; }
+    return { tanks: tanks, total: tanks.length, gold: n('gold'), black: n('black') };
+  }
+  function setCompare(on) {
+    $('sk-compare').hidden = !on;
+    $('sk-head').hidden = on;
+    if (on) ['gallery', 'history', 'raw'].forEach(function(x) { $('sk-panel-' + x).hidden = true; });
+  }
+  function renderCompare(players) {
+    var n = players.length, infos = players.map(function(p) { return skinInfo(p.profile); });
+    var head = '<span></span>' + players.map(function(p, i) { return '<span>' + esc(p.profile.display_name || 'Player ' + (i + 1)) + '</span>'; }).join('');
+    function row(label, key) {
+      var vals = infos.map(function(x) { return x[key]; }), max = Math.max.apply(null, vals);
+      var tie = vals.every(function(v) { return v === vals[0]; });
+      return '<div class="sk-cmp-row"><span class="l">' + label + '</span>' + vals.map(function(v) {
+        return '<span class="v' + (!tie && v === max ? ' win' : '') + '">' + v + '</span>';
+      }).join('') + '</div>';
+    }
+    var html = '<div class="sk-cmp sk-box' + (n > 2 ? ' many' : '') + '" style="--n:' + n + '"><div class="sk-cmp-head">' + head + '</div>' +
+      row('Total skins', 'total') + row('Gold skins', 'gold') + row('Black skins', 'black') + '</div>';
+
+    var shared = infos[0].tanks.filter(function(id) { return infos.every(function(x) { return x.tanks.indexOf(id) !== -1; }); }).sort();
+    html += '<div class="sk-box"><div class="sk-hd"><span>' + (n === 2 ? 'Skins both have' : 'Skins everyone has') + '</span><span class="sk-dim">' + shared.length + '</span></div>' +
+      '<div class="sk-body">' + (shared.length ? '<div class="sk-grid" id="sk-shared-g"></div>' : '<div class="sk-empty">No skins in common.</div>') + '</div></div>';
+    $('sk-compare').innerHTML = html;
+    if (shared.length) fill('sk-shared-g', shared.map(function(id) { return cardHtml(PFP + id + '.png', nice(id)); }), ++renderToken);
+    tileBoxes();
+  }
+
+  /* ---- Popup ---- */
+  function openPopup(title, items) {
+    $('sk-popup-title').textContent = title;
+    $('sk-pgrid').innerHTML = items.map(function(it) {
+      return '<div class="sk-pitem">' + img(it.src, 'sk-pimg') + '<span>' + esc(it.label) + '</span></div>';
+    }).join('');
+    $('sk-overlay').classList.add('open');
+    tileBoxes();
+  }
+  function closePopup() { $('sk-overlay').classList.remove('open'); }
+  $('sk-popup-close').addEventListener('click', closePopup);
+  $('sk-overlay').addEventListener('click', function(e) { if (e.target === this) closePopup(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePopup(); });
+
+  /* ---- History: the daily snapshots are only fetched when the History tab is opened ---- */
+  function loadSnapshots(userId) {
+    return RBRArchive.snapshots(userId).then(function(all) {   // full profiles (old split logs already converted)
+      return all.filter(function(e) { return Array.isArray((e.profile.metadata || {}).awards); })   // days that recorded cosmetics
+        .map(function(e) {
+          var m = e.profile.metadata || {};
+          return { date: e.date, display_name: e.profile.display_name || '', skin: m.skin, badge: m.badge, awards: m.awards, goals: m.goals || [] };
+        });
+    });
+  }
+  function loadHistory() {
+    var uid = cur.userId; if (!uid) return;
+    if (cur.profile && cur.profile._example) { cur.snaps = []; renderTimeline(); return; }
+    if (cur.snaps) { renderTimeline(); return; }
+    $('sk-timeline').innerHTML = '<div class="sk-empty">Loading history…</div>';
+    (snapCache[uid] = snapCache[uid] || loadSnapshots(uid).then(function(s) { snapData[uid] = s; return s; }))
+      .then(function(s) {
+        if (cur.userId !== uid) return;
+        cur.snaps = s;
+        if (cur.sub === 'history') renderTimeline();
+      })
+      .catch(function(e) {
+        delete snapCache[uid];
+        console.warn('Cosmetic history load failed:', e.message);
+        if (cur.userId === uid && cur.sub === 'history') $('sk-timeline').innerHTML = '<div class="sk-empty">Couldn\'t load history. Try again in a moment.</div>';
+      });
+  }
+
+  function renderTimeline() {
+    var zoom = cur.zoom, snaps = cur.snaps || [], box = $('sk-timeline');
+    document.querySelectorAll('[data-zoom]').forEach(function(b) { b.classList.toggle('active', b.dataset.zoom === zoom); });
+
+    if (snaps.length < 2) { box.innerHTML = '<div class="sk-empty">No history yet — look this player up again tomorrow to start a timeline.</div>'; return; }
+    var entries = [];
+    for (var i = 1; i < snaps.length; i++) {
+      var prev = snaps[i - 1], curr = snaps[i], had = {};
+      (prev.awards || []).forEach(function(a) { had[a] = 1; });
+      var added = (curr.awards || []).filter(function(a) { return !had[a]; });
+      var goals = (curr.goals || []).filter(function(gl) {
+        return gl.unlocked_time && !(prev.goals || []).some(function(p) { return p.goal_id === gl.goal_id; });
+      });
+      var renamed = prev.display_name && curr.display_name && prev.display_name !== curr.display_name;
+      if (added.length || goals.length || renamed) {
+        entries.push({ date: curr.date, added: added, goals: goals, from: renamed ? prev.display_name : null, to: curr.display_name });
+      }
+    }
+    if (!entries.length) { box.innerHTML = '<div class="sk-empty">No changes detected between snapshots yet.</div>'; return; }
+
+    function groupKey(date) {
+      if (zoom === 'month') return date.slice(0, 7);
+      if (zoom === 'year') return date.slice(0, 4);
+      var d = new Date(date), jan4 = new Date(d.getFullYear(), 0, 4);
+      return d.getFullYear() + '-W' + String(Math.ceil(((d - jan4) / 86400000 + jan4.getDay() + 1) / 7)).padStart(2, '0');
+    }
+    function groupLabel(k) {
+      if (zoom === 'month') return new Date(k + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+      if (zoom === 'year') return k;
+      var p = k.split('-W'); return 'Week ' + p[1] + ', ' + p[0];
+    }
+    var groups = {}, order = [];
+    entries.forEach(function(e) { var k = groupKey(e.date); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(e); });
+
+    box.innerHTML = order.reverse().map(function(k) {
+      var list = groups[k].slice().reverse();
+      var total = list.reduce(function(s, e) { return s + e.added.length + e.goals.length + (e.from ? 1 : 0); }, 0);
+      return '<div class="sk-tl-group"><div class="sk-tl-label"><span>' + esc(groupLabel(k)) + '</span><span>' + total + ' change' + (total !== 1 ? 's' : '') + '</span></div>' +
+        list.map(function(e) {
+          var html = '';
+          if (e.from) html += '<div class="sk-tl-note">Name changed from <span class="sk-dim">' + esc(e.from) + '</span> to <span class="sk-dim">' + esc(e.to) + '</span></div>';
+          html += e.added.slice(0, TL_MAX_INLINE).map(function(id) {
+            return '<div class="sk-tl-item" title="' + esc(nice(id)) + '">' + img(srcFor(id), 'sk-timg') + '<span>' + esc(nice(id)) + '</span></div>';
+          }).join('');
+          var extra = e.added.length - TL_MAX_INLINE;
+          if (extra > 0) html += '<button type="button" class="sk-tl-more" data-more="' + esc(e.added.slice(TL_MAX_INLINE).join(',')) + '">+' + extra + '</button>';
+          html += e.goals.map(function(gl) { return '<div class="sk-tl-goal">Goal: ' + esc(nice(gl.goal_id)) + '</div>'; }).join('');
+          return '<div class="sk-tl-row"><div class="sk-tl-date">' + esc(e.date) + '</div><div class="sk-tl-items">' + html + '</div></div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+  $('sk-timeline').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-more]'); if (!b) return;
+    openPopup('More unlocks', b.dataset.more.split(',').map(function(id) { return { src: srcFor(id), label: nice(id) }; }));
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(b) {
+    b.addEventListener('click', function() { cur.zoom = b.dataset.zoom; renderTimeline(); });
+  });
+
+  /* ---- Raw: built when opened ---- */
+  function rawText() {
+    if (cur.rawText === null) {
+      var meta = (cur.profile && cur.profile.metadata) || {};
+      cur.rawText = JSON.stringify({
+        skin: meta.skin, badge: meta.badge, trail: meta.trail, parachute: meta.parachute,
+        awards_seen: meta.awards_seen, awards: meta.awards || [], goals: meta.goals || [],
+      }, null, 2);
+    }
+    return cur.rawText;
+  }
+
+  /* ---- Sub-tabs: each panel is only rendered the first time it's shown ---- */
+  function showSub(sub) {
+    cur.sub = sub;
+    document.querySelectorAll('.sk-subtab').forEach(function(b) { b.classList.toggle('active', b.dataset.sub === sub); });
+    ['gallery', 'history', 'raw'].forEach(function(s) { $('sk-panel-' + s).hidden = s !== sub; });
+    if (!cur.profile) return;
+    if (sub === 'gallery' && !cur.galleryDone) renderGallery();
+    if (sub === 'history') loadHistory();
+    if (sub === 'raw') $('sk-raw').textContent = rawText();
+    tileBoxes();
+  }
+  document.querySelectorAll('.sk-subtab').forEach(function(b) { b.addEventListener('click', function() { showSub(b.dataset.sub); }); });
+
+  $('sk-export').addEventListener('click', async function() {
+    var btn = this, was = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Exporting…';
+    try { await RBRArchive.downloadExport(cur.userId, cur.profile && cur.profile.display_name); btn.textContent = 'Exported ✓'; }
+    catch (e) { btn.textContent = 'Failed: ' + e.message; }
+    setTimeout(function() { btn.textContent = was; btn.disabled = false; }, 2500);
+  });
+  $('sk-dl').addEventListener('click', function() {
+    var url = URL.createObjectURL(new Blob([rawText()], { type: 'application/json' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = ((cur.profile && cur.profile.display_name) || 'player') + '-cosmetics.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  RBRHub.registerView('skins', {
+    needsPlayer: true,
+    showCompare: function(players) {
+      cur.userId = null;
+      renderCompare(players);
+      setCompare(true);
+    },
+    showPlayer: function(profile, userId) {
+      setCompare(false);
+      cur.profile = profile; cur.userId = userId;
+      cur.snaps = snapData[userId] || null;
+      cur.rawText = null; cur.galleryDone = false;
+      showSub(cur.sub);
+    },
+  });
+})();
+</script>
