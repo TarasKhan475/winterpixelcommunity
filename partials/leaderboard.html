@@ -430,8 +430,11 @@
 
   /* ---- Playoffs bracket ----
      Same call the game's Playoffs screen makes (tankkings_get_season_playoff_bracket).
-     Shape: { num_players, current_round, status, players: { seed: {username,user_id,seed} },
-              rounds: { n: { status, round_start_time, rewards, matches: { n: {player1_seed, player2_seed, winner_seed, is_bye, status, ...} } } } } */
+     Shape (season 61): { num_players, num_rounds, current_round, status,
+              players: { seed: { seed, user_id, username, score, metadata: { skin, badge, has_season_pass } } },
+              rounds: { n: { name, status, round_start_time, rewards: { coins, gems, badge, skin, physical },
+                             matches: { n: { match_index, player1, player2, winner (player objects), status, is_bye } } } } }
+     The site shows its own round names (Round 1 ... Quarterfinals, Semifinals, Final), not the API's. */
   async function loadBracket(id) {
     st.bracket = null;
     try {
@@ -507,13 +510,15 @@
     return h.length ? '<div class="lv-bk-rw" title="Reward for winning this round">' + h.join('') + '</div>' : '';
   }
 
-  /* Each player's tank and badge for the versus cards. The bracket's own player entries are used when they
-     carry them; otherwise, for rounds of 8 matches or fewer, the player's profile is fetched once with the
-     same call the Stats tab uses and kept for the visit. The default tank shows until it arrives. */
+  /* Each player's tank and badge for the versus cards. The game's bracket sends them with every player
+     (metadata.skin / metadata.badge). Only if an entry has none, and only for rounds of 8 matches or fewer,
+     the player's profile is fetched once with the call the Stats tab uses; the default tank shows till then. */
   var looks = {};   // user id -> { skin, badge } or a pending promise
+  function cleanBadge(b) { return b && b !== 'empty_badge' ? b : ''; }
   function lookFor(p) {
-    var own = p.skin || p.equipped_skin || (p.metadata && p.metadata.skin);
-    if (own) return { skin: own, badge: p.badge || (p.metadata && p.metadata.badge) || '' };
+    var md = p.metadata || {};
+    var own = md.skin || p.skin || p.equipped_skin;   // the game's bracket sends metadata: { skin, badge }
+    if (own) return { skin: own, badge: cleanBadge(md.badge || p.badge) };
     var l = p.user_id && looks[p.user_id];
     return l && !l.then ? l : { skin: '', badge: '' };
   }
@@ -522,11 +527,11 @@
     list.forEach(function(e) {
       ['player1_seed', 'player2_seed'].forEach(function(k) {
         var p = player(e.m, k.replace('_seed', ''), k, players);
-        if (!p || !p.user_id || looks[p.user_id] || p.skin || p.equipped_skin) return;
+        if (!p || !p.user_id || looks[p.user_id] || (p.metadata && p.metadata.skin) || p.skin || p.equipped_skin) return;   // only when the bracket didn't send a skin
         var id = p.user_id;
         looks[id] = RBR.fetchProfile(id).then(function(prof) {
           var md = (prof && prof.metadata) || {};
-          looks[id] = { skin: md.skin || '', badge: md.badge || '' };
+          looks[id] = { skin: md.skin || '', badge: cleanBadge(md.badge) };
           paintLook(id);
         }).catch(function() { looks[id] = { skin: '', badge: '' }; });
       });
@@ -561,7 +566,13 @@
     return Object.keys(ms).sort(function(a, c) { return parseInt(a, 10) - parseInt(c, 10); })
       .map(function(k) { var m = ms[k] || {}; return { key: k, m: m }; });
   }
-  function seedOf(m, k) { var s = parseInt(m[k], 10); return s > 0 ? s : 0; }
+  // A match's seed for player1 / player2 / winner: the game sends full player objects ({ seed, username, ... });
+  // older or sample data may send bare seed numbers (player1_seed ...). Either works.
+  function seedOf(m, k) {
+    var s = parseInt(m[k], 10);
+    if (!(s > 0)) { var o = m[k.replace('_seed', '')]; s = o && typeof o === 'object' ? parseInt(o.seed, 10) : 0; }
+    return s > 0 ? s : 0;
+  }
 
   /* Put each round's matches in bracket order: walk back from the last round and place, under each
      match, the two earlier matches its players came from. A round whose feeders can't all be found
