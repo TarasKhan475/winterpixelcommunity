@@ -145,7 +145,12 @@
   .lv-bk-rw { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 18px; }
   .lv-bk-rw .lv-t { font-size: 12px; }
   .lv-bk-rw .lv-chip img { width: 16px; height: 16px; object-fit: contain; }
-  .lv-bk-rw .lv-pic img { width: auto; height: 22px; max-width: 26px; }
+  /* Reward badges and prize pictures are drawn bigger with transform: scale() (as on the cosmetics page), so the
+     row's layout stays the same; a little margin keeps neighbours from overlapping the enlarged picture. */
+  .lv-bk-rw .lv-pic { margin: 0 9px; }
+  .lv-bk-rw .lv-pic img { width: auto; height: 18px; max-width: 22px; transform: scale(1.9); transform-origin: center; }
+  .lv-bk-head, .lv-bk-heads, .lv-bk-rw, .lv-rd-bar, .lv-rd-mid { overflow: visible; }
+  .lv-bk-rw { padding: 7px 0; }
   .lv-live { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
   .lv-bk-cols { position: relative; display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
   .lv-bk-col { position: relative; z-index: 1; flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; }
@@ -193,7 +198,8 @@
   .lv-rd-mid .lv-bk-rw { justify-content: center; }
   .lv-rd-mid .lv-bk-rw .lv-t { font-size: 13px; }
   .lv-rd-mid .lv-bk-rw .lv-chip img { width: 18px; height: 18px; }
-  .lv-rd-mid .lv-bk-rw .lv-pic img { height: 26px; max-width: 30px; }
+  .lv-rd-mid .lv-bk-rw .lv-pic { margin: 0 12px; }
+  .lv-rd-mid .lv-bk-rw .lv-pic img { height: 20px; max-width: 24px; transform: scale(2); }
   .lv-rd-nav {
     width: 40px; height: 40px; border: none; border-radius: 8px; cursor: pointer; background: rgba(255,255,255,0.12);
     color: #fff; font-size: 24px; font-weight: 800; line-height: 1; font-family: inherit;
@@ -229,7 +235,7 @@
   .lv-vs-tank { width: 84px; height: 63px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.5)); }
   .lv-vs-who { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; min-width: 0; }
   .lv-vs-name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .lv-vs-badge { width: 20px; height: 20px; object-fit: contain; flex: none; }
+  .lv-vs-badge { width: 20px; height: 20px; object-fit: contain; flex: none; transform: scale(1.7); transform-origin: center; margin: 0 5px; }
   .lv-vs-seed {
     display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,137,0.18);
     color: var(--lv-tan); font-size: 11px; font-weight: 800; line-height: 1.3;
@@ -252,7 +258,7 @@
   .lv-vs-big .lv-vs-p { padding: 22px 12px 18px; gap: 9px; }
   .lv-vs-big .lv-vs-tank { width: 170px; height: 128px; }
   .lv-vs-big .lv-vs-name { font-size: 22px; }
-  .lv-vs-big .lv-vs-badge { width: 28px; height: 28px; }
+  .lv-vs-big .lv-vs-badge { width: 28px; height: 28px; transform: scale(1.6); margin: 0 8px; }
   .lv-vs-big .lv-vs-seed { font-size: 13px; }
   .lv-vs-big .lv-vs-tag { font-size: 16px; }
   .lv-vs-big .lv-vs-mid .lv-t { font-size: 32px; }
