@@ -21,10 +21,10 @@
   /* Controls */
   .lv-controls { flex: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   /* Plain dark boxes, slightly rounded, flat #FFC589 text */
-  .lv-search, .lv-dd, .lv-toggle, .lv-zoom {
+  .lv-search, .lv-dd, .lv-toggle, .lv-zoom, .lv-vsw {
     height: 38px; background: rgba(0,0,0,0.45); border: none; border-radius: 6px; box-shadow: none;
   }
-  .lv-input, .lv-dd-btn, .lv-toggle button, .lv-zoom button {
+  .lv-input, .lv-dd-btn, .lv-toggle button, .lv-zoom button, .lv-vsw button {
     font-size: var(--lv-text); font-weight: 700; color: #FFC589; opacity: 1;
     -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
   }
@@ -54,6 +54,11 @@
   .lv-toggle { display: flex; gap: 2px; padding: 3px; }
   .lv-toggle button { border: none; background: none; border-radius: 4px; padding: 0 14px; cursor: pointer; }
   .lv-toggle button.active { background: rgba(255,255,255,0.5); }
+  /* Playoffs view switch: whole bracket or one round at a time */
+  .lv-vsw { display: flex; gap: 2px; padding: 3px; }
+  .lv-vsw[hidden] { display: none; }
+  .lv-vsw button { border: none; background: none; border-radius: 4px; padding: 0 12px; cursor: pointer; }
+  .lv-vsw button.active { background: rgba(255,255,255,0.5); }
   /* Bracket zoom: shown only in Playoffs */
   .lv-zoom { display: flex; align-items: center; gap: 2px; padding: 3px; }
   .lv-zoom[hidden] { display: none; }
@@ -172,7 +177,32 @@
   .lv-p.lv-champ .lv-name, .lv-p.lv-champ .lv-mark { color: #FFD83D; }
   .lv-p .lv-mark { font-size: 11px; }
 
+  /* Playoffs, one round at a time: the round in a bar with arrows either side, its matches in a grid */
+  .lv-rd-bar {
+    position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+    padding: 8px 10px; background: #20170f; border-bottom: 2px solid #000;
+  }
+  .lv-rd-mid { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center; }
+  .lv-rd-title { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .lv-rd-title .lv-bk-when { font-size: 13px; }
+  .lv-rd-mid .lv-bk-rw { justify-content: center; }
+  .lv-rd-mid .lv-bk-rw .lv-t { font-size: 13px; }
+  .lv-rd-mid .lv-bk-rw .lv-chip img { width: 18px; height: 18px; }
+  .lv-rd-mid .lv-bk-rw .lv-pic img { height: 26px; max-width: 30px; }
+  .lv-rd-nav {
+    width: 40px; height: 40px; border: none; border-radius: 8px; cursor: pointer; background: rgba(255,255,255,0.12);
+    color: #fff; font-size: 24px; font-weight: 800; line-height: 1; font-family: inherit;
+  }
+  .lv-rd-nav:hover:not(:disabled), .lv-rd-nav:focus-visible { background: rgba(255,255,255,0.28); outline: none; }
+  .lv-rd-nav:disabled { opacity: 0.25; cursor: default; }
+  .lv-rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 10px; padding: 12px 14px 18px; }
+  .lv-rd-grid.lv-searching .lv-m { opacity: 0.35; }
+  .lv-rd-grid.lv-searching .lv-m.lv-mhit { opacity: 1; border-color: #fff; }
+
   @media (max-width: 600px) {
+    .lv-rd-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; padding: 10px; }
+    .lv-rd-bar { grid-template-columns: 38px minmax(0, 1fr) 38px; padding: 6px 8px; }
+    .lv-rd-nav { width: 36px; height: 36px; }
     .lv-bk { --col: 142px; --gap: 40px; --gap1: 22px; }
     .lv-bk-heads { padding: 8px 10px; }
     .lv-bk-cols { padding: 4px 10px 14px; }
@@ -197,6 +227,10 @@
       <button type="button" data-type="points">Points</button>
       <button type="button" data-type="playoffs">Playoffs</button>
     </div>
+    <div class="lv-vsw" id="lv-vsw" role="group" aria-label="Playoffs view" hidden>
+      <button type="button" data-view="bracket">Bracket</button>
+      <button type="button" data-view="round">By round</button>
+    </div>
     <div class="lv-zoom" id="lv-zoom" role="group" aria-label="Zoom the bracket" hidden>
       <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
       <button type="button" data-zoom="reset" id="lv-zoom-pct" title="Back to 100%">100%</button>
@@ -220,9 +254,11 @@
   var ARCHIVED_THROUGH = 61, LATEST_SEASON = 62, DEFAULT_SEASON = 62, PAGE_SIZE = 100, EXTRA_HEIGHT = 260;   // 0-60 archived, 61 = live
   var FIRST_PLAYOFF_SEASON = 51;   // the game's season list turns playoffs on from season 51
   var st = { type: 'trophies', season: DEFAULT_SEASON, players: [], filtered: [], shown: 0, loadId: 0, loaded: false,
-             bracket: null, zoom: 1 };
+             bracket: null, zoom: 1, view: 'bracket', rnd: null };
   var ZOOM_MIN = 0.25, ZOOM_MAX = 1.5, ZOOM_KEY = 'lv-bracket-zoom';
   try { var zs = parseFloat(sessionStorage.getItem(ZOOM_KEY)); if (zs >= ZOOM_MIN && zs <= ZOOM_MAX) st.zoom = zs; } catch (e) {}
+  var VIEW_KEY = 'lv-bracket-view';
+  try { if (sessionStorage.getItem(VIEW_KEY) === 'round') st.view = 'round'; } catch (e) {}
   var esc = RBR.escHtml, fmt = RBR.fmt;
   function $(id) { return document.getElementById(id); }
   function typeLabel(t) { return t === 'points' ? 'Points' : t === 'playoffs' ? 'Playoffs' : 'Trophies'; }
@@ -281,7 +317,7 @@
     writeUrl();
     document.querySelector('#view-leaderboard .lv-box').classList.toggle('lv-bracket-mode', st.type === 'playoffs');
     $('lv-search').placeholder = st.type === 'playoffs' ? 'Find a player in the bracket' : 'Filter by username or user ID';
-    $('lv-zoom').hidden = st.type !== 'playoffs' || !ZOOM_OK;
+    showPlayoffControls();
     if (st.type === 'playoffs') return loadBracket(id);
     try {
       var data = await RBR.leaderboard({ action: 'board', type: st.type, season: st.season });
@@ -461,7 +497,7 @@
     return lists;
   }
 
-  function renderBracket(scroll) {
+  function renderBracket(scroll, nav) {
     var b = st.bracket, players = b.players || {};
     var total = totalRounds(b), nums = [];
     for (var n = 1; n <= total; n++) nums.push(n);
@@ -478,38 +514,77 @@
     }
 
     var hits = 0;
+    // One match card; the same markup in the whole bracket and in the round-by-round grid
+    function card(e, n, i, list) {
+      var m = e.m;
+      var p1 = player(m, 'player1', 'player1_seed', players), p2 = player(m, 'player2', 'player2_seed', players);
+      var w = player(m, 'winner', 'winner_seed', players), done = m.status === 'complete';
+      var live = !done && (m.status === 'active' || m.status === 'in_progress');
+      var mhit = hit(p1) || hit(p2);
+      if (mhit) hits++;
+      function row(p, isP2) {
+        if (!p) return '<div class="lv-p lv-tbd"><span class="lv-t lv-seed"></span><span class="lv-t lv-name">' + (isP2 && m.is_bye ? 'Bye' : 'TBD') + '</span><span></span></div>';
+        var win = !!w && (w.seed != null && p.seed != null ? String(w.seed) === String(p.seed) : !!w.user_id && w.user_id === p.user_id);
+        var lose = done && w && !win, isChamp = win && done && i === nums.length - 1 && list.length === 1;
+        var cls = 'lv-p' + (win ? ' lv-win' : '') + (isChamp ? ' lv-champ' : '') + (lose ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
+        var open = p.user_id ? 'button type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(p.username || 'player') + '\'s profile"' : 'div';
+        return '<' + open + ' class="' + cls + '"><span class="lv-t lv-seed">#' + esc(p.seed != null ? p.seed : '') + '</span>' +
+          '<span class="lv-t lv-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span><span class="lv-t lv-mark">' + (isChamp ? 'Champion' : '') + '</span></' + open.split(' ')[0] + '>';
+      }
+      return '<div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + (done ? ' lv-mdone' : '') + '" data-round="' + n + '">' +
+        row(p1, false) + row(p2, true) + '</div>';
+    }
+    function roundStatus(n) {
+      var rd = (b.rounds || {})[String(n)] || {}, now = n === cur && !finished, stText = statusText(rd.status);
+      var whenText = rd.status === 'complete' ? '' : now ? 'Playing' : stText;   // finished rounds show nothing here
+      return '<span class="lv-t lv-bk-when" title="' + esc(stText) + '">' + (now ? '<span class="lv-live"></span>' : '') + esc(whenText) + '</span>';
+    }
+    var np = parseInt(b.num_players, 10) || Object.keys(players).length;
+    function status() {
+      if (q && !hits) setStatus('Nobody in the bracket matches that name');
+      else setStatus(fmt(np) + ' players · ' + (finished ? 'playoffs finished' : 'current round: ' + roundName(b, cur || 1)));
+    }
+
+    if (st.view === 'round') {
+      /* One round at a time. Opens on the current round (or the Final once it's over); a search jumps
+         to the furthest round the player reached; the arrows step through the rounds. */
+      var lastI = nums.length - 1;
+      if (scroll || st.rnd == null || st.rnd > lastI) st.rnd = finished ? lastI : Math.max(0, nums.indexOf(cur));
+      if (q && !nav) {
+        var far = -1;
+        lists.forEach(function(list, i) { list.forEach(function(e) {
+          var m = e.m;
+          if (hit(player(m, 'player1', 'player1_seed', players)) || hit(player(m, 'player2', 'player2_seed', players))) far = i;
+        }); });
+        if (far !== -1) st.rnd = far;
+      }
+      var ri = st.rnd, rn = nums[ri], rlist = lists[ri] || [];
+      var rd = (b.rounds || {})[String(rn)] || {};
+      var cardsHtml = rlist.map(function(e) { return card(e, rn, ri, rlist); }).join('');
+      var bar = '<div class="lv-rd-bar">' +
+        '<button type="button" class="lv-rd-nav" data-nav="-1" aria-label="Previous round"' + (ri <= 0 ? ' disabled' : '') + '>‹</button>' +
+        '<div class="lv-rd-mid"><div class="lv-rd-title"><span class="lv-t">' + esc(roundName(b, rn)) + '</span>' + roundStatus(rn) + '</div>' + rewardsHtml(rd.rewards) + '</div>' +
+        '<button type="button" class="lv-rd-nav" data-nav="1" aria-label="Next round"' + (ri >= lastI ? ' disabled' : '') + '>›</button></div>';
+      if (!rlist.length) cardsHtml = '<div class="lv-empty lv-t">No matches in this round yet.</div>';
+      $('lv-rows').innerHTML = bar + '<div class="lv-rd-grid' + (q ? ' lv-searching' : '') + '">' + cardsHtml + '</div>';
+      status();
+      var hitCard = q ? $('lv-rows').querySelector('.lv-rd-grid .lv-mhit') : null;
+      if (hitCard && !nav) scrollToMatch(hitCard);
+      else if (scroll || nav) { $('lv-list').scrollTop = 0; $('lv-list').scrollLeft = 0; }
+      return;
+    }
+
     var heads = nums.map(function(n, i) {
       var rd = (b.rounds || {})[String(n)] || {}, now = n === cur && !finished;
       var name = roundName(b, n);
-      var stText = statusText(rd.status), done = rd.status === 'complete';
-      var whenText = done ? '' : now ? 'Playing' : stText;   // finished rounds show nothing here
       return '<div class="lv-bk-head' + (now ? ' lv-now' : '') + (i === 0 ? ' lv-first' : '') + '" role="button" tabindex="0" data-col="' + i + '" aria-label="Show all of ' + esc(name) + '"><div class="lv-bk-hrow"><span class="lv-t">' + esc(name) + '</span>' +
-        '<span class="lv-t lv-bk-when" title="' + esc(stText) + '">' +
-        (now ? '<span class="lv-live"></span>' : '') + esc(whenText) + '</span></div>' + rewardsHtml(rd.rewards) + '</div>';
+        roundStatus(n) + '</div>' + rewardsHtml(rd.rewards) + '</div>';
     }).join('');
 
     var cols = nums.map(function(n, i) {
       var list = lists[i];
       var feeds = i < nums.length - 1 && lists[i + 1].length * 2 === list.length;
-      var slots = list.map(function(e) {
-        var m = e.m;
-        var p1 = player(m, 'player1', 'player1_seed', players), p2 = player(m, 'player2', 'player2_seed', players);
-        var w = player(m, 'winner', 'winner_seed', players), done = m.status === 'complete';
-        var live = !done && (m.status === 'active' || m.status === 'in_progress');
-        var mhit = hit(p1) || hit(p2);
-        if (mhit) hits++;
-        function row(p, isP2) {
-          if (!p) return '<div class="lv-p lv-tbd"><span class="lv-t lv-seed"></span><span class="lv-t lv-name">' + (isP2 && m.is_bye ? 'Bye' : 'TBD') + '</span><span></span></div>';
-          var win = !!w && (w.seed != null && p.seed != null ? String(w.seed) === String(p.seed) : !!w.user_id && w.user_id === p.user_id);
-          var lose = done && w && !win, isChamp = win && done && i === nums.length - 1 && list.length === 1;
-          var cls = 'lv-p' + (win ? ' lv-win' : '') + (isChamp ? ' lv-champ' : '') + (lose ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
-          var open = p.user_id ? 'button type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(p.username || 'player') + '\'s profile"' : 'div';
-          return '<' + open + ' class="' + cls + '"><span class="lv-t lv-seed">#' + esc(p.seed != null ? p.seed : '') + '</span>' +
-            '<span class="lv-t lv-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span><span class="lv-t lv-mark">' + (isChamp ? 'Champion' : '') + '</span></' + open.split(' ')[0] + '>';
-        }
-        return '<div class="lv-slot"><div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + (done ? ' lv-mdone' : '') + '" data-round="' + n + '">' +
-          row(p1, false) + row(p2, true) + '</div></div>';
-      }).join('');
+      var slots = list.map(function(e) { return '<div class="lv-slot">' + card(e, n, i, list) + '</div>'; }).join('');
       if (!list.length) slots = '<div class="lv-slot"><div class="lv-m"><div class="lv-p lv-tbd"><span></span><span class="lv-t">No matches yet</span><span></span></div></div></div>';
       var sl = closeSlot(i, list.length, lists[0].length);
       return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + (sl ? ' lv-close' : '') + '"' +
@@ -518,9 +593,7 @@
 
     $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '" style="zoom:' + st.zoom + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
     drawLines();
-    var np = parseInt(b.num_players, 10) || Object.keys(players).length;
-    if (q && !hits) setStatus('Nobody in the bracket matches that name');
-    else setStatus(fmt(np) + ' players · ' + (finished ? 'playoffs finished' : 'current round: ' + roundName(b, cur || 1)));
+    status();
 
     // Searching: jump to the furthest round the player reached. Opening: jump to the current round, or the final.
     var target = null;
@@ -615,6 +688,19 @@
     list.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: 'smooth' });
   }
 
+  function showPlayoffControls() {
+    var po = st.type === 'playoffs';
+    $('lv-vsw').hidden = !po;
+    $('lv-zoom').hidden = !po || !ZOOM_OK || st.view !== 'bracket';
+    $('lv-vsw').querySelectorAll('button').forEach(function(x) { x.classList.toggle('active', x.dataset.view === st.view); });
+  }
+  function stepRound(d) {
+    if (st.view !== 'round' || !st.bracket || st.rnd == null) return;
+    var total = Math.max(totalRounds(st.bracket), roundKeys(st.bracket).length);
+    var n = Math.min(total - 1, Math.max(0, st.rnd + d));
+    if (n !== st.rnd) { st.rnd = n; renderBracket(false, true); }
+  }
+
   /* ---- Init ---- */
   var ddBtn = $('lv-season-btn'), ddMenu = $('lv-season-menu');
   function seasonLabel(n) { return n === 0 ? 'Season 0 (Launch)' : n > ARCHIVED_THROUGH ? 'Season ' + n + ' (Live)' : 'Season ' + n; }
@@ -676,7 +762,22 @@
     var l = $('lv-list');
     if (st.type !== 'playoffs' && st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();
   });
+  $('lv-vsw').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-view]'); if (!b || b.dataset.view === st.view) return;
+    st.view = b.dataset.view;
+    try { sessionStorage.setItem(VIEW_KEY, st.view); } catch (x) {}
+    showPlayoffControls();
+    if (st.bracket) renderBracket(true);
+  });
+  // Left and right arrow keys step through the rounds (not while typing in a box)
+  document.addEventListener('keydown', function(e) {
+    if (st.type !== 'playoffs' || st.view !== 'round' || !$('lv-list').offsetParent) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepRound(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepRound(1); }
+  });
   $('lv-rows').addEventListener('click', function(e) {
+    var nb = e.target.closest('[data-nav]'); if (nb) { stepRound(parseInt(nb.dataset.nav, 10)); return; }
     var h = e.target.closest('.lv-bk-head'); if (h) { showRound(parseInt(h.dataset.col, 10)); return; }
     var el = e.target.closest('[data-id]'); if (el) RBRHub.openPlayer(el.dataset.id);
   });
