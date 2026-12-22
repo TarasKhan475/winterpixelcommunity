@@ -220,3 +220,8 @@ h3.fw-h { font-size: 17px; border-bottom: none; }
   .fw-nav-item > button { padding: 8px 9px 10px; font-size: 12px; }
   .fw-drop { position: fixed; left: 8px; right: 8px; top: auto; }
 }
+
+/* The site footer on the wiki page: tile2's blue, so it matches the wiki background (this file only loads on wiki.html) */
+.hub-footer { background: #397AFF; }
+.hub-footer .footer-links a { color: rgba(255, 255, 255, 0.85); }
+.hub-footer .footer-links a:hover { color: #fff; }
