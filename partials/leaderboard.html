@@ -21,10 +21,10 @@
   /* Controls */
   .lv-controls { flex: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   /* Plain dark boxes, slightly rounded, flat #FFC589 text */
-  .lv-search, .lv-dd, .lv-toggle {
+  .lv-search, .lv-dd, .lv-toggle, .lv-zoom {
     height: 38px; background: rgba(0,0,0,0.45); border: none; border-radius: 6px; box-shadow: none;
   }
-  .lv-input, .lv-dd-btn, .lv-toggle button {
+  .lv-input, .lv-dd-btn, .lv-toggle button, .lv-zoom button {
     font-size: var(--lv-text); font-weight: 700; color: #FFC589; opacity: 1;
     -webkit-text-stroke: 0; paint-order: normal; text-shadow: none;
   }
@@ -54,6 +54,13 @@
   .lv-toggle { display: flex; gap: 2px; padding: 3px; }
   .lv-toggle button { border: none; background: none; border-radius: 4px; padding: 0 14px; cursor: pointer; }
   .lv-toggle button.active { background: rgba(255,255,255,0.5); }
+  /* Bracket zoom: shown only in Playoffs */
+  .lv-zoom { display: flex; align-items: center; gap: 2px; padding: 3px; }
+  .lv-zoom[hidden] { display: none; }
+  .lv-zoom button { border: none; background: none; border-radius: 4px; padding: 0 10px; height: 100%; cursor: pointer; }
+  .lv-zoom button:hover { background: rgba(255,255,255,0.18); }
+  .lv-zoom button[data-zoom="in"], .lv-zoom button[data-zoom="out"] { font-size: 20px; line-height: 1; padding: 0 11px; }
+  .lv-zoom #lv-zoom-pct { min-width: 58px; }
   [data-view-root="leaderboard"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   /* Box */
@@ -103,7 +110,7 @@
      match sits centred between the two matches that feed it. The lines from each pair to the next
      match are drawn in an SVG from the cards' real positions (drawLines). */
   .lv-box.lv-bracket-mode .lv-head { display: none; }
-  .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; }
+  .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; touch-action: pan-x pan-y; }   /* pinch is handled as bracket zoom */
   .lv-bk {
     --col: 158px; --gap: 56px; --gap1: 34px; --card: 43px; --line: rgba(255,197,137,0.55);
     display: inline-block; min-width: 100%; vertical-align: top;
@@ -117,6 +124,8 @@
   /* soft edge under the bar, so a card sliding under it fades out instead of showing a cut-off row */
   .lv-bk-heads::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; margin-top: 2px; pointer-events: none; background: linear-gradient(#20170f, rgba(32,23,15,0)); }
   .lv-bk-head.lv-first, .lv-bk-col.lv-first { margin-right: var(--gap1); }   /* extra room for the lines out of Round 1 */
+  .lv-bk-head { cursor: pointer; border-radius: 6px; }
+  .lv-bk-head:hover, .lv-bk-head:focus-visible { background: rgba(255,255,255,0.1); outline: none; box-shadow: inset 0 0 0 2px rgba(255,197,137,0.6); }
   .lv-bk-head { flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 0 2px; }
   .lv-bk-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .lv-bk-hrow > .lv-t:first-child { flex: none; }
@@ -186,6 +195,12 @@
       <button type="button" data-type="points">Points</button>
       <button type="button" data-type="playoffs">Playoffs</button>
     </div>
+    <div class="lv-zoom" id="lv-zoom" role="group" aria-label="Zoom the bracket" hidden>
+      <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" data-zoom="reset" id="lv-zoom-pct" title="Back to 100%">100%</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" data-zoom="fit" title="Fit the whole bracket on screen">Fit</button>
+    </div>
   </div>
 
   <div class="lv-box">
@@ -203,7 +218,9 @@
   var ARCHIVED_THROUGH = 61, LATEST_SEASON = 62, DEFAULT_SEASON = 62, PAGE_SIZE = 100, EXTRA_HEIGHT = 260;   // 0-60 archived, 61 = live
   var FIRST_PLAYOFF_SEASON = 51;   // the game's season list turns playoffs on from season 51
   var st = { type: 'trophies', season: DEFAULT_SEASON, players: [], filtered: [], shown: 0, loadId: 0, loaded: false,
-             bracket: null };
+             bracket: null, zoom: 1 };
+  var ZOOM_MIN = 0.25, ZOOM_MAX = 1.5, ZOOM_KEY = 'lv-bracket-zoom';
+  try { var zs = parseFloat(sessionStorage.getItem(ZOOM_KEY)); if (zs >= ZOOM_MIN && zs <= ZOOM_MAX) st.zoom = zs; } catch (e) {}
   var esc = RBR.escHtml, fmt = RBR.fmt;
   function $(id) { return document.getElementById(id); }
   function typeLabel(t) { return t === 'points' ? 'Points' : t === 'playoffs' ? 'Playoffs' : 'Trophies'; }
@@ -262,6 +279,7 @@
     writeUrl();
     document.querySelector('#view-leaderboard .lv-box').classList.toggle('lv-bracket-mode', st.type === 'playoffs');
     $('lv-search').placeholder = st.type === 'playoffs' ? 'Find a player in the bracket' : 'Filter by username or user ID';
+    $('lv-zoom').hidden = st.type !== 'playoffs' || !ZOOM_OK;
     if (st.type === 'playoffs') return loadBracket(id);
     try {
       var data = await RBR.leaderboard({ action: 'board', type: st.type, season: st.season });
@@ -453,7 +471,7 @@
       var name = roundName(b, n);
       var stText = statusText(rd.status), done = rd.status === 'complete';
       var whenText = done ? '' : now ? 'Playing' : stText;   // finished rounds show nothing here
-      return '<div class="lv-bk-head' + (now ? ' lv-now' : '') + (i === 0 ? ' lv-first' : '') + '"><div class="lv-bk-hrow"><span class="lv-t">' + esc(name) + '</span>' +
+      return '<div class="lv-bk-head' + (now ? ' lv-now' : '') + (i === 0 ? ' lv-first' : '') + '" role="button" tabindex="0" data-col="' + i + '" aria-label="Show all of ' + esc(name) + '"><div class="lv-bk-hrow"><span class="lv-t">' + esc(name) + '</span>' +
         '<span class="lv-t lv-bk-when" title="' + esc(stText) + '">' +
         (now ? '<span class="lv-live"></span>' : '') + esc(whenText) + '</span></div>' + rewardsHtml(rd.rewards) + '</div>';
     }).join('');
@@ -484,7 +502,7 @@
       return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + '">' + slots + '</div>';
     }).join('');
 
-    $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
+    $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '" style="zoom:' + st.zoom + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
     drawLines();
     var np = parseInt(b.num_players, 10) || Object.keys(players).length;
     if (q && !hits) setStatus('Nobody in the bracket matches that name');
@@ -503,11 +521,15 @@
   function drawLines() {
     var wrap = document.querySelector('#lv-rows .lv-bk-cols'), svg = wrap && wrap.querySelector('.lv-bk-lines');
     if (!svg) return;
-    var base = wrap.getBoundingClientRect();
-    if (!base.width) return;   // not visible yet; drawn again when the tab is shown
-    svg.setAttribute('width', wrap.scrollWidth); svg.setAttribute('height', wrap.scrollHeight);
+    if (!wrap.offsetWidth) return;   // not visible yet; drawn again when the tab is shown
+    svg.setAttribute('width', wrap.offsetWidth); svg.setAttribute('height', wrap.offsetHeight);
     var cols = Array.prototype.slice.call(wrap.querySelectorAll('.lv-bk-col')), out = [];
-    function box(el) { var r = el.getBoundingClientRect(); return { l: r.left - base.left, r: r.right - base.left, y: r.top - base.top + r.height / 2 }; }
+    // Layout positions (offsets), which don't change with the zoom, so the lines never need redrawing for it
+    function box(el) {
+      var x = 0, y = 0, n = el;
+      while (n && n !== wrap) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { l: x, r: x + el.offsetWidth, y: y + el.offsetHeight / 2 };
+    }
     for (var i = 0; i + 1 < cols.length; i++) {
       if (!cols[i].classList.contains('lv-feeds')) continue;
       var a = cols[i].querySelectorAll('.lv-m'), b = cols[i + 1].querySelectorAll('.lv-m');
@@ -531,9 +553,51 @@
 
   function scrollToMatch(el) {
     var list = $('lv-list'), lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
-    var head = list.querySelector('.lv-bk-heads'), hh = head ? head.offsetHeight : 0;
+    var head = list.querySelector('.lv-bk-heads'), hh = head ? head.getBoundingClientRect().height : 0;
     var top = list.scrollTop + (r.top - lr.top) - hh - (list.clientHeight - hh - r.height) / 2;
     var left = list.scrollLeft + (r.left - lr.left) - Math.max(14, (list.clientWidth - r.width) / 2);
+    list.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: 'smooth' });
+  }
+
+  /* ---- Bracket zoom ----
+     CSS zoom on the whole bracket, so the layout, sticky headers, clicks and lines all scale together.
+     The spot under the pointer (or the middle of the view, for the buttons) stays put. */
+  var ZOOM_OK = !window.CSS || !CSS.supports || CSS.supports('zoom', '1');
+  function clampZoom(z) { return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)); }
+  function setZoom(z, ax, ay, keepScroll) {
+    var list = $('lv-list'), bk = document.querySelector('#lv-rows .lv-bk');
+    z = clampZoom(Math.round(z * 100) / 100);
+    var z0 = st.zoom;
+    if (ax == null) { ax = list.clientWidth / 2; ay = list.clientHeight / 2; }
+    var cx = (list.scrollLeft + ax) / z0, cy = (list.scrollTop + ay) / z0;
+    st.zoom = z;
+    if (bk) bk.style.zoom = z;
+    $('lv-zoom-pct').textContent = Math.round(z * 100) + '%';
+    try { sessionStorage.setItem(ZOOM_KEY, String(z)); } catch (e) {}
+    if (!keepScroll) { list.scrollLeft = cx * z - ax; list.scrollTop = cy * z - ay; }
+  }
+  // The bracket's size at 100%
+  function naturalSize(el) { var r = el.getBoundingClientRect(); return { w: r.width / st.zoom, h: r.height / st.zoom }; }
+  function fitAll() {
+    var list = $('lv-list'), bk = document.querySelector('#lv-rows .lv-bk'); if (!bk) return;
+    var n = naturalSize(bk);
+    setZoom(Math.min(list.clientWidth / n.w, list.clientHeight / n.h), 0, 0, true);
+    list.scrollLeft = 0;
+    list.scrollTop = Math.max(0, (list.scrollHeight - list.clientHeight) / 2);
+  }
+  // Clicking a round's header: zoom so all of that round's matches fit, then scroll to it
+  function showRound(i) {
+    var list = $('lv-list'), cols = document.querySelectorAll('#lv-rows .lv-bk-col'), col = cols[i];
+    if (!col) return;
+    var cards = col.querySelectorAll('.lv-m'); if (!cards.length) return;
+    var head = list.querySelector('.lv-bk-heads');
+    var span = (cards[cards.length - 1].getBoundingClientRect().bottom - cards[0].getBoundingClientRect().top) / st.zoom;
+    var hh = head ? head.getBoundingClientRect().height / st.zoom : 0, cw = col.getBoundingClientRect().width / st.zoom;
+    setZoom(Math.min((list.clientHeight - 24) / (span + hh), (list.clientWidth - 32) / (cw + 70)), null, null, true);
+    var lr = list.getBoundingClientRect(), f = cards[0].getBoundingClientRect(), l = cards[cards.length - 1].getBoundingClientRect();
+    var vh = head ? head.getBoundingClientRect().height : 0;
+    var top = list.scrollTop + (f.top - lr.top) - vh - Math.max(8, (list.clientHeight - vh - (l.bottom - f.top)) / 2);
+    var left = list.scrollLeft + (col.getBoundingClientRect().left - lr.left) - Math.max(16, (list.clientWidth - col.getBoundingClientRect().width) / 2);
     list.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: 'smooth' });
   }
 
@@ -599,8 +663,44 @@
     if (st.type !== 'playoffs' && st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();
   });
   $('lv-rows').addEventListener('click', function(e) {
+    var h = e.target.closest('.lv-bk-head'); if (h) { showRound(parseInt(h.dataset.col, 10)); return; }
     var el = e.target.closest('[data-id]'); if (el) RBRHub.openPlayer(el.dataset.id);
   });
+  $('lv-rows').addEventListener('keydown', function(e) {
+    var h = e.target.closest('.lv-bk-head');
+    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRound(parseInt(h.dataset.col, 10)); }
+  });
+
+  // Zoom: buttons, Ctrl/Cmd + wheel (also a trackpad pinch), and two-finger pinch on touch screens
+  $('lv-zoom-pct').textContent = Math.round(st.zoom * 100) + '%';
+  $('lv-zoom').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-zoom]'); if (!b) return;
+    var k = b.dataset.zoom;
+    if (k === 'in') setZoom(st.zoom * 1.25);
+    else if (k === 'out') setZoom(st.zoom / 1.25);
+    else if (k === 'reset') setZoom(1);
+    else if (k === 'fit') fitAll();
+  });
+  var list = $('lv-list');
+  list.addEventListener('wheel', function(e) {
+    if (st.type !== 'playoffs' || !st.bracket || !(e.ctrlKey || e.metaKey) || !ZOOM_OK) return;
+    e.preventDefault();
+    var r = list.getBoundingClientRect();
+    setZoom(st.zoom * Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  var pinch = null;
+  function tdist(ts) { return Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY); }
+  list.addEventListener('touchstart', function(e) {
+    if (st.type === 'playoffs' && st.bracket && ZOOM_OK && e.touches.length === 2) pinch = { d: tdist(e.touches), z: st.zoom };
+  }, { passive: true });
+  list.addEventListener('touchmove', function(e) {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var r = list.getBoundingClientRect();
+    var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+    setZoom(pinch.z * tdist(e.touches) / pinch.d, mx, my);
+  }, { passive: false });
+  list.addEventListener('touchend', function(e) { if (e.touches.length < 2) pinch = null; });
   window.addEventListener('resize', fit);
 
   RBRHub.registerView('leaderboard', {
