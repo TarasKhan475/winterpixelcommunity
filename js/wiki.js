@@ -262,8 +262,6 @@
 
   /* ── Main page ────────────────────────────────────────────────────── */
   function pageMain() {
-    var today = todayUTC(), sp = specialFor(today);
-    var feat = mapsIn('standard'); feat = feat[today % feat.length];
     var portals = [
       ['Category:Maps', 'Maps', 'mode-solo', D.maps.length + ' maps with previews'],
       ['Category:Weapons', 'Weapons', 'pu-nuke', WEAPONS.length + ' weapons and ' + PERKS.length + ' perks'],
@@ -280,13 +278,6 @@
       '<div class="fw-portals">' + portals.map(function (p) {
         return '<a class="fw-portal" href="#/' + esc(slug(p[0])) + '">' + icon(p[2], 'fw-portal-ic') + '<b>' + esc(p[1]) + '</b><small>' + esc(p[3]) + '</small></a>';
       }).join('') + '</div>' +
-      '<div class="fw-mp-cols"><section class="fw-mp-box"><h2 class="fw-h">Featured map</h2>' +
-      '<a href="#/' + esc(slug(feat.name)) + '">' + mapImg(feat, 'fw-mp-img') + '</a><p><b>' + link(feat.name) + '</b> is a ' + esc(themeName(feat.theme).toLowerCase()) +
-      ' map in the ' + esc(feat.pools.map(function (p) { return POOL_NAME[p]; }).join(', ')) + ' map lists. ' + link(feat.name, 'Read more…') + '</p></section>' +
-      '<section class="fw-mp-box"><h2 class="fw-h">Today\'s special mode</h2><p><b>' + link(MODE_NAME[sp] || sp) + '</b> is on until midnight UTC. ' +
-      'Tomorrow it is ' + link(MODE_NAME[specialFor(today + 1)] || specialFor(today + 1)) + '.</p><p>' + link('Special modes', 'See the full schedule') + '</p>' +
-      '<h2 class="fw-h">Current season</h2><p>Season ' + D.season.current + ' ends ' +
-      new Date(D.season.end * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '. ' + link('Season pass', 'See this season\'s rewards') + '.</p></section></div>' +
       navGame();
     return { title: 'Rocket Bot Royale Wiki', kicker: '', html: html };
   }

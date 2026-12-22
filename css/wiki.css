@@ -187,9 +187,6 @@ h3.fw-h { font-size: 17px; border-bottom: none; }
 .fw-portal-ic { width: 54px; height: 54px; object-fit: contain; }
 .fw-portal b { color: var(--fw-text); }
 .fw-portal small { color: var(--fw-muted); font-size: 12px; }
-.fw-mp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.fw-mp-box .fw-h { margin-top: 4px; }
-.fw-mp-img { width: 100%; height: auto; display: block; border: 1px solid var(--fw-border); border-radius: 3px; margin-bottom: 8px; }
 
 /* Right rail */
 .fw-rail { display: flex; flex-direction: column; gap: 16px; }
@@ -217,7 +214,6 @@ h3.fw-h { font-size: 17px; border-bottom: none; }
   .fw-title { font-size: 26px; }
   .fw-wordmark span { font-size: 20px; }
   .fw-infobox { float: none; width: auto; margin: 0 0 16px; }
-  .fw-mp-cols { grid-template-columns: 1fr; }
   .fw-nb-group { width: auto; white-space: normal; }
   .fw-nav-item > button { padding: 8px 9px 10px; font-size: 12px; }
   .fw-drop { position: fixed; left: 8px; right: 8px; top: auto; }
