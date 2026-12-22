@@ -104,7 +104,7 @@
   .lv-box.lv-bracket-mode .lv-head { display: none; }
   .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; }
   .lv-bk {
-    --col: 214px; --gap: 36px; --slot: 70px; --line: rgba(255,197,137,0.55);
+    --col: 158px; --gap: 20px; --slot: 47px; --line: rgba(255,197,137,0.55);
     display: inline-block; min-width: 100%; vertical-align: top;
   }
   /* Round headers: one solid bar that stays on top while the bracket scrolls under it. */
@@ -124,8 +124,9 @@
   .lv-bk-rw { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 18px; }
   .lv-bk-rw .lv-t { font-size: 12px; }
   .lv-bk-rw .lv-chip img { width: 16px; height: 16px; object-fit: contain; }
+  .lv-bk-rw .lv-pic img { width: auto; height: 22px; max-width: 26px; }
   .lv-live { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
-  .lv-bk-cols { display: flex; gap: var(--gap); padding: 12px 14px 18px; width: max-content; }
+  .lv-bk-cols { display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
   .lv-bk-col { flex: none; width: var(--col); display: flex; flex-direction: column; }
   .lv-slot { position: relative; flex: 1 1 0; min-height: var(--slot); display: flex; align-items: center; }
   /* Lines: each pair of slots joins at its middle, then runs across to the next round */
@@ -133,20 +134,20 @@
   .lv-bk-col.lv-feeds .lv-slot:nth-child(odd)::after { top: 50%; height: 50%; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
   .lv-bk-col.lv-feeds .lv-slot:nth-child(even)::after { bottom: 50%; height: 50%; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
   .lv-bk-col.lv-fed .lv-slot::before { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--gap) / 2); border-top: 2px solid var(--line); }
-  .lv-m { position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.5); border: 2px solid rgba(0,0,0,0.55); border-radius: 8px; overflow: hidden; }
+  .lv-m { position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden; }
   .lv-m.lv-mlive { border-color: rgba(92,255,122,0.8); }
   .lv-bk.lv-searching .lv-m { opacity: 0.35; }
   .lv-bk.lv-searching .lv-m.lv-mhit { opacity: 1; border-color: #fff; }
   .lv-p {
-    display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 6px; align-items: center;
-    width: 100%; min-height: 28px; padding: 0 8px; background: transparent; border: none; text-align: left;
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: 4px; align-items: center;
+    width: 100%; height: 20px; padding: 0 6px; background: transparent; border: none; text-align: left;
   }
-  .lv-p .lv-t { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; -webkit-text-stroke-width: 3px; }
+  .lv-p .lv-t { font-size: 12px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; -webkit-text-stroke-width: 3px; text-shadow: 0 1px 0 #000; }
   button.lv-p { cursor: pointer; }
   button.lv-p:hover, button.lv-p:focus-visible { background: rgba(255,255,255,0.16); outline: none; }
   button.lv-p:hover .lv-name { text-decoration: underline; }
-  .lv-p + .lv-p { border-top: 2px solid rgba(0,0,0,0.45); }
-  .lv-p .lv-seed { color: var(--lv-tan); font-size: 12px; }
+  .lv-p + .lv-p { border-top: 1px solid rgba(0,0,0,0.5); }
+  .lv-p .lv-seed { color: var(--lv-tan); font-size: 11px; }
   .lv-p.lv-win { background: rgba(92,255,122,0.18); }
   .lv-p.lv-win .lv-mark { color: #5CFF7A; }
   .lv-p.lv-lose .lv-name { opacity: 0.5; }
@@ -154,13 +155,13 @@
   .lv-p.lv-hit { background: rgba(255,255,255,0.28); box-shadow: inset 4px 0 0 #fff; }
   .lv-p.lv-champ { background: rgba(255,216,61,0.22); }
   .lv-p.lv-champ .lv-name, .lv-p.lv-champ .lv-mark { color: #FFD83D; }
-  .lv-p .lv-mark { font-size: 12px; }
+  .lv-p .lv-mark { font-size: 11px; }
 
   @media (max-width: 600px) {
-    .lv-bk { --col: 172px; --gap: 24px; --slot: 66px; }
+    .lv-bk { --col: 142px; --gap: 16px; }
     .lv-bk-heads { padding: 8px 10px; }
     .lv-bk-cols { padding: 4px 10px 14px; }
-    .lv-p { grid-template-columns: 28px minmax(0,1fr) auto; gap: 4px; padding: 0 6px; }
+    .lv-p { grid-template-columns: 24px minmax(0,1fr) auto; gap: 3px; padding: 0 5px; }
     .lv-head, .lv-row { grid-template-columns: 46px minmax(0, 1fr) 56px 80px; gap: 6px; padding: 0 10px; }
     .lv-dd { flex: 1; }
   }
@@ -355,6 +356,13 @@
   }
 
   // Prize ids read as names: gold_trophy_and_mug -> Gold Trophy & Mug (a list of prizes is joined the same way)
+  // The real-world prizes (the gold tank trophy and the mug), cut from the guide's rewards picture
+  var PRIZE_IMG = { trophy: 'ui/icons/rbr/playoff_trophy.png', mug: 'ui/icons/rbr/playoff_mug.png' };
+  function prizeParts(v) {
+    var out = [];
+    (Array.isArray(v) ? v : [v]).forEach(function(x) { if (x) out = out.concat(String(x).split(/_and_|\s+and\s+|\s*&\s*|,\s*/i)); });
+    return out.filter(Boolean);
+  }
   function prizeName(v) {
     var list = Array.isArray(v) ? v : [v];
     return list.filter(Boolean).map(function(x) { return RBR.niceName(x).replace(/ And /g, ' & '); }).join(' & ');
@@ -364,15 +372,21 @@
   function rewardsHtml(r) {
     if (!r) return '';
     var h = [];
+    function pic(img, title) {
+      return '<span class="lv-chip lv-pic" title="' + esc(title) + '"><img src="' + esc(img) + '" alt="' + esc(title) + '"></span>';
+    }
     function chip(img, text, title) {
       return '<span class="lv-chip" title="' + esc(title || text) + '">' + (img ? '<img src="' + esc(img) + '" alt="" onerror="this.remove()">' : '') +
         '<span class="lv-t">' + esc(text) + '</span></span>';
     }
     if (+r.coins) h.push(chip('ui/wiki/icons/coin.webp', fmt(r.coins), fmt(r.coins) + ' coins'));
     if (+r.gems) h.push(chip('ui/wiki/icons/gem.webp', fmt(r.gems), fmt(r.gems) + ' gems'));
-    if (r.badge) h.push(chip(RBR.PATH_BADGE + r.badge + '.png', 'Badge', RBR.niceName(r.badge) + ' badge'));
-    if (r.skin) h.push(chip(RBR.tankSrc(r.skin), RBR.niceName(r.skin)));
-    if (r.physical) h.push(chip('', prizeName(r.physical)));
+    if (r.badge) h.push(pic(RBR.PATH_BADGE + r.badge + '.png', RBR.niceName(r.badge) + ' badge'));
+    if (r.skin) h.push(/trophy/i.test(r.skin) ? pic(PRIZE_IMG.trophy, prizeName(r.skin)) : chip(RBR.tankSrc(r.skin), RBR.niceName(r.skin)));
+    prizeParts(r.physical).forEach(function(id) {
+      var k = /trophy/i.test(id) ? 'trophy' : /mug/i.test(id) ? 'mug' : '';
+      h.push(k ? pic(PRIZE_IMG[k], prizeName(id)) : chip('', prizeName(id)));
+    });
     return h.length ? '<div class="lv-bk-rw" title="Reward for winning this round">' + h.join('') + '</div>' : '';
   }
 
