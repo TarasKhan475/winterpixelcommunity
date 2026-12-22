@@ -149,7 +149,7 @@
   .lv-p + .lv-p { border-top: 1px solid rgba(0,0,0,0.5); }
   .lv-p .lv-seed { color: var(--lv-tan); font-size: 11px; }
   .lv-p.lv-win { background: rgba(92,255,122,0.18); }
-  .lv-p.lv-win .lv-mark { color: #5CFF7A; }
+  .lv-p.lv-win .lv-name { color: #5CFF7A; }
   .lv-p.lv-lose .lv-name { opacity: 0.5; }
   .lv-p.lv-tbd .lv-t { opacity: 0.55; }
   .lv-p.lv-hit { background: rgba(255,255,255,0.28); box-shadow: inset 4px 0 0 #fff; }
@@ -384,6 +384,12 @@
     return h.length ? '<div class="lv-bk-rw" title="Reward for winning this round">' + h.join('') + '</div>' : '';
   }
 
+  // Names longer than 20 characters are cut in the bracket; the full name stays in the tooltip and the search
+  function shortName(s) {
+    var ch = Array.from(String(s));
+    return ch.length > 20 ? ch.slice(0, 20).join('') + '…' : String(s);
+  }
+
   function sortedMatches(rd) {
     var ms = (rd && rd.matches) || {};
     return Object.keys(ms).sort(function(a, c) { return parseInt(a, 10) - parseInt(c, 10); })
@@ -466,7 +472,7 @@
           var cls = 'lv-p' + (win ? ' lv-win' : '') + (isChamp ? ' lv-champ' : '') + (lose ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
           var open = p.user_id ? 'button type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(p.username || 'player') + '\'s profile"' : 'div';
           return '<' + open + ' class="' + cls + '"><span class="lv-t lv-seed">#' + esc(p.seed != null ? p.seed : '') + '</span>' +
-            '<span class="lv-t lv-name">' + esc(p.username || 'Unknown') + '</span><span class="lv-t lv-mark">' + (isChamp ? 'Champion' : win ? '✓' : '') + '</span></' + open.split(' ')[0] + '>';
+            '<span class="lv-t lv-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span><span class="lv-t lv-mark">' + (isChamp ? 'Champion' : '') + '</span></' + open.split(' ')[0] + '>';
         }
         return '<div class="lv-slot"><div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + '" data-round="' + n + '">' +
           row(p1, false) + row(p2, true) + '</div></div>';
