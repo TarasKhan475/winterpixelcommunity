@@ -21,7 +21,7 @@
   /* Controls */
   .lv-controls { flex: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   /* Plain dark boxes, slightly rounded, flat #FFC589 text */
-  .lv-search, .lv-dd, .lv-toggle, .lv-zoom, .lv-vsw {
+  .lv-search, .lv-dd, .lv-toggle {
     height: 38px; background: rgba(0,0,0,0.45); border: none; border-radius: 6px; box-shadow: none;
   }
   .lv-input, .lv-dd-btn, .lv-toggle button, .lv-zoom button, .lv-vsw button {
@@ -55,12 +55,16 @@
   .lv-toggle button { border: none; background: none; border-radius: 4px; padding: 0 14px; cursor: pointer; }
   .lv-toggle button.active { background: rgba(255,255,255,0.5); }
   /* Playoffs view switch: whole bracket or one round at a time */
-  .lv-vsw { display: flex; gap: 2px; padding: 3px; }
+  /* (it sits in the panel's bottom bar, beside Finished / Live) */
+  .lv-vsw { display: flex; gap: 2px; padding: 2px; height: 26px; background: rgba(0,0,0,0.45); border-radius: 6px; }
   .lv-vsw[hidden] { display: none; }
-  .lv-vsw button { border: none; background: none; border-radius: 4px; padding: 0 12px; cursor: pointer; }
+  .lv-vsw button { border: none; background: none; border-radius: 4px; padding: 0 10px; cursor: pointer; font-size: 13px; }
   .lv-vsw button.active { background: rgba(255,255,255,0.5); }
   /* Bracket zoom: shown only in Playoffs */
-  .lv-zoom { display: flex; align-items: center; gap: 2px; padding: 3px; }
+  .lv-zoom {
+    position: absolute; right: 24px; bottom: 54px; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 3px; height: 38px;
+    background: rgba(20,14,9,0.88); border-radius: 10px; box-shadow: 0 2px 0 #000, 0 0 0 2px rgba(255,197,137,0.35);
+  }
   .lv-zoom[hidden] { display: none; }
   .lv-zoom button { border: none; background: none; border-radius: 4px; padding: 0 10px; height: 100%; cursor: pointer; }
   .lv-zoom button:hover { background: rgba(255,255,255,0.18); }
@@ -70,7 +74,7 @@
 
   /* Box */
   .lv-box {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin: 8px 8px 10px;
+    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin: 8px 8px 10px;
     background: #3b2a66 url('ui/panel-pattern.png') repeat;
     border: 6.5px solid var(--lv-tan); border-radius: 22px;
     box-shadow: 0 1.5px 0 4.5px #000;   /* black outline pushed down: thin on top, thick on the bottom */
@@ -106,7 +110,8 @@
   @keyframes lv-pulse { 50% { opacity: 0.45; } }
   @media (prefers-reduced-motion: reduce) { .lv-skel { animation: none; } .lv-row { transition: none; } }
 
-  .lv-foot { flex: none; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: rgba(0,0,0,0.5); border-top: 2px solid #000; }
+  .lv-foot { flex: none; min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 4px 16px; background: rgba(0,0,0,0.5); border-top: 2px solid #000; }
+  .lv-foot-r { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .lv-foot .lv-t { color: var(--lv-tan); }
   #lv-status.err { color: #ff8a8a; }
 
@@ -257,6 +262,7 @@
   @media (max-width: 600px) {
     .lv-rd-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
     .lv-rd-stage { padding: 14px 10px 18px; }
+    .lv-zoom { right: 14px; bottom: 78px; height: 34px; }   /* above the bottom bar, which can wrap to two lines here */
     .lv-vs-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .lv-vs-tank { width: 66px; height: 50px; }
     .lv-vs-name { font-size: 13px; }
@@ -290,16 +296,6 @@
       <button type="button" data-type="points">Points</button>
       <button type="button" data-type="playoffs">Playoffs</button>
     </div>
-    <div class="lv-vsw" id="lv-vsw" role="group" aria-label="Playoffs view" hidden>
-      <button type="button" data-view="bracket">Bracket</button>
-      <button type="button" data-view="round">By round</button>
-    </div>
-    <div class="lv-zoom" id="lv-zoom" role="group" aria-label="Zoom the bracket" hidden>
-      <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
-      <button type="button" data-zoom="reset" id="lv-zoom-pct" title="Back to 100%">100%</button>
-      <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
-      <button type="button" data-zoom="fit" title="Fit the whole bracket on screen">Fit</button>
-    </div>
   </div>
 
   <div class="lv-box">
@@ -308,7 +304,22 @@
       <span class="lv-t lv-r">GAMES</span><span class="lv-t lv-r" id="lv-score-head">TROPHIES</span>
     </div>
     <div class="lv-list" id="lv-list"><div id="lv-rows"></div></div>
-    <div class="lv-foot"><span class="lv-t" id="lv-status"></span><span class="lv-t" id="lv-source"></span></div>
+    <!-- Bracket zoom floats over the bottom-right of the bracket (Playoffs, Bracket view only) -->
+    <div class="lv-zoom" id="lv-zoom" role="group" aria-label="Zoom the bracket" hidden>
+      <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" data-zoom="reset" id="lv-zoom-pct" title="Back to 100%">100%</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" data-zoom="fit" title="Fit the whole bracket on screen">Fit</button>
+    </div>
+    <div class="lv-foot"><span class="lv-t" id="lv-status"></span>
+      <div class="lv-foot-r">
+        <div class="lv-vsw" id="lv-vsw" role="group" aria-label="Playoffs view" hidden>
+          <button type="button" data-view="bracket">Bracket</button>
+          <button type="button" data-view="round">By round</button>
+        </div>
+        <span class="lv-t" id="lv-source"></span>
+      </div>
+    </div>
   </div>
 </div>
 
