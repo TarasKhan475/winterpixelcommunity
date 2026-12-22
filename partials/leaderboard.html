@@ -139,6 +139,8 @@
   .lv-live { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
   .lv-bk-cols { position: relative; display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
   .lv-bk-col { position: relative; z-index: 1; flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; }
+  /* From Round 4 on, rounds close in toward the middle: fixed, shrinking spacing instead of the full height */
+  .lv-bk-col.lv-close .lv-slot { flex: none; min-height: 0; height: var(--slot); }
   .lv-slot { position: relative; flex: 1 1 0; min-height: calc(var(--card) + 4px); display: flex; align-items: center; }
   .lv-bk-lines { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
   .lv-bk-lines path { fill: none; stroke: rgba(255,197,137,0.28); stroke-width: 1.5; }
@@ -412,6 +414,16 @@
     return ch.length > 20 ? ch.slice(0, 20).join('') + '…' : String(s);
   }
 
+  /* Rounds 1 to 3 keep the classic shape (each match centred between its two feeders). From Round 4 on,
+     each round's matches sit closer together, a little more each round, centred on the bracket's middle,
+     so a later round fits on screen when its header is clicked. Returns the spacing in px, or 0 for classic. */
+  var SLOT_PX = 47, CLOSE_FROM = 3, CLOSE_SLOTS = [72, 96, 120, 140];
+  function closeSlot(i, n, n1) {
+    if (i < CLOSE_FROM || !n) return 0;
+    var classic = n1 * SLOT_PX / n, want = CLOSE_SLOTS[Math.min(i - CLOSE_FROM, CLOSE_SLOTS.length - 1)];
+    return want < classic ? want : 0;
+  }
+
   function sortedMatches(rd) {
     var ms = (rd && rd.matches) || {};
     return Object.keys(ms).sort(function(a, c) { return parseInt(a, 10) - parseInt(c, 10); })
@@ -499,7 +511,9 @@
           row(p1, false) + row(p2, true) + '</div></div>';
       }).join('');
       if (!list.length) slots = '<div class="lv-slot"><div class="lv-m"><div class="lv-p lv-tbd"><span></span><span class="lv-t">No matches yet</span><span></span></div></div></div>';
-      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + '">' + slots + '</div>';
+      var sl = closeSlot(i, list.length, lists[0].length);
+      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + (sl ? ' lv-close' : '') + '"' +
+        (sl ? ' style="--slot:' + sl + 'px"' : '') + '>' + slots + '</div>';
     }).join('');
 
     $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '" style="zoom:' + st.zoom + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
@@ -593,7 +607,7 @@
     var head = list.querySelector('.lv-bk-heads');
     var span = (cards[cards.length - 1].getBoundingClientRect().bottom - cards[0].getBoundingClientRect().top) / st.zoom;
     var hh = head ? head.getBoundingClientRect().height / st.zoom : 0, cw = col.getBoundingClientRect().width / st.zoom;
-    setZoom(Math.min((list.clientHeight - 24) / (span + hh), (list.clientWidth - 32) / (cw + 70)), null, null, true);
+    setZoom(Math.min(1, (list.clientHeight - 24) / (span + hh), (list.clientWidth - 32) / (cw + 70)), null, null, true);   // never past 100% for a round
     var lr = list.getBoundingClientRect(), f = cards[0].getBoundingClientRect(), l = cards[cards.length - 1].getBoundingClientRect();
     var vh = head ? head.getBoundingClientRect().height : 0;
     var top = list.scrollTop + (f.top - lr.top) - vh - Math.max(8, (list.clientHeight - vh - (l.bottom - f.top)) / 2);
