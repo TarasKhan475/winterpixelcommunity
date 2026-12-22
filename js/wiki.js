@@ -171,7 +171,7 @@
     if (a.navbox) body += '<div class="fw-clear"></div>' + a.navbox;
     var cats = (a.cats || []).map(function (c) { return link('Category:' + c, c); }).join('<span class="fw-dot"> • </span>');
     return {
-      title: a.title, kicker: a.kicker || (a.cats && a.cats.length ? 'in: ' + (a.cats || []).map(function (c) { return link('Category:' + c, c); }).join(', ') : ''),
+      title: a.title, kicker: '',   // categories show only in the bar at the bottom, as on Fandom
       html: body + (cats ? '<div class="fw-cats"><b>Categories</b>: ' + cats + '</div>' : '')
     };
   }
@@ -285,7 +285,7 @@
   function pageAll() {
     var t = Object.keys(PAGES).map(function (k) { return PAGES[k].title; }).filter(function (t) { return t.indexOf('Special:') !== 0; })
       .sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
-    return { title: 'All pages', kicker: 'Special page', html: '<ul class="fw-cols">' + t.map(function (x) { return '<li>' + link(x) + '</li>'; }).join('') + '</ul>' };
+    return { title: 'All pages', kicker: '', html: '<ul class="fw-cols">' + t.map(function (x) { return '<li>' + link(x) + '</li>'; }).join('') + '</ul>' };
   }
   function search(q) {
     q = q.trim().toLowerCase(); if (!q) return [];
@@ -299,13 +299,13 @@
   var lastQuery = '';
   function pageSearch() {
     var r = search(lastQuery);
-    return { title: 'Search results', kicker: 'Special page',
+    return { title: 'Search results', kicker: '',
       html: '<p>' + (lastQuery ? r.length + ' pages match "<b>' + esc(lastQuery) + '</b>".' : 'Type in the search box to find a page.') + '</p>' +
         (r.length ? '<ul>' + r.map(function (t) { return '<li>' + link(t) + '</li>'; }).join('') + '</ul>' : '') };
   }
   function pageListCat(cat, intro) {
     var t = Object.keys(PAGES).filter(function (k) { return PAGES[k].cats.indexOf(cat) >= 0; }).map(function (k) { return PAGES[k].title; });
-    return { title: 'Category:' + cat, kicker: 'Category page',
+    return { title: 'Category:' + cat, kicker: '',
       html: '<p>' + esc(intro) + '</p><h2 class="fw-h">Pages in category "' + esc(cat) + '"</h2><ul class="fw-cols">' +
         t.map(function (x) { return '<li>' + link(x) + '</li>'; }).join('') + '</ul>' };
   }
@@ -318,7 +318,7 @@
     });
     secs.push({ h: 'Not in any map list (' + mapsIn('none').length + ')', html: '<p>These maps are in the game files but no mode picks them right now.</p>' + gallery(mapsIn('none')) });
     var a = article({
-      title: 'Category:Maps', kicker: 'Category page',
+      title: 'Category:Maps', kicker: '',
       lead: 'This category lists every map in Rocket Bot Royale, ' + D.maps.length + ' in all. Each preview is drawn from the map\'s terrain data in the game files. ' +
         'A map can be in more than one map list, so some appear in several sections below.',
       sections: [{ h: 'Subcategories', html: ul(POOLS.map(function (p) { return link('Category:' + p[1], p[1]) + ' (' + mapsIn(p[0]).length + ')'; })
@@ -332,7 +332,7 @@
     var mode = MODES.filter(function (m) { return m.pool === p[0]; })[0];
     var lead = p[0] === 'none' ? 'Maps that are in the game files but not in any current map list.' :
       'Maps that the game picks from for ' + esc(p[2]) + (mode ? ' (see ' + link(mode.name) + ')' : '') + '. There are ' + l.length + '.';
-    return article({ title: 'Category:' + p[1], kicker: 'in: ' + link('Category:Maps', 'Maps'), lead: lead,
+    return article({ title: 'Category:' + p[1], cats: ['Maps'], lead: lead,
       sections: [{ h: 'Pages in category "' + p[1] + '"', html: gallery(l) }], navbox: navMaps() });
   }
   function pageMap(m) {
@@ -382,7 +382,7 @@
         D.unlock[w.id] ? 'Level ' + D.unlock[w.id] : (w.id === 'missile' ? 'Start' : '—'), costTxt(w.id) || '—'];
     });
     return article({
-      title: 'Category:Weapons', kicker: 'Category page',
+      title: 'Category:Weapons', kicker: '',
       lead: 'Weapons are the powerups you fire. You can hold 3 weapons and 3 perks at once, with up to 10 of each weapon. ' +
         'A 0.75 second cooldown applies between all shots, on top of each weapon\'s reload. Damage is a share of a full health bar with no perks, so 1.0 is one whole bar.',
       sections: [
@@ -470,7 +470,7 @@
 
   /* ── Game modes ───────────────────────────────────────────────────── */
   function pageModesCat() {
-    return article({ title: 'Category:Game modes', kicker: 'Category page',
+    return article({ title: 'Category:Game modes', kicker: '',
       lead: 'Rocket Bot Royale has ' + MODES.filter(function (m) { return !m.special; }).length + ' regular modes and a special mode button that changes every day.',
       sections: [
         { h: 'Regular modes', html: table(['Mode', 'Players', 'Maps'], MODES.filter(function (m) { return !m.special; }).map(function (m) {
