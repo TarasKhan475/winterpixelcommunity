@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Directory | Winterpixel Community</title>
+  <meta name="description" content="The entire Winterpixel community in one place!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Winterpixel Community Hub" />
+  <meta property="og:description" content="The entire Winterpixel community in one place! Games, news, forums, tools, and more." />
+  <meta property="og:image" content="https://winterpixelcommunity.netlify.app/ui/banner.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Winterpixel Community" />
+  <meta name="twitter:description" content="The entire Winterpixel community in one place!" />
+  <meta name="twitter:image" content="https://winterpixelcommunity.netlify.app/ui/banner.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="ui/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="ui/favicons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="ui/favicons/apple-touch-icon.png" />
+  <script>
+    /* One shared fallback for every image that fails to load (replaces the old per-image inline handlers) */
+    (function () {
+      var DEFAULT_ICON = 'ui/icons/sites/temporary.png';
+      function letter(img) {
+        var a = img.closest('a'), n = a && a.querySelector('.community-row-name');
+        var t = ((n && n.textContent) || (a && a.title) || '').trim();
+        return (t.charAt(0) || '\u2022').toUpperCase();
+      }
+      function add(box, tag, text, cls) {
+        var el = document.createElement(tag); if (cls) el.className = cls; el.textContent = text; box.appendChild(el);
+      }
+      function handle(img) {
+        if (!img || img.tagName !== 'IMG' || img.dataset.failed) return;
+        var box = img.parentElement;
+        if (img.closest('.tool-list-btn')) {
+          var ph = img.nextElementSibling; if (ph) ph.style.display = 'flex';
+        } else if (img.closest('.community-row-icon') && img.getAttribute('src') !== DEFAULT_ICON) {
+          img.src = DEFAULT_ICON; return;                         /* first try the default site icon */
+        } else if (img.closest('.community-row-icon') || img.closest('.dock-icon')) {
+          add(box, 'b', letter(img), 'icon-initial');
+        } else if (img.closest('.dir-avatar')) {
+          add(box, 'span', img.dataset.emoji || '\uD83C\uDFAE'); box.style.fontSize = '20px';
+        }
+        img.dataset.failed = '1';
+        img.style.display = 'none';
+      }
+      document.addEventListener('error', function (e) { handle(e.target); }, true);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img').forEach(function (i) {
+          if (i.complete && i.naturalWidth === 0 && i.getAttribute('src')) handle(i);
+        });
+      });
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#00c6ff" />
+<style>
+.dir-page h2{margin-top:2em;scroll-margin-top:90px}
+.dir-page ul{list-style:disc;padding-left:1.4em}
+.dir-page li a{color:#00c6ff;overflow-wrap:anywhere}
+.dir-page a.dead{color:#ff4d4d}
+.jump a{margin-right:14px;color:#00c6ff}
+</style>
+</head>
+
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="hub-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <img src="ui/logo.png" alt="" />
+      <span class="logo-name">Pixel<span>Community</span></span>
+    </a>
+    <nav class="header-nav">
+      <a href="index.html">Home</a>
+      <a href="news.html">News</a>
+      <a href="forum.html">Forum</a>
+      <a href="tools.html">Tools</a>
+      <a href="gallery.html">Gallery</a>
+    </nav>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-btn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Join Discord
+    </a>
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <a href="index.html">Home</a>
+    <a href="news.html">News</a>
+    <a href="forum.html">Forum</a>
+    <a href="tools.html">Tools</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-mobile" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Join Discord
+    </a>
+  </nav>
+</header>
+
+<main class="page-wrap dir-page">
+<h1>Winterpixel directory</h1>
+<nav class="jump" aria-label="On this page"><a href="#games">All games (23)</a><a href="#official">Official sites</a><a href="#community">Community sites</a> <a href="#servers">Other addresses</a> <a href="#gamestack">Gamestack</a></nav>
+<h2 id="games">All games</h2>
+<h3>Rocket Bot Royale</h3>
+<ul><li>Web 1: <a href="https://rocketbotroyale.winterpixel.io/" target="_blank" rel="noopener">https://rocketbotroyale.winterpixel.io/</a></li><li>Web 2: <a href="https://rocketbotroyale2.winterpixel.io/" target="_blank" rel="noopener">https://rocketbotroyale2.winterpixel.io/</a></li><li>Web 3: <a href="https://rocketbotroyale3.winterpixel.io/" target="_blank" rel="noopener">https://rocketbotroyale3.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/rocket-bot-royale" target="_blank" rel="noopener">https://jellycade.com/en/games/rocket-bot-royale</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/rocket-bot-royale" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/rocket-bot-royale</a></li><li>Staging site: <a href="https://staging-rocketbotroyale.winterpixel.io/" target="_blank" rel="noopener">https://staging-rocketbotroyale.winterpixel.io/</a></li><li>Steam: <a href="https://store.steampowered.com/app/1748390/Rocket_Bot_Royale" target="_blank" rel="noopener">https://store.steampowered.com/app/1748390/Rocket_Bot_Royale</a></li><li>Google Play: <a href="https://play.google.com/store/apps/details?id=com.winterpixel.rocketbotroyale" target="_blank" rel="noopener">https://play.google.com/store/apps/details?id=com.winterpixel.rocketbotroyale</a></li><li>App Store: <a href="https://apps.apple.com/us/app/rocket-bot-royale/id1585995080" target="_blank" rel="noopener">https://apps.apple.com/us/app/rocket-bot-royale/id1585995080</a></li><li>Epic Games: <a href="https://store.epicgames.com/p/rocket-bot-royale-9fd8b5?" target="_blank" rel="noopener">https://store.epicgames.com/p/rocket-bot-royale-9fd8b5?</a></li><li>itch.io: <a href="https://winterpixel.itch.io/rbr" target="_blank" rel="noopener">https://winterpixel.itch.io/rbr</a></li><li>Discord app: <a href="https://discord.com/discovery/applications/1186796615432937584" target="_blank" rel="noopener">https://discord.com/discovery/applications/1186796615432937584</a></li><li>Reddit: <a href="https://www.reddit.com/r/RocketBotRoyale/" target="_blank" rel="noopener">https://www.reddit.com/r/RocketBotRoyale/</a></li><li>Wiki: <a href="https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki" target="_blank" rel="noopener">https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki</a></li></ul>
+<h3>Goober Dash</h3>
+<ul><li>Web: <a href="https://gooberdash.winterpixel.io/" target="_blank" rel="noopener">https://gooberdash.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/goober-dash" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-dash</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goober-dash" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-dash</a></li><li>Staging site: <a href="https://upguys-staging.winterpixel.io/" target="_blank" rel="noopener">https://upguys-staging.winterpixel.io/</a></li><li>Steam: <a href="https://store.steampowered.com/app/2661160/Goober_Dash" target="_blank" rel="noopener">https://store.steampowered.com/app/2661160/Goober_Dash</a></li><li>Google Play: <a href="https://play.google.com/store/apps/details?id=com.winterpixel.gooberdash" target="_blank" rel="noopener">https://play.google.com/store/apps/details?id=com.winterpixel.gooberdash</a></li><li>App Store: <a href="https://apps.apple.com/us/app/goober-dash/id6470684038" target="_blank" rel="noopener">https://apps.apple.com/us/app/goober-dash/id6470684038</a></li><li>itch.io: <a href="https://winterpixel.itch.io/goober-dash" target="_blank" rel="noopener">https://winterpixel.itch.io/goober-dash</a></li><li>CrazyGames: <a href="https://www.crazygames.com/game/goober-dash" target="_blank" rel="noopener">https://www.crazygames.com/game/goober-dash</a></li><li>Discord app: <a href="https://discord.com/discovery/applications/1186785228182798556" target="_blank" rel="noopener">https://discord.com/discovery/applications/1186785228182798556</a></li><li>Reddit: <a href="https://www.reddit.com/r/gooberdash/" target="_blank" rel="noopener">https://www.reddit.com/r/gooberdash/</a></li><li>Wiki: <a href="https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki" target="_blank" rel="noopener">https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki</a></li></ul>
+<h3>Goober Royale</h3>
+<ul><li>Web: <a href="https://gooberroyale.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/goober-royale" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-royale</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goober-royale" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-royale</a></li><li>Staging site: <a href="https://gooberroyale-staging.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale-staging.winterpixel.io/</a></li><li>CrazyGames: <a href="https://www.crazygames.com/game/goober-royale" target="_blank" rel="noopener">https://www.crazygames.com/game/goober-royale</a></li></ul>
+<h3>Goober Shot</h3>
+<ul><li>Web: <a href="https://goobershot.winterpixel.io/" target="_blank" rel="noopener">https://goobershot.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/goober-shot" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-shot</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goober-shot" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-shot</a></li><li>Staging site: <a href="https://gooberfall-staging.winterpixel.io/" target="_blank" rel="noopener">https://gooberfall-staging.winterpixel.io/</a></li><li>CrazyGames: <a href="https://www.crazygames.com/game/goober-shot" target="_blank" rel="noopener">https://www.crazygames.com/game/goober-shot</a></li></ul>
+<h3>Goober World</h3>
+<ul><li>Web: <a href="https://gooberworld.winterpixel.io/" target="_blank" rel="noopener">https://gooberworld.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/goober-world" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-world</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goober-world" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-world</a></li><li>Staging site: <a href="https://gooberworld-staging.winterpixel.io/" target="_blank" rel="noopener">https://gooberworld-staging.winterpixel.io/</a></li><li>Poki: <a href="https://poki.com/en/g/goober-world" target="_blank" rel="noopener">https://poki.com/en/g/goober-world</a></li><li>Speedrun: <a href="https://www.speedrun.com/gooberworld" target="_blank" rel="noopener">https://www.speedrun.com/gooberworld</a></li></ul>
+<h3>Project Gatherwood</h3>
+<ul><li>Web: <a href="https://gatherwood.winterpixel.io/" target="_blank" rel="noopener">https://gatherwood.winterpixel.io/</a></li><li>Staging site: <a href="https://farmer-staging.winterpixel.io/" target="_blank" rel="noopener">https://farmer-staging.winterpixel.io/</a></li><li>Poki: <a href="https://poki.com/en/g/project-gatherwood?" target="_blank" rel="noopener">https://poki.com/en/g/project-gatherwood?</a></li><li>CrazyGames: <a href="https://www.crazygames.com/game/project-gatherwood-gou" target="_blank" rel="noopener">https://www.crazygames.com/game/project-gatherwood-gou</a></li><li>App Store: <a href="https://apps.apple.com/au/app/project-gatherwood/id6808748210" target="_blank" rel="noopener">https://apps.apple.com/au/app/project-gatherwood/id6808748210</a></li><li>Google Play: <a href="https://play.google.com/store/apps/details?id=com.winterpixel.gatherwood" target="_blank" rel="noopener">https://play.google.com/store/apps/details?id=com.winterpixel.gatherwood</a></li></ul>
+<h3>Big Battle Mini</h3>
+<ul><li>Web: <a href="https://bigbattlemini.winterpixel.io/" target="_blank" rel="noopener">https://bigbattlemini.winterpixel.io/</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/big-battle-mini" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/big-battle-mini</a></li><li>Staging site: <a href="https://jam-staging.winterpixel.io/" target="_blank" rel="noopener">https://jam-staging.winterpixel.io/</a></li><li>itch.io: <a href="https://winterpixel.itch.io/big-battle-mini" target="_blank" rel="noopener">https://winterpixel.itch.io/big-battle-mini</a></li><li>CrazyGames: <a href="https://www.crazygames.com/game/big-battle-mini" target="_blank" rel="noopener">https://www.crazygames.com/game/big-battle-mini</a></li></ul>
+<h3>Broski</h3>
+<ul><li>Web: <a href="https://broski.winterpixel.io/" target="_blank" rel="noopener">https://broski.winterpixel.io/</a></li><li>Jellycade: <a href="https://jellycade.com/en/games/broski" target="_blank" rel="noopener">https://jellycade.com/en/games/broski</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/broski" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/broski</a></li><li>Staging site: <a class="dead" href="https://skier-staging.winterpixel.io/" target="_blank" rel="noopener">https://skier-staging.winterpixel.io/</a> (dead)</li></ul>
+<h3>Bobble</h3>
+<ul><li>Web: <a href="https://bobble.winterpixel.io/" target="_blank" rel="noopener">https://bobble.winterpixel.io/</a></li><li>Poki: <a href="https://poki.com/en/g/bobble" target="_blank" rel="noopener">https://poki.com/en/g/bobble</a></li></ul>
+<h3>Balloon</h3>
+<ul><li>Web: <a href="https://balloon.winterpixel.io/" target="_blank" rel="noopener">https://balloon.winterpixel.io/</a></li></ul>
+<h3>Moonrock Miners</h3>
+<ul><li>Web: <a class="dead" href="https://www.moonrockminers.com/" target="_blank" rel="noopener">https://www.moonrockminers.com/</a> (dead)</li><li>Staging site: <a class="dead" href="https://staging-asteroids.winterpixel.io/" target="_blank" rel="noopener">https://staging-asteroids.winterpixel.io/</a> (dead)</li><li>Steam: <a href="https://store.steampowered.com/app/2170880/Moonrock_Miners/" target="_blank" rel="noopener">https://store.steampowered.com/app/2170880/Moonrock_Miners/</a></li><li>Google Play: <a href="https://play.google.com/store/apps/details?id=com.winterpixel.moonrockminers&amp;hl=en" target="_blank" rel="noopener">https://play.google.com/store/apps/details?id=com.winterpixel.moonrockminers&amp;hl=en</a></li><li>Reddit: <a href="https://www.reddit.com/r/MoonRockMiners/" target="_blank" rel="noopener">https://www.reddit.com/r/MoonRockMiners/</a></li></ul>
+<h3>Chained Up</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/chainedup" target="_blank" rel="noopener">https://jellycade.com/en/games/chainedup</a></li></ul>
+<h3>Goober Battle</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/goober-battle" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-battle</a></li><li>Staging Jellycade (listed as Goober Archery): <a href="https://staging.jellycade.com/en/games/goober-archery" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-archery</a></li></ul>
+<h3>Goober Golf</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/goobergolf" target="_blank" rel="noopener">https://jellycade.com/en/games/goobergolf</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goobergolf" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goobergolf</a></li></ul>
+<h3>Goober Golf (old)</h3>
+<ul><li>Staging site: <a href="https://goobergolf-staging.winterpixel.io/" target="_blank" rel="noopener">https://goobergolf-staging.winterpixel.io/</a></li></ul>
+<h3>Goober Jump</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/goober-jump" target="_blank" rel="noopener">https://jellycade.com/en/games/goober-jump</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goober-jump" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goober-jump</a></li></ul>
+<h3>Gloop!</h3>
+<ul><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/gloop" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/gloop</a></li></ul>
+<h3>Land Grab</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/land-grab" target="_blank" rel="noopener">https://jellycade.com/en/games/land-grab</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/land-grab" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/land-grab</a></li></ul>
+<h3>Rocket Bot Rescue</h3>
+<ul><li>Staging Jellycade (listed as Rocket Bot Trials): <a href="https://staging.jellycade.com/en/games/rocket-bot-trials" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/rocket-bot-trials</a></li></ul>
+<h3>Rackus</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/livepool2" target="_blank" rel="noopener">https://jellycade.com/en/games/livepool2</a></li></ul>
+<h3>Goobles</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/goobles" target="_blank" rel="noopener">https://jellycade.com/en/games/goobles</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/goobles" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/goobles</a></li></ul>
+<h3>Goober Hop</h3>
+<ul><li>Play on the Winterpixel homepage: <a href="https://www.winterpixel.com/" target="_blank" rel="noopener">https://www.winterpixel.com/</a></li></ul>
+<h3>Tilt To Live (not by Winterpixel)</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/tilt-to-live" target="_blank" rel="noopener">https://jellycade.com/en/games/tilt-to-live</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/tilt-to-live" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/tilt-to-live</a></li></ul>
+<h3>EGGNOGG+ (not by Winterpixel)</h3>
+<ul><li>Jellycade: <a href="https://jellycade.com/en/games/eggnogg" target="_blank" rel="noopener">https://jellycade.com/en/games/eggnogg</a></li><li>Staging Jellycade: <a href="https://staging.jellycade.com/en/games/eggnog" target="_blank" rel="noopener">https://staging.jellycade.com/en/games/eggnog</a></li></ul>
+<h2 id="official">Official sites</h2>
+<ul><li>Winterpixel Games: <a href="https://www.winterpixel.com/" target="_blank" rel="noopener">https://www.winterpixel.com/</a></li><li>Official Discord: <a href="https://discord.com/invite/winterpixel" target="_blank" rel="noopener">https://discord.com/invite/winterpixel</a></li><li>X / Twitter: <a href="https://x.com/winterpixelco" target="_blank" rel="noopener">https://x.com/winterpixelco</a></li><li>YouTube: <a href="https://www.youtube.com/@winterpixelgames6396" target="_blank" rel="noopener">https://www.youtube.com/@winterpixelgames6396</a></li><li>Rocket Bot Royale Reddit: <a href="https://www.reddit.com/r/RocketBotRoyale/" target="_blank" rel="noopener">https://www.reddit.com/r/RocketBotRoyale/</a></li><li>Goober Dash Reddit: <a href="https://www.reddit.com/r/gooberdash/" target="_blank" rel="noopener">https://www.reddit.com/r/gooberdash/</a></li><li>itch.io: <a href="https://winterpixel.itch.io/" target="_blank" rel="noopener">https://winterpixel.itch.io/</a></li><li>Merch on Redbubble: <a href="https://www.redbubble.com/people/wntrpxl/shop" target="_blank" rel="noopener">https://www.redbubble.com/people/wntrpxl/shop</a></li><li>Winterpixel Discord invite (homepage): <a href="https://discord.gg/nNfkCBvFbD" target="_blank" rel="noopener">https://discord.gg/nNfkCBvFbD</a></li><li>YouTube channel (homepage): <a href="https://www.youtube.com/channel/UCg9ohuIrJYMd5bXHz_tDh4A" target="_blank" rel="noopener">https://www.youtube.com/channel/UCg9ohuIrJYMd5bXHz_tDh4A</a></li><li>Twitch: <a href="https://www.twitch.tv/winterpixelco" target="_blank" rel="noopener">https://www.twitch.tv/winterpixelco</a></li><li>Press kit: <a href="https://www.winterpixel.com/press" target="_blank" rel="noopener">https://www.winterpixel.com/press</a></li></ul>
+<h2 id="servers">Other Winterpixel addresses</h2>
+<ul><li>winterpixel.io: <a href="https://winterpixel.io/" target="_blank" rel="noopener">https://winterpixel.io/</a></li><li>Stylesheet: <a href="https://winterpixel.io/css/default.css" target="_blank" rel="noopener">https://winterpixel.io/css/default.css</a></li><li>discord-ads: <a href="https://discord-ads.winterpixel.io/" target="_blank" rel="noopener">https://discord-ads.winterpixel.io/</a></li><li>dev-nakama: <a href="https://dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://dev-nakama.winterpixel.io/</a></li><li>prometheus: <a href="https://prometheus.winterpixel.io/" target="_blank" rel="noopener">https://prometheus.winterpixel.io/</a></li><li>grafana: <a href="https://grafana.winterpixel.io/" target="_blank" rel="noopener">https://grafana.winterpixel.io/</a></li><li>kibana: <a href="https://kibana.winterpixel.io/" target="_blank" rel="noopener">https://kibana.winterpixel.io/</a></li><li>test: <a class="dead" href="https://test.winterpixel.io/" target="_blank" rel="noopener">https://test.winterpixel.io/</a> (dead)</li><li>cf-servers: <a class="dead" href="https://cf-servers.winterpixel.io/" target="_blank" rel="noopener">https://cf-servers.winterpixel.io/</a> (dead)</li><li>servers: <a class="dead" href="https://servers.winterpixel.io/" target="_blank" rel="noopener">https://servers.winterpixel.io/</a> (dead)</li><li>sslipio: <a class="dead" href="https://sslipio.winterpixel.io/" target="_blank" rel="noopener">https://sslipio.winterpixel.io/</a> (dead)</li><li>dev.nakama: <a class="dead" href="https://dev.nakama.winterpixel.io/" target="_blank" rel="noopener">https://dev.nakama.winterpixel.io/</a> (dead)</li><li>staging-dev-nakama: <a href="https://staging-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://staging-dev-nakama.winterpixel.io/</a></li><li>matchmaker-tankkings: <a class="dead" href="https://matchmaker-tankkings.winterpixel.io/" target="_blank" rel="noopener">https://matchmaker-tankkings.winterpixel.io/</a> (dead)</li><li>servers-tankkings-staging: <a class="dead" href="https://servers-tankkings-staging.winterpixel.io/" target="_blank" rel="noopener">https://servers-tankkings-staging.winterpixel.io/</a> (dead)</li><li>servers-asteroids-production: <a class="dead" href="https://servers-asteroids-production.winterpixel.io/" target="_blank" rel="noopener">https://servers-asteroids-production.winterpixel.io/</a> (dead)</li><li>servers-gooberroyale-staging: <a class="dead" href="https://servers-gooberroyale-staging.winterpixel.io/" target="_blank" rel="noopener">https://servers-gooberroyale-staging.winterpixel.io/</a> (dead)</li><li>gooberroyale-api: <a href="https://gooberroyale-api.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale-api.winterpixel.io/</a></li><li>gooberdash-api: <a href="https://gooberdash-api.winterpixel.io/" target="_blank" rel="noopener">https://gooberdash-api.winterpixel.io/</a></li><li>gooberworld-api: <a class="dead" href="https://gooberworld-api.winterpixel.io/" target="_blank" rel="noopener">https://gooberworld-api.winterpixel.io/</a> (dead)</li><li>asteroids-production-matchmaker: <a class="dead" href="https://asteroids-production-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://asteroids-production-matchmaker.winterpixel.io/</a> (dead)</li><li>asteroids-staging-matchmaker: <a class="dead" href="https://asteroids-staging-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://asteroids-staging-matchmaker.winterpixel.io/</a> (dead)</li><li>asteroids-production-dev-nakama: <a class="dead" href="https://asteroids-production-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://asteroids-production-dev-nakama.winterpixel.io/</a> (dead)</li><li>gooberfall-production-matchmaker: <a class="dead" href="https://gooberfall-production-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://gooberfall-production-matchmaker.winterpixel.io/</a> (dead)</li><li>gooberfall-staging-matchmaker: <a class="dead" href="https://gooberfall-staging-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://gooberfall-staging-matchmaker.winterpixel.io/</a> (dead)</li><li>gooberfall-staging-dev-nakama: <a href="https://gooberfall-staging-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://gooberfall-staging-dev-nakama.winterpixel.io/</a></li><li>gooberroyale-production-matchmaker: <a class="dead" href="https://gooberroyale-production-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale-production-matchmaker.winterpixel.io/</a> (dead)</li><li>gooberroyale-staging-matchmaker: <a class="dead" href="https://gooberroyale-staging-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale-staging-matchmaker.winterpixel.io/</a> (dead)</li><li>gooberroyale-staging-dev-nakama: <a href="https://gooberroyale-staging-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://gooberroyale-staging-dev-nakama.winterpixel.io/</a></li><li>upguys-production-matchmaker: <a class="dead" href="https://upguys-production-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://upguys-production-matchmaker.winterpixel.io/</a> (dead)</li><li>upguys-staging-matchmaker: <a class="dead" href="https://upguys-staging-matchmaker.winterpixel.io/" target="_blank" rel="noopener">https://upguys-staging-matchmaker.winterpixel.io/</a> (dead)</li><li>upguys-production-dev-nakama: <a class="dead" href="https://upguys-production-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://upguys-production-dev-nakama.winterpixel.io/</a> (dead)</li><li>upguys-staging-dev-nakama: <a href="https://upguys-staging-dev-nakama.winterpixel.io/" target="_blank" rel="noopener">https://upguys-staging-dev-nakama.winterpixel.io/</a></li><li>gameserver-pool-c16-jh79g: <a class="dead" href="https://gameserver-pool-c16-jh79g.winterpixel.io/" target="_blank" rel="noopener">https://gameserver-pool-c16-jh79g.winterpixel.io/</a> (dead)</li></ul>
+<h2 id="gamestack">Gamestack (dead, kept for archivers)</h2>
+<ul><li>Gamestack home: <a class="dead" href="https://gamestack.winterpixel.io/" target="_blank" rel="noopener">https://gamestack.winterpixel.io/</a> (dead)</li><li>Gamestack terms: <a class="dead" href="https://gamestack.winterpixel.io/terms" target="_blank" rel="noopener">https://gamestack.winterpixel.io/terms</a> (dead)</li><li>Gamestack docs: <a class="dead" href="https://gamestack.winterpixel.io/docs" target="_blank" rel="noopener">https://gamestack.winterpixel.io/docs</a> (dead)</li><li>Gamestack blog: <a class="dead" href="https://gamestack.winterpixel.io/blog" target="_blank" rel="noopener">https://gamestack.winterpixel.io/blog</a> (dead)</li><li>Gamestack signup: <a class="dead" href="https://gamestack.winterpixel.io/signup" target="_blank" rel="noopener">https://gamestack.winterpixel.io/signup</a> (dead)</li><li>Gamestack signin: <a class="dead" href="https://gamestack.winterpixel.io/signin" target="_blank" rel="noopener">https://gamestack.winterpixel.io/signin</a> (dead)</li><li>Gamestack forgot: <a class="dead" href="https://gamestack.winterpixel.io/forgot" target="_blank" rel="noopener">https://gamestack.winterpixel.io/forgot</a> (dead)</li></ul>
+<h2 id="community">Unofficial and community sites</h2>
+<ul><li>Winterpixel Community: <a href="https://winterpixelcommunity.netlify.app/" target="_blank" rel="noopener">https://winterpixelcommunity.netlify.app/</a></li><li>TarasKhan475 on YouTube: <a href="https://www.youtube.com/@taraskhan475" target="_blank" rel="noopener">https://www.youtube.com/@taraskhan475</a></li><li>Winterpixel Games (fan list): <a class="dead" href="https://winterpixelgames.com/" target="_blank" rel="noopener">https://winterpixelgames.com/</a> (dead)</li><li>Winterpixel Games on Google Sites: <a class="dead" href="https://sites.google.com/nelson.newvisiontrust.co.uk/winterpixelgames" target="_blank" rel="noopener">https://sites.google.com/nelson.newvisiontrust.co.uk/winterpixelgames</a> (dead)</li><li>Winterpixel News: <a href="https://winterpixelnews.blogspot.com/" target="_blank" rel="noopener">https://winterpixelnews.blogspot.com/</a></li><li>Winterpixel Helpers: <a href="https://wph.ambersys.app/" target="_blank" rel="noopener">https://wph.ambersys.app/</a></li><li>Winterpixel Thumbnails: <a href="https://winterpixelthumbnails.netlify.app/" target="_blank" rel="noopener">https://winterpixelthumbnails.netlify.app/</a></li><li>Winterpixel Gallery: <a href="https://winterpixelgallery.netlify.app/" target="_blank" rel="noopener">https://winterpixelgallery.netlify.app/</a></li><li>Winterpixel Cheats: <a href="https://winterpixelcheats.netlify.app/" target="_blank" rel="noopener">https://winterpixelcheats.netlify.app/</a></li><li>Rocket Bot Royale Wiki: <a href="https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki" target="_blank" rel="noopener">https://rocketbotroyale.fandom.com/wiki/Rocket_Bot_Royale_Wiki</a></li><li>RBR Tiers: <a class="dead" href="https://rbrtiers.onrender.com/" target="_blank" rel="noopener">https://rbrtiers.onrender.com/</a> (dead)</li><li>OrbitRBR: <a href="https://orbitrbr.netlify.app/" target="_blank" rel="noopener">https://orbitrbr.netlify.app/</a></li><li>RBR player stats (Sebastian): <a class="dead" href="https://rbr.sebastian-105.com/stats" target="_blank" rel="noopener">https://rbr.sebastian-105.com/stats</a> (dead)</li><li>RBR Simulations: <a href="https://rbr-simulations.pages.dev/" target="_blank" rel="noopener">https://rbr-simulations.pages.dev/</a></li><li>RBR ACR V3: <a href="https://github.com/hermanboxcar5/acrv3" target="_blank" rel="noopener">https://github.com/hermanboxcar5/acrv3</a></li><li>RBR Mods: <a class="dead" href="https://rocket-bot-royale-mods.glitch.me/" target="_blank" rel="noopener">https://rocket-bot-royale-mods.glitch.me/</a> (dead)</li><li>Xavier Bin: <a href="https://xavierbin.com/RBR/rbr.html" target="_blank" rel="noopener">https://xavierbin.com/RBR/rbr.html</a></li><li>Xeon’s website: <a href="https://xeonyt.my.canva.site/" target="_blank" rel="noopener">https://xeonyt.my.canva.site/</a></li><li>Tank Maker: <a class="dead" href="https://tank-maker.pages.dev/" target="_blank" rel="noopener">https://tank-maker.pages.dev/</a> (dead)</li><li>Rocket Pip Royale: <a href="https://rocketpiproyale.netlify.app/" target="_blank" rel="noopener">https://rocketpiproyale.netlify.app/</a></li><li>Goober Dash Wiki: <a href="https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki" target="_blank" rel="noopener">https://goober-dash.fandom.com/wiki/Goober_Dash_Wiki</a></li><li>Goober Stats: <a href="https://gooberstats.netlify.app/" target="_blank" rel="noopener">https://gooberstats.netlify.app/</a></li><li>Goober Boards: <a href="https://www.gooberboards.workers.dev" target="_blank" rel="noopener">https://www.gooberboards.workers.dev</a></li><li>Goober Dash Demonlist: <a href="https://everyblaze3gg.wixsite.com/gooberdash-demonlist" target="_blank" rel="noopener">https://everyblaze3gg.wixsite.com/gooberdash-demonlist</a></li><li>Goober Dash Demonlist TP: <a href="https://everyblaze3gg.wixsite.com/gd-demonlist-tp" target="_blank" rel="noopener">https://everyblaze3gg.wixsite.com/gd-demonlist-tp</a></li><li>Kaizo List: <a href="https://kaizolist.github.io/" target="_blank" rel="noopener">https://kaizolist.github.io/</a></li><li>Goober Dash Kaizo spreadsheet: <a href="https://docs.google.com/spreadsheets/d/1mDofZ4qCGyqpzyUf3IdTaaM6_fTXJ-ojbMxXIy6CBbg/" target="_blank" rel="noopener">https://docs.google.com/spreadsheets/d/1mDofZ4qCGyqpzyUf3IdTaaM6_fTXJ-ojbMxXIy6CBbg/</a></li><li>Goober Dash level modding: <a href="https://twhlynch.me/goober-dash-level-modding" target="_blank" rel="noopener">https://twhlynch.me/goober-dash-level-modding</a></li><li>Goober World speedruns: <a href="https://www.speedrun.com/gooberworld" target="_blank" rel="noopener">https://www.speedrun.com/gooberworld</a></li><li>Project Gatherwood info: <a href="https://matrixical.github.io/gather/" target="_blank" rel="noopener">https://matrixical.github.io/gather/</a></li><li>Vortex Thumbnails: <a href="https://vortexthumbnails.netlify.app/" target="_blank" rel="noopener">https://vortexthumbnails.netlify.app/</a></li><li>Modded RBR Versions: <a href="https://moddedrbrversions.netlify.app/" target="_blank" rel="noopener">https://moddedrbrversions.netlify.app/</a></li><li>Chaos Clan: <a href="https://chaosclanrbr.netlify.app/" target="_blank" rel="noopener">https://chaosclanrbr.netlify.app/</a></li></ul>
+</main>
+<!-- ===================== FOOTER ===================== -->
+<footer class="hub-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <p class="footer-copy">Winterpixel Community is not affiliated with or endorsed by Winterpixel Games.</p>
+  </div>
+</footer>
+<script src="js/bottom-bar-loader.js"></script>
+<script>
+(function(){
+  var b=document.getElementById('hamburger'),m=document.getElementById('mobile-menu');
+  b.addEventListener('click',function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o);m.setAttribute('aria-hidden',!o);});
+})();
+</script>
+</body>
+</html>
