@@ -442,7 +442,7 @@
       var rd = (b.rounds || {})[String(n)] || {}, now = n === cur && !finished;
       var name = roundName(b, n);
       var stText = statusText(rd.status), done = rd.status === 'complete';
-      var whenText = done ? '✓ Done' : now ? 'Playing' : stText;
+      var whenText = done ? '' : now ? 'Playing' : stText;   // finished rounds show nothing here
       return '<div class="lv-bk-head' + (now ? ' lv-now' : '') + '"><div class="lv-bk-hrow"><span class="lv-t">' + esc(name) + '</span>' +
         '<span class="lv-t lv-bk-when" title="' + esc(stText) + '">' +
         (now ? '<span class="lv-live"></span>' : '') + esc(whenText) + '</span></div>' + rewardsHtml(rd.rewards) + '</div>';
