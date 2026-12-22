@@ -414,10 +414,10 @@
     return ch.length > 20 ? ch.slice(0, 20).join('') + '…' : String(s);
   }
 
-  /* Rounds 1 to 3 keep the classic shape (each match centred between its two feeders). From Round 4 on,
+  /* Rounds 1 to 4 keep the classic shape (each match centred between its two feeders). From Round 5 on,
      each round's matches sit closer together, a little more each round, centred on the bracket's middle,
      so a later round fits on screen when its header is clicked. Returns the spacing in px, or 0 for classic. */
-  var SLOT_PX = 47, CLOSE_FROM = 3, CLOSE_SLOTS = [72, 96, 120, 140];
+  var SLOT_PX = 47, CLOSE_FROM = 4, CLOSE_SLOTS = [96, 120, 140];
   function closeSlot(i, n, n1) {
     if (i < CLOSE_FROM || !n) return 0;
     var classic = n1 * SLOT_PX / n, want = CLOSE_SLOTS[Math.min(i - CLOSE_FROM, CLOSE_SLOTS.length - 1)];
