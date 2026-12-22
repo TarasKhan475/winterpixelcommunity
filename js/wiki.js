@@ -644,18 +644,16 @@
 
   /* ── Rail ─────────────────────────────────────────────────────────── */
   function rail() {
-    var today = todayUTC(), sp = specialFor(today), S = D.season;
+    var S = D.season;
     var left = Math.max(0, Math.floor((S.end * 1000 - Date.now()) / 86400000));
-    return '<section class="fw-rail-box"><h2>Special mode today</h2><p class="fw-rail-big">' + link(MODE_NAME[sp] || sp) + '</p>' +
-      '<p class="fw-note">Tomorrow: ' + link(MODE_NAME[specialFor(today + 1)] || specialFor(today + 1)) + '</p><p class="fw-note" id="wk-rail-swap"></p></section>' +
-      '<section class="fw-rail-box"><h2>Season ' + S.current + '</h2><p>' + (left ? left + ' days left.' : 'This season has ended.') + '</p><p>' + link('Season pass', 'See the rewards') + '</p></section>' +
+    return '<section class="fw-rail-box"><h2>Season ' + S.current + '</h2><p>' + (left ? left + ' days left.' : 'This season has ended.') + '</p><p>' + link('Season pass', 'See the rewards') + '</p></section>' +
       '<section class="fw-rail-box"><h2>Popular pages</h2><ul>' + [link('Category:Maps', 'Maps'), link('Shots-to-kill calculator'), link('Levels and XP'), link('Crates'), link('Special modes'), link('Nuke')]
         .map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
   }
   function tick() {
     var ms = 86400000 - (Date.now() % 86400000);
     var t = 'Next switch in ' + Math.floor(ms / 3600000) + 'h ' + (Math.floor(ms / 60000) % 60) + 'm.';
-    ['wk-next-swap', 'wk-rail-swap'].forEach(function (id) { var n = $(id); if (n) n.textContent = t; });
+    var n = $('wk-next-swap'); if (n) n.textContent = t;
   }
 
   /* ── Router ───────────────────────────────────────────────────────── */

@@ -194,7 +194,6 @@ h3.fw-h { font-size: 17px; border-bottom: none; }
 .fw-rail-box h2 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--fw-border); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--fw-muted); }
 .fw-rail-box p { margin: 0 0 6px; }
 .fw-rail-box ul { margin: 0; padding-left: 18px; }
-.fw-rail-big { font-size: 18px; font-weight: 600; }
 
 /* Lightbox */
 .wk-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.75); display: grid; place-items: center; padding: 20px; }
