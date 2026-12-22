@@ -99,12 +99,13 @@
   #lv-status.err { color: #ff8a8a; }
 
   /* Playoffs: the whole bracket at once. Rounds are columns, left (Round 1) to right (Final).
-     Every column is as tall as Round 1 and splits its height evenly between its matches, so each
-     match sits halfway between the two it is fed by; the connector lines are drawn on the slots. */
+     Every round stacks its matches with the same small gap and sits centred on the bracket's middle,
+     so the bracket narrows like a funnel toward the Final. The lines from each pair of matches to
+     the next one are drawn in an SVG from the cards' real positions (drawLines). */
   .lv-box.lv-bracket-mode .lv-head { display: none; }
   .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; }
   .lv-bk {
-    --col: 158px; --gap: 20px; --slot: 47px; --line: rgba(255,197,137,0.55);
+    --col: 158px; --gap: 46px; --slot: 47px; --line: rgba(255,197,137,0.55);
     display: inline-block; min-width: 100%; vertical-align: top;
   }
   /* Round headers: one solid bar that stays on top while the bracket scrolls under it. */
@@ -126,14 +127,14 @@
   .lv-bk-rw .lv-chip img { width: 16px; height: 16px; object-fit: contain; }
   .lv-bk-rw .lv-pic img { width: auto; height: 22px; max-width: 26px; }
   .lv-live { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
-  .lv-bk-cols { display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
-  .lv-bk-col { flex: none; width: var(--col); display: flex; flex-direction: column; }
-  .lv-slot { position: relative; flex: 1 1 0; min-height: var(--slot); display: flex; align-items: center; }
+  .lv-bk-cols { position: relative; display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
+  .lv-bk-col { position: relative; z-index: 1; flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; }
+  .lv-slot { position: relative; flex: none; height: var(--slot); display: flex; align-items: center; }
+  .lv-bk-lines { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+  .lv-bk-lines path { fill: none; stroke: rgba(255,197,137,0.28); stroke-width: 1.5; }
+  .lv-bk-lines path.lv-done { stroke: rgba(255,197,137,0.6); }
+  .lv-bk-lines path.lv-hitline { stroke: #fff; stroke-width: 2.5; }
   /* Lines: each pair of slots joins at its middle, then runs across to the next round */
-  .lv-bk-col.lv-feeds .lv-slot::after { content: ''; position: absolute; left: 100%; width: calc(var(--gap) / 2); border: 0 solid var(--line); }
-  .lv-bk-col.lv-feeds .lv-slot:nth-child(odd)::after { top: 50%; height: 50%; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
-  .lv-bk-col.lv-feeds .lv-slot:nth-child(even)::after { bottom: 50%; height: 50%; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
-  .lv-bk-col.lv-fed .lv-slot::before { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--gap) / 2); border-top: 2px solid var(--line); }
   .lv-m { position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden; }
   .lv-m.lv-mlive { border-color: rgba(92,255,122,0.8); }
   .lv-bk.lv-searching .lv-m { opacity: 0.35; }
@@ -158,7 +159,7 @@
   .lv-p .lv-mark { font-size: 11px; }
 
   @media (max-width: 600px) {
-    .lv-bk { --col: 142px; --gap: 16px; }
+    .lv-bk { --col: 142px; --gap: 34px; }
     .lv-bk-heads { padding: 8px 10px; }
     .lv-bk-cols { padding: 4px 10px 14px; }
     .lv-p { grid-template-columns: 24px minmax(0,1fr) auto; gap: 3px; padding: 0 5px; }
@@ -457,7 +458,6 @@
     var cols = nums.map(function(n, i) {
       var list = lists[i];
       var feeds = i < nums.length - 1 && lists[i + 1].length * 2 === list.length;
-      var fed = i > 0 && lists[i - 1].length === list.length * 2;
       var slots = list.map(function(e) {
         var m = e.m;
         var p1 = player(m, 'player1', 'player1_seed', players), p2 = player(m, 'player2', 'player2_seed', players);
@@ -474,14 +474,15 @@
           return '<' + open + ' class="' + cls + '"><span class="lv-t lv-seed">#' + esc(p.seed != null ? p.seed : '') + '</span>' +
             '<span class="lv-t lv-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span><span class="lv-t lv-mark">' + (isChamp ? 'Champion' : '') + '</span></' + open.split(' ')[0] + '>';
         }
-        return '<div class="lv-slot"><div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + '" data-round="' + n + '">' +
+        return '<div class="lv-slot"><div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + (done ? ' lv-mdone' : '') + '" data-round="' + n + '">' +
           row(p1, false) + row(p2, true) + '</div></div>';
       }).join('');
       if (!list.length) slots = '<div class="lv-slot"><div class="lv-m"><div class="lv-p lv-tbd"><span></span><span class="lv-t">No matches yet</span><span></span></div></div></div>';
-      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (fed ? ' lv-fed' : '') + '">' + slots + '</div>';
+      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + '">' + slots + '</div>';
     }).join('');
 
-    $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols">' + cols + '</div></div>';
+    $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
+    drawLines();
     var np = parseInt(b.num_players, 10) || Object.keys(players).length;
     if (q && !hits) setStatus('Nobody in the bracket matches that name');
     else setStatus(fmt(np) + ' players · ' + (finished ? 'playoffs finished' : 'current round: ' + roundName(b, cur || 1)));
@@ -492,6 +493,37 @@
     else if (scroll) target = $('lv-rows').querySelector('.lv-m[data-round="' + (finished ? nums[nums.length - 1] : cur) + '"]');
     if (target && (scroll || q)) scrollToMatch(target);
   }
+
+  /* Curved lines from each pair of matches to the match their winners meet in. Positions come from
+     the cards themselves, so the lines follow any column width or screen size. Lines out of a
+     finished match are brighter, and a searched player's path is drawn in white. */
+  function drawLines() {
+    var wrap = document.querySelector('#lv-rows .lv-bk-cols'), svg = wrap && wrap.querySelector('.lv-bk-lines');
+    if (!svg) return;
+    var base = wrap.getBoundingClientRect();
+    if (!base.width) return;   // not visible yet; drawn again when the tab is shown
+    svg.setAttribute('width', wrap.scrollWidth); svg.setAttribute('height', wrap.scrollHeight);
+    var cols = Array.prototype.slice.call(wrap.querySelectorAll('.lv-bk-col')), out = [];
+    function box(el) { var r = el.getBoundingClientRect(); return { l: r.left - base.left, r: r.right - base.left, y: r.top - base.top + r.height / 2 }; }
+    for (var i = 0; i + 1 < cols.length; i++) {
+      if (!cols[i].classList.contains('lv-feeds')) continue;
+      var a = cols[i].querySelectorAll('.lv-m'), b = cols[i + 1].querySelectorAll('.lv-m');
+      for (var j = 0; j < a.length; j++) {
+        var to = b[Math.floor(j / 2)]; if (!to) continue;
+        var p = box(a[j]), q = box(to), mid = (p.r + q.l) / 2;
+        var cls = a[j].querySelector('.lv-win.lv-hit') && to.classList.contains('lv-mhit') ? 'lv-hitline' : a[j].classList.contains('lv-mdone') ? 'lv-done' : '';
+        out.push('<path' + (cls ? ' class="' + cls + '"' : '') + ' d="M' + p.r.toFixed(1) + ' ' + p.y.toFixed(1) + 'C' + mid.toFixed(1) + ' ' + p.y.toFixed(1) + ' ' +
+          mid.toFixed(1) + ' ' + q.y.toFixed(1) + ' ' + q.l.toFixed(1) + ' ' + q.y.toFixed(1) + '"/>');
+      }
+    }
+    // white lines last, so a searched path is drawn over the others
+    out.sort(function(x, y) { return (x.indexOf('lv-hitline') !== -1) - (y.indexOf('lv-hitline') !== -1); });
+    svg.innerHTML = out.join('');
+  }
+  var linesTimer = null;
+  function redrawSoon() { clearTimeout(linesTimer); linesTimer = setTimeout(function() { if (st.type === 'playoffs' && st.bracket) drawLines(); }, 120); }
+  window.addEventListener('resize', redrawSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawSoon);
 
   function scrollToMatch(el) {
     var list = $('lv-list'), lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -571,7 +603,7 @@
     needsPlayer: false,
     onShow: function() {
       fit(); requestAnimationFrame(fit);
-      if (!st.loaded) { st.loaded = true; load(); } else writeUrl();
+      if (!st.loaded) { st.loaded = true; load(); } else { writeUrl(); redrawSoon(); }
     },
   });
 })();
