@@ -99,9 +99,9 @@
   #lv-status.err { color: #ff8a8a; }
 
   /* Playoffs: the whole bracket at once. Rounds are columns, left (Round 1) to right (Final).
-     Every round stacks its matches with the same small gap and sits centred on the bracket's middle,
-     so the bracket narrows like a funnel toward the Final. The lines from each pair of matches to
-     the next one are drawn in an SVG from the cards' real positions (drawLines). */
+     Every column is as tall as Round 1 and splits its height evenly between its matches, so each
+     match sits centred between the two matches that feed it. The lines from each pair to the next
+     match are drawn in an SVG from the cards' real positions (drawLines). */
   .lv-box.lv-bracket-mode .lv-head { display: none; }
   .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; }
   .lv-bk {
@@ -130,7 +130,7 @@
   .lv-live { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
   .lv-bk-cols { position: relative; display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
   .lv-bk-col { position: relative; z-index: 1; flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; }
-  .lv-slot { position: relative; flex: none; height: calc(var(--card) + var(--rgap, 4px)); display: flex; align-items: center; }
+  .lv-slot { position: relative; flex: 1 1 0; min-height: calc(var(--card) + 4px); display: flex; align-items: center; }
   .lv-bk-lines { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
   .lv-bk-lines path { fill: none; stroke: rgba(255,197,137,0.28); stroke-width: 1.5; }
   .lv-bk-lines path.lv-done { stroke: rgba(255,197,137,0.6); }
@@ -394,8 +394,6 @@
     return ch.length > 20 ? ch.slice(0, 20).join('') + '…' : String(s);
   }
 
-  var ROUND_GAPS = [4, 14, 26, 40, 56, 70, 80];   // px between matches in round 1, 2, 3 ... (capped)
-
   function sortedMatches(rd) {
     var ms = (rd && rd.matches) || {};
     return Object.keys(ms).sort(function(a, c) { return parseInt(a, 10) - parseInt(c, 10); })
@@ -483,8 +481,7 @@
           row(p1, false) + row(p2, true) + '</div></div>';
       }).join('');
       if (!list.length) slots = '<div class="lv-slot"><div class="lv-m"><div class="lv-p lv-tbd"><span></span><span class="lv-t">No matches yet</span><span></span></div></div></div>';
-      // Space between matches grows a little each round (not doubling), so later rounds stay close to the middle
-      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + '" style="--rgap:' + ROUND_GAPS[Math.min(i, ROUND_GAPS.length - 1)] + 'px">' + slots + '</div>';
+      return '<div class="lv-bk-col' + (feeds ? ' lv-feeds' : '') + (i === 0 ? ' lv-first' : '') + '">' + slots + '</div>';
     }).join('');
 
     $('lv-rows').innerHTML = '<div class="lv-bk' + (q ? ' lv-searching' : '') + '"><div class="lv-bk-heads">' + heads + '</div><div class="lv-bk-cols"><svg class="lv-bk-lines" aria-hidden="true"></svg>' + cols + '</div></div>';
