@@ -355,7 +355,7 @@
         ' widest of the ' + ranked.length + ' maps. ' : '') +
         (puKeys.length ? 'It has ' + m.powerups.length + ' powerups placed on it from the start.' : 'No powerups are placed on it, so every powerup comes from crates.') + '</p>' },
       { h: 'Layout', html: '<figure class="fw-figure">' + '<a href="' + MAPS + esc(m.id) + '.webp" class="fw-lightbox">' + mapImg(m, 'fw-fig-img') + '</a>' +
-        '<figcaption>The terrain of ' + esc(m.name) + '. The solid line is where the water starts in a full lobby; the dashed line is where it starts with few players. Icons mark placed powerups.</figcaption></figure>' }
+        '<figcaption>The terrain of ' + esc(m.name) + '. The solid line is where the water starts in a full lobby; the dashed line is where it starts with few players. The yellow line is the helicopter\'s flight path, from the dot to the arrow. Icons mark placed powerups.</figcaption></figure>' }
     ];
     if (puKeys.length) {
       secs.push({ h: 'Placed powerups', html: table(['Powerup', 'Count'], puKeys.map(function (k) {
