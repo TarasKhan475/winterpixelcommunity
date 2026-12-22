@@ -262,6 +262,7 @@
 
   /* ── Main page ────────────────────────────────────────────────────── */
   function pageMain() {
+    var today = todayUTC(), sp = specialFor(today);
     var portals = [
       ['Category:Maps', 'Maps', 'mode-solo', D.maps.length + ' maps with previews'],
       ['Category:Weapons', 'Weapons', 'pu-nuke', WEAPONS.length + ' weapons and ' + PERKS.length + ' perks'],
@@ -278,6 +279,8 @@
       '<div class="fw-portals">' + portals.map(function (p) {
         return '<a class="fw-portal" href="#/' + esc(slug(p[0])) + '">' + icon(p[2], 'fw-portal-ic') + '<b>' + esc(p[1]) + '</b><small>' + esc(p[3]) + '</small></a>';
       }).join('') + '</div>' +
+      '<section class="fw-mp-special"><h2 class="fw-h">Today\'s special mode</h2><p><b>' + link(MODE_NAME[sp] || sp) + '</b> is on until midnight UTC. ' +
+      'Tomorrow it is ' + link(MODE_NAME[specialFor(today + 1)] || specialFor(today + 1)) + '.</p><p>' + link('Special modes', 'See the full schedule') + '</p></section>' +
       navGame();
     return { title: 'Rocket Bot Royale Wiki', kicker: '', html: html };
   }
