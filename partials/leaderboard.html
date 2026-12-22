@@ -229,7 +229,7 @@
     display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,197,137,0.18);
     color: var(--lv-tan); font-size: 11px; font-weight: 800; line-height: 1.3;
   }
-  .lv-vs-tag { font-size: 12px; min-height: 15px; }
+  .lv-vs-tag { font-size: 12px; }
   .lv-vs-mid { display: flex; align-items: center; justify-content: center; }
   .lv-vs-mid .lv-t { font-size: 18px; color: var(--lv-tan); }
   .lv-vs-p.lv-win { background: linear-gradient(rgba(92,255,122,0.2), rgba(92,255,122,0.06)); }
@@ -650,8 +650,8 @@
       var mhit = hit(p1) || hit(p2), isFinal = i === nums.length - 1 && list.length === 1;
       if (mhit) hits++;
       function side(p, isP2) {
-        if (!p) return '<div class="lv-vs-p lv-tbd"><img class="lv-vs-tank" src="' + esc(RBR.DEFAULT_TANK) + '" alt="">' +
-          '<div class="lv-vs-who"><span class="lv-t lv-vs-name">' + (isP2 && m.is_bye ? 'Bye' : 'TBD') + '</span></div><span class="lv-t lv-vs-tag"></span></div>';
+        if (!p) return '<div class="lv-vs-p lv-tbd"><img class="lv-vs-tank" loading="lazy" decoding="async" width="84" height="63" src="' + esc(RBR.DEFAULT_TANK) + '" alt="">' +
+          '<div class="lv-vs-who"><span class="lv-t lv-vs-name">' + (isP2 && m.is_bye ? 'Bye' : 'TBD') + '</span></div></div>';
         var win = !!w && (w.seed != null && p.seed != null ? String(w.seed) === String(p.seed) : !!w.user_id && w.user_id === p.user_id);
         var lose = done && w && !win, champ = win && done && isFinal;
         var look = lookFor(p);
@@ -660,11 +660,11 @@
         var uid = p.user_id ? ' data-look-for="' + esc(p.user_id) + '"' : '';
         return '<' + open + ' class="' + cls + '">' +
           (champ ? '<img class="lv-vs-crown" src="' + esc(PRIZE_IMG.trophy) + '" alt="">' : '') +
-          '<img class="lv-vs-tank"' + uid + ' src="' + esc(look.skin ? RBR.tankSrc(look.skin) : RBR.DEFAULT_TANK) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(RBR.DEFAULT_TANK) + '\'">' +
+          '<img class="lv-vs-tank"' + uid + ' loading="lazy" decoding="async" width="84" height="63" src="' + esc(look.skin ? RBR.tankSrc(look.skin) : RBR.DEFAULT_TANK) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(RBR.DEFAULT_TANK) + '\'">' +
           '<div class="lv-vs-who"><span class="lv-t lv-vs-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span>' +
-            '<img class="lv-vs-badge"' + uid + (look.badge ? ' src="' + esc(RBR.PATH_BADGE + look.badge + '.png') + '"' : ' hidden') + ' alt="" onerror="this.hidden=true"></div>' +
-          '<span class="lv-vs-seed">Seed ' + esc(p.seed != null ? p.seed : '?') + '</span>' +
-          '<span class="lv-t lv-vs-tag">' + (champ ? 'Champion' : win && done ? 'Advances' : '') + '</span></' + open.split(' ')[0] + '>';
+            '<img class="lv-vs-badge"' + uid + ' loading="lazy" decoding="async"' + (look.badge ? ' src="' + esc(RBR.PATH_BADGE + look.badge + '.png') + '"' : ' hidden') + ' alt="" onerror="this.hidden=true"></div>' +
+          '<span class="lv-vs-seed">#' + esc(p.seed != null ? p.seed : '?') + '</span>' +
+          (champ ? '<span class="lv-t lv-vs-tag">Champion</span>' : '') + '</' + open.split(' ')[0] + '>';
       }
       return '<div class="lv-vs' + (big ? ' lv-vs-big' : '') + (big && done ? ' lv-done-final' : '') + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + '" data-round="' + n + '">' +
         side(p1, false) + '<div class="lv-vs-mid"><span class="lv-t">' + (live ? 'LIVE' : 'VS') + '</span></div>' + side(p2, true) + '</div>';
@@ -695,10 +695,10 @@
       }
       var ri = st.rnd, rn = nums[ri], rlist = lists[ri] || [];
       var rd = (b.rounds || {})[String(rn)] || {};
+      // Every round uses the versus cards (tank pictures load lazily, so a 128-match round stays quick); the Final is one big card
       var small = rlist.length <= 8, big = rlist.length === 1;
       var cardsHtml = big ? vsCard(rlist[0], rn, ri, rlist, true)
-        : small ? '<div class="lv-vs-grid' + (q ? ' lv-searching' : '') + '">' + rlist.map(function(e) { return vsCard(e, rn, ri, rlist, false); }).join('') + '</div>'
-        : '<div class="lv-rd-grid' + (q ? ' lv-searching' : '') + '">' + rlist.map(function(e) { return card(e, rn, ri, rlist); }).join('') + '</div>';
+        : '<div class="lv-vs-grid' + (q ? ' lv-searching' : '') + '">' + rlist.map(function(e) { return vsCard(e, rn, ri, rlist, false); }).join('') + '</div>';
       var bar = '<div class="lv-rd-bar">' +
         '<button type="button" class="lv-rd-nav" data-nav="-1" aria-label="Previous round"' + (ri <= 0 ? ' disabled' : '') + '>‹</button>' +
         '<div class="lv-rd-mid"><div class="lv-rd-title"><span class="lv-t">' + esc(roundName(b, rn)) + '</span>' + roundStatus(rn) + '</div>' + rewardsHtml(rd.rewards) + '</div>' +
