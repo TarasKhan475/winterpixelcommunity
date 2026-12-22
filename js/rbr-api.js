@@ -91,6 +91,13 @@
     return p;
   };
 
+  // Playoff bracket for one season, as the game's Playoffs screen loads it. Throws if unavailable.
+  RBR.playoffBracket = async function(season) {
+    var b = await rpc('tankkings_get_season_playoff_bracket', { season_number: Number(season) });
+    if (!b || typeof b !== 'object' || !b.rounds) throw new Error('No playoff bracket for season ' + season);
+    return b;
+  };
+
   RBR.lookupFriendCode = async function(code) {
     try {
       var p = await rpc('winterpixel_query_user_id_for_friend_code', { friend_code: code.toLowerCase() });
