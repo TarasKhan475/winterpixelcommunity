@@ -98,7 +98,43 @@
   .lv-foot .lv-t { color: var(--lv-tan); }
   #lv-status.err { color: #ff8a8a; }
 
+  /* Playoffs bracket (third toggle option) */
+  .lv-box.lv-bracket-mode .lv-head { display: none; }
+  .lv-rounds {
+    position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 10px 14px; background: rgba(0,0,0,0.5); border-radius: 15px 15px 0 0;
+  }
+  .lv-rbtn {
+    height: 32px; padding: 0 12px; border: none; border-radius: 6px; cursor: pointer;
+    background: rgba(0,0,0,0.45); color: var(--lv-tan); font-size: 14px; font-weight: 700;
+  }
+  .lv-rbtn.active { background: rgba(255,255,255,0.5); color: #fff; }
+  .lv-rbtn .lv-live { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #5CFF7A; vertical-align: middle; }
+  .lv-rinfo { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 16px 4px; }
+  .lv-rinfo .lv-sub { color: var(--lv-tan); }
+  .lv-chip { display: inline-flex; align-items: center; gap: 6px; }
+  .lv-chip img { width: 26px; height: 26px; object-fit: contain; }
+  .lv-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; padding: 10px 14px 16px; }
+  .lv-match { background: rgba(0,0,0,0.38); border-radius: 10px; overflow: hidden; }
+  .lv-mhead { display: flex; justify-content: space-between; padding: 6px 10px; background: rgba(0,0,0,0.35); }
+  .lv-mhead .lv-t { font-size: 13px; color: var(--lv-tan); }
+  .lv-p {
+    display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 8px; align-items: center;
+    width: 100%; min-height: 38px; padding: 0 10px; background: transparent; border: none; text-align: left;
+  }
+  button.lv-p { cursor: pointer; }
+  button.lv-p:hover, button.lv-p:focus-visible { background: rgba(255,255,255,0.14); outline: none; }
+  .lv-p + .lv-p { border-top: 2px solid rgba(0,0,0,0.35); }
+  .lv-p .lv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lv-p .lv-seed { color: var(--lv-tan); font-size: 13px; }
+  .lv-p.lv-win { background: rgba(92,255,122,0.16); }
+  .lv-p.lv-win .lv-mark { color: #5CFF7A; }
+  .lv-p.lv-lose > .lv-t:nth-child(2) { opacity: 0.55; }
+  .lv-p.lv-tbd .lv-t { opacity: 0.6; }
+  .lv-p.lv-hit { box-shadow: inset 4px 0 0 #fff; }
+
   @media (max-width: 600px) {
+    .lv-matches { grid-template-columns: 1fr; padding: 10px; }
     .lv-head, .lv-row { grid-template-columns: 46px minmax(0, 1fr) 56px 80px; gap: 6px; padding: 0 10px; }
     .lv-dd { flex: 1; }
   }
@@ -117,6 +153,7 @@
     <div class="lv-toggle" role="group" aria-label="Leaderboard type">
       <button type="button" data-type="trophies" class="active">Trophies</button>
       <button type="button" data-type="points">Points</button>
+      <button type="button" data-type="playoffs">Playoffs</button>
     </div>
   </div>
 
@@ -133,10 +170,12 @@
 <script>
 (function() {
   var ARCHIVED_THROUGH = 61, LATEST_SEASON = 62, DEFAULT_SEASON = 62, PAGE_SIZE = 100, EXTRA_HEIGHT = 260;   // 0-60 archived, 61 = live
-  var st = { type: 'trophies', season: DEFAULT_SEASON, players: [], filtered: [], shown: 0, loadId: 0, loaded: false };
+  var FIRST_PLAYOFF_SEASON = 51;   // the game's season list turns playoffs on from season 51
+  var st = { type: 'trophies', season: DEFAULT_SEASON, players: [], filtered: [], shown: 0, loadId: 0, loaded: false,
+             bracket: null, round: 1 };
   var esc = RBR.escHtml, fmt = RBR.fmt;
   function $(id) { return document.getElementById(id); }
-  function typeLabel(t) { return t === 'points' ? 'Points' : 'Trophies'; }
+  function typeLabel(t) { return t === 'points' ? 'Points' : t === 'playoffs' ? 'Playoffs' : 'Trophies'; }
   function setStatus(msg, err) { $('lv-status').textContent = msg || ''; $('lv-status').className = 'lv-t' + (err ? ' err' : ''); }
 
   /* Fill the viewport exactly so the page never scrolls; only .lv-list does. */
@@ -190,6 +229,9 @@
     $('lv-score-head').textContent = typeLabel(st.type).toUpperCase();
     setStatus('Loading season ' + st.season + '…');
     writeUrl();
+    document.querySelector('#view-leaderboard .lv-box').classList.toggle('lv-bracket-mode', st.type === 'playoffs');
+    $('lv-search').placeholder = st.type === 'playoffs' ? 'Find a player in the bracket' : 'Filter by username or user ID';
+    if (st.type === 'playoffs') return loadBracket(id);
     try {
       var data = await RBR.leaderboard({ action: 'board', type: st.type, season: st.season });
       if (id !== st.loadId) return;
@@ -207,6 +249,7 @@
   }
 
   function filter() {
+    if (st.type === 'playoffs') { if (st.bracket) renderBracket(); return; }
     var q = $('lv-search').value.trim().toLowerCase();
     st.filtered = !q ? st.players : st.players.filter(function(p) {
       return (p.username || '').toLowerCase().indexOf(q) !== -1 || (p.owner_id || '').toLowerCase().indexOf(q) !== -1;
@@ -235,6 +278,117 @@
     st.shown += next.length;
   }
 
+  /* ---- Playoffs bracket ----
+     Same call the game's Playoffs screen makes (tankkings_get_season_playoff_bracket).
+     Shape: { num_players, current_round, status, players: { seed: {username,user_id,seed} },
+              rounds: { n: { status, round_start_time, rewards, matches: { n: {player1_seed, player2_seed, winner_seed, is_bye, status, ...} } } } } */
+  async function loadBracket(id) {
+    st.bracket = null;
+    try {
+      var b = await RBR.playoffBracket(st.season);
+      if (id !== st.loadId) return;
+      st.bracket = b;
+      var keys = roundKeys(b);
+      var cur = parseInt(b.current_round, 10);
+      st.round = keys.indexOf(cur) !== -1 ? cur : keys[keys.length - 1] || 1;
+      $('lv-source').textContent = b.status === 'complete' ? 'Finished' : 'Live';
+      renderBracket();
+    } catch (e) {
+      if (id !== st.loadId) return;
+      console.warn('[leaderboard] bracket:', e);
+      $('lv-rows').innerHTML = '<div class="lv-empty lv-t">Couldn\'t load the playoff bracket for season ' + st.season +
+        '. It may not have started yet, or the game server didn\'t answer. Try again in a moment.</div>';
+      setStatus('Bracket unavailable', true);
+    }
+  }
+
+  function roundKeys(b) {
+    return Object.keys(b.rounds || {}).map(function(k) { return parseInt(k, 10); })
+      .filter(function(n) { return !isNaN(n); }).sort(function(a, c) { return a - c; });
+  }
+  function totalRounds(b) {
+    var n = parseInt(b.num_players, 10) || 0, r = 0;
+    while ((1 << r) < n) r++;
+    return Math.max(r, roundKeys(b).length);
+  }
+  function roundName(b, n) {
+    var left = totalRounds(b) - n;
+    return left === 0 ? 'Final' : left === 1 ? 'Semifinals' : left === 2 ? 'Quarterfinals' : 'Round ' + n;
+  }
+  function player(match, key, seedKey, players) {
+    var s = parseInt(match[seedKey], 10);
+    if (s > 0 && players[String(s)]) return players[String(s)];
+    var p = match[key];
+    return p && typeof p === 'object' && Object.keys(p).length ? p : null;
+  }
+  function when(t) {
+    t = Number(t) || 0;
+    if (!t) return '';
+    var d = new Date(t > 1e12 ? t : t * 1000);
+    return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function statusText(s) {
+    return s === 'complete' ? 'Done' : s === 'active' || s === 'in_progress' ? 'Playing' : s === 'pre' ? 'Starting soon' : s && s !== 'pending' ? RBR.niceName(s) : 'Waiting';
+  }
+
+  function rewardsHtml(r) {
+    if (!r) return '';
+    var h = [];
+    if (+r.coins) h.push('<span class="lv-chip"><img src="ui/wiki/icons/coin.webp" alt=""><span class="lv-t">' + fmt(r.coins) + ' coins</span></span>');
+    if (+r.gems) h.push('<span class="lv-chip"><img src="ui/wiki/icons/gem.webp" alt=""><span class="lv-t">' + fmt(r.gems) + ' gems</span></span>');
+    if (r.badge) h.push('<span class="lv-chip"><img src="' + esc(RBR.PATH_BADGE + r.badge + '.png') + '" alt="" onerror="this.remove()"><span class="lv-t">' + esc(RBR.niceName(r.badge)) + ' badge</span></span>');
+    if (r.skin) h.push('<span class="lv-chip"><img src="' + esc(RBR.tankSrc(r.skin)) + '" alt="" onerror="this.remove()"><span class="lv-t">' + esc(RBR.niceName(r.skin)) + '</span></span>');
+    if (r.physical) h.push('<span class="lv-chip"><span class="lv-t">' + esc(RBR.niceName(r.physical)) + '</span></span>');
+    return h.length ? '<span class="lv-t lv-sub">Reward for winning:</span>' + h.join('') : '';
+  }
+
+  function renderBracket() {
+    var b = st.bracket, players = b.players || {}, keys = roundKeys(b);
+    var q = $('lv-search').value.trim().toLowerCase();
+    var cur = parseInt(b.current_round, 10);
+    var h = '<div class="lv-rounds" role="tablist" aria-label="Playoff rounds">' + keys.map(function(n) {
+      var live = n === cur && b.status !== 'complete';
+      return '<button type="button" class="lv-rbtn' + (n === st.round ? ' active' : '') + '" role="tab" aria-selected="' + (n === st.round) + '" data-round="' + n + '">' +
+        esc(roundName(b, n)) + (live ? '<span class="lv-live" title="Current round"></span>' : '') + '</button>';
+    }).join('') + '</div>';
+
+    var rd = (b.rounds || {})[String(st.round)] || {};
+    var start = when(rd.round_start_time);
+    h += '<div class="lv-rinfo"><span class="lv-t">' + esc(roundName(b, st.round)) + ': ' + esc(statusText(rd.status)) + '</span>' +
+      (start ? '<span class="lv-t lv-sub">Starts ' + esc(start) + '</span>' : '') + '</div>';
+    var rw = rewardsHtml(rd.rewards);
+    if (rw) h += '<div class="lv-rinfo">' + rw + '</div>';
+
+    var matches = rd.matches || {}, mk = Object.keys(matches).sort(function(a, c) { return parseInt(a, 10) - parseInt(c, 10); });
+    var shown = 0;
+    var cards = mk.map(function(k) {
+      var m = matches[k] || {};
+      var p1 = player(m, 'player1', 'player1_seed', players), p2 = player(m, 'player2', 'player2_seed', players);
+      var w = player(m, 'winner', 'winner_seed', players);
+      var done = m.status === 'complete';
+      var hit = function(p) { return q && p && (((p.username || '') + ' ' + (p.user_id || '')).toLowerCase().indexOf(q) !== -1); };
+      if (q && !hit(p1) && !hit(p2)) return '';
+      shown++;
+      function row(p, isP2) {
+        if (!p) return '<div class="lv-p lv-tbd"><span class="lv-t lv-seed"></span><span class="lv-t">' + (isP2 && m.is_bye ? 'BYE' : 'TBD') + '</span><span></span></div>';
+        var win = w && w.user_id && w.user_id === p.user_id, lose = done && w && !win;
+        var cls = 'lv-p' + (win ? ' lv-win' : '') + (lose ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
+        var tag = p.user_id ? 'button type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(p.username || 'player') + ' in Stats"' : 'div';
+        return '<' + tag + ' class="' + cls + '"><span class="lv-t lv-seed">#' + esc(p.seed != null ? p.seed : '') + '</span>' +
+          '<span class="lv-t">' + esc(p.username || 'Unknown') + '</span><span class="lv-t lv-mark">' + (win ? (m.is_bye ? 'Bye' : 'Won') : '') + '</span></' + tag.split(' ')[0] + '>';
+      }
+      return '<div class="lv-match"><div class="lv-mhead"><span class="lv-t">Match ' + esc(k) + '</span><span class="lv-t">' +
+        esc(m.is_bye ? 'Bye' : statusText(m.status)) + '</span></div>' + row(p1, false) + row(p2, true) + '</div>';
+    }).join('');
+
+    if (!mk.length) cards = '<div class="lv-empty lv-t">No matches in this round yet.</div>';
+    else if (!shown) cards = '<div class="lv-empty lv-t">Nobody in this round matches that name.</div>';
+    else cards = '<div class="lv-matches">' + cards + '</div>';
+    $('lv-rows').innerHTML = h + cards;
+    var np = parseInt(b.num_players, 10) || Object.keys(players).length;
+    setStatus(fmt(np) + ' players · ' + (b.status === 'complete' ? 'playoffs finished' : 'current round: ' + roundName(b, cur || st.round)));
+  }
+
   /* ---- Init ---- */
   var ddBtn = $('lv-season-btn'), ddMenu = $('lv-season-menu');
   function seasonLabel(n) { return n === 0 ? 'Season 0 (Launch)' : n > ARCHIVED_THROUGH ? 'Season ' + n + ' (Live)' : 'Season ' + n; }
@@ -246,7 +400,8 @@
   function markSeason() {
     ddBtn.textContent = seasonLabel(st.season);
     ddMenu.querySelectorAll('.lv-dd-opt').forEach(function(o) {
-      var on = parseInt(o.dataset.season, 10) === st.season;
+      var n = parseInt(o.dataset.season, 10), on = n === st.season;
+      o.hidden = st.type === 'playoffs' && n < FIRST_PLAYOFF_SEASON;
       o.classList.toggle('sel', on); o.setAttribute('aria-selected', on);
     });
   }
@@ -275,7 +430,8 @@
   var params = new URLSearchParams(location.search);
   var ps = parseInt(params.get('season'), 10);
   if (!isNaN(ps) && ps >= 0 && ps <= LATEST_SEASON) st.season = ps;
-  if (params.get('type') === 'points') st.type = 'points';
+  if (params.get('type') === 'points' || params.get('type') === 'playoffs') st.type = params.get('type');
+  if (st.type === 'playoffs' && st.season < FIRST_PLAYOFF_SEASON) st.season = LATEST_SEASON;
   markSeason();
   document.querySelectorAll('.lv-toggle button').forEach(function(b) {
     b.classList.toggle('active', b.dataset.type === st.type);
@@ -283,6 +439,8 @@
       if (st.type === b.dataset.type) return;
       st.type = b.dataset.type;
       document.querySelectorAll('.lv-toggle button').forEach(function(x) { x.classList.toggle('active', x === b); });
+      if (st.type === 'playoffs' && st.season < FIRST_PLAYOFF_SEASON) st.season = LATEST_SEASON;
+      markSeason();
       load();
     });
   });
@@ -290,9 +448,13 @@
   $('lv-search').addEventListener('input', function() { clearTimeout(t); t = setTimeout(filter, 200); });
   $('lv-list').addEventListener('scroll', function() {
     var l = $('lv-list');
-    if (st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();
+    if (st.type !== 'playoffs' && st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();
   });
-  $('lv-rows').addEventListener('click', function(e) { var el = e.target.closest('[data-id]'); if (el) RBRHub.openPlayer(el.dataset.id); });
+  $('lv-rows').addEventListener('click', function(e) {
+    var r = e.target.closest('[data-round]');
+    if (r) { st.round = parseInt(r.dataset.round, 10); renderBracket(); return; }
+    var el = e.target.closest('[data-id]'); if (el) RBRHub.openPlayer(el.dataset.id);
+  });
   window.addEventListener('resize', fit);
 
   RBRHub.registerView('leaderboard', {
