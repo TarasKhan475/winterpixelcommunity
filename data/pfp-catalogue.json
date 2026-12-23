@@ -276,6 +276,52 @@
     ]
   },
   {
+    "name": "Angler",
+    "searchKey": "angler",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_angler.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_angler.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_angler.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_angler.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_angler.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_angler.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_angler.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_angler.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_angler.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_angler.png"
+      }
+    ]
+  },
+  {
     "name": "Anubis",
     "searchKey": "anubis",
     "colors": [
@@ -1108,6 +1154,52 @@
     ]
   },
   {
+    "name": "Blackhole",
+    "searchKey": "blackhole",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_blackhole.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_blackhole.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_blackhole.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_blackhole.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_blackhole.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_blackhole.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_blackhole.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_blackhole.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_blackhole.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_blackhole.png"
+      }
+    ]
+  },
+  {
     "name": "Blade",
     "searchKey": "blade",
     "colors": [
@@ -1292,6 +1384,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_blowfish.png"
+      }
+    ]
+  },
+  {
+    "name": "Boar",
+    "searchKey": "boar",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_boar.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_boar.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_boar.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_boar.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_boar.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_boar.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_boar.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_boar.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_boar.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_boar.png"
       }
     ]
   },
@@ -1600,6 +1738,16 @@
     ]
   },
   {
+    "name": "Brain Bot",
+    "searchKey": "brain_bot",
+    "colors": [
+      {
+        "label": "default",
+        "file": "ui/icons/pfp/brain_bot.png"
+      }
+    ]
+  },
+  {
     "name": "Bug",
     "searchKey": "bug",
     "colors": [
@@ -1734,6 +1882,98 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_bulb.png"
+      }
+    ]
+  },
+  {
+    "name": "Bull",
+    "searchKey": "bull",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_bull.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_bull.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_bull.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_bull.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_bull.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_bull.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_bull.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_bull.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_bull.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_bull.png"
+      }
+    ]
+  },
+  {
+    "name": "Bunny",
+    "searchKey": "bunny",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_bunny.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_bunny.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_bunny.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_bunny.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_bunny.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_bunny.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_bunny.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_bunny.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_bunny.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_bunny.png"
       }
     ]
   },
@@ -2612,6 +2852,52 @@
     ]
   },
   {
+    "name": "Chameleon",
+    "searchKey": "chameleon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_chameleon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_chameleon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_chameleon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_chameleon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_chameleon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_chameleon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_chameleon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_chameleon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_chameleon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_chameleon.png"
+      }
+    ]
+  },
+  {
     "name": "Chessking",
     "searchKey": "chessking",
     "colors": [
@@ -2888,6 +3174,98 @@
     ]
   },
   {
+    "name": "Cookie",
+    "searchKey": "cookie",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_cookie.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_cookie.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_cookie.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_cookie.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_cookie.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_cookie.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_cookie.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_cookie.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_cookie.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_cookie.png"
+      }
+    ]
+  },
+  {
+    "name": "Core",
+    "searchKey": "core",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_core.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_core.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_core.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_core.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_core.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_core.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_core.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_core.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_core.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_core.png"
+      }
+    ]
+  },
+  {
     "name": "Crab",
     "searchKey": "crab",
     "colors": [
@@ -3022,6 +3400,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_crawler.png"
+      }
+    ]
+  },
+  {
+    "name": "Crystal",
+    "searchKey": "crystal",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_crystal.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_crystal.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_crystal.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_crystal.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_crystal.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_crystal.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_crystal.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_crystal.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_crystal.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_crystal.png"
       }
     ]
   },
@@ -3770,6 +4194,52 @@
     ]
   },
   {
+    "name": "Eggbasket",
+    "searchKey": "eggbasket",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_eggbasket.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_eggbasket.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_eggbasket.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_eggbasket.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_eggbasket.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_eggbasket.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_eggbasket.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_eggbasket.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_eggbasket.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_eggbasket.png"
+      }
+    ]
+  },
+  {
     "name": "Elf",
     "searchKey": "elf",
     "colors": [
@@ -3996,6 +4466,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_f1.png"
+      }
+    ]
+  },
+  {
+    "name": "Fire",
+    "searchKey": "fire",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_fire.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_fire.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_fire.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_fire.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_fire.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_fire.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_fire.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_fire.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_fire.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_fire.png"
       }
     ]
   },
@@ -4326,6 +4842,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_flask.png"
+      }
+    ]
+  },
+  {
+    "name": "Flower",
+    "searchKey": "flower",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_flower.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_flower.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_flower.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_flower.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_flower.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_flower.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_flower.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_flower.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_flower.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_flower.png"
       }
     ]
   },
@@ -4698,6 +5260,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_gears.png"
+      }
+    ]
+  },
+  {
+    "name": "Geometric",
+    "searchKey": "geometric",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_geometric.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_geometric.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_geometric.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_geometric.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_geometric.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_geometric.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_geometric.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_geometric.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_geometric.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_geometric.png"
       }
     ]
   },
@@ -6138,6 +6746,236 @@
     ]
   },
   {
+    "name": "Hauntcat",
+    "searchKey": "hauntcat",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_hauntcat.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_hauntcat.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_hauntcat.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_hauntcat.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_hauntcat.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_hauntcat.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_hauntcat.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_hauntcat.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_hauntcat.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_hauntcat.png"
+      }
+    ]
+  },
+  {
+    "name": "Hauntcoffin",
+    "searchKey": "hauntcoffin",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_hauntcoffin.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_hauntcoffin.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_hauntcoffin.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_hauntcoffin.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_hauntcoffin.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_hauntcoffin.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_hauntcoffin.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_hauntcoffin.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_hauntcoffin.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_hauntcoffin.png"
+      }
+    ]
+  },
+  {
+    "name": "Hauntcount",
+    "searchKey": "hauntcount",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_hauntcount.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_hauntcount.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_hauntcount.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_hauntcount.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_hauntcount.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_hauntcount.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_hauntcount.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_hauntcount.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_hauntcount.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_hauntcount.png"
+      }
+    ]
+  },
+  {
+    "name": "Hauntmanor",
+    "searchKey": "hauntmanor",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_hauntmanor.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_hauntmanor.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_hauntmanor.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_hauntmanor.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_hauntmanor.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_hauntmanor.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_hauntmanor.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_hauntmanor.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_hauntmanor.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_hauntmanor.png"
+      }
+    ]
+  },
+  {
+    "name": "Hauntorgan",
+    "searchKey": "hauntorgan",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_hauntorgan.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_hauntorgan.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_hauntorgan.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_hauntorgan.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_hauntorgan.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_hauntorgan.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_hauntorgan.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_hauntorgan.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_hauntorgan.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_hauntorgan.png"
+      }
+    ]
+  },
+  {
     "name": "Hay",
     "searchKey": "hay",
     "colors": [
@@ -6226,6 +7064,16 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_heavy.png"
+      }
+    ]
+  },
+  {
+    "name": "Heavybot",
+    "searchKey": "heavybot",
+    "colors": [
+      {
+        "label": "default",
+        "file": "ui/icons/pfp/heavybot.png"
       }
     ]
   },
@@ -7030,6 +7878,52 @@
     ]
   },
   {
+    "name": "Lava",
+    "searchKey": "lava",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_lava.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_lava.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_lava.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_lava.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_lava.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_lava.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_lava.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_lava.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_lava.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_lava.png"
+      }
+    ]
+  },
+  {
     "name": "Lights",
     "searchKey": "lights",
     "colors": [
@@ -7072,6 +7966,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_lights.png"
+      }
+    ]
+  },
+  {
+    "name": "Lion",
+    "searchKey": "lion",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_lion.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_lion.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_lion.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_lion.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_lion.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_lion.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_lion.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_lion.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_lion.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_lion.png"
       }
     ]
   },
@@ -7398,6 +8338,16 @@
     ]
   },
   {
+    "name": "Mine Bot",
+    "searchKey": "mine_bot",
+    "colors": [
+      {
+        "label": "default",
+        "file": "ui/icons/pfp/mine_bot.png"
+      }
+    ]
+  },
+  {
     "name": "Miner",
     "searchKey": "miner",
     "colors": [
@@ -7624,6 +8574,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_mod.png"
+      }
+    ]
+  },
+  {
+    "name": "Moon",
+    "searchKey": "moon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_moon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_moon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_moon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_moon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_moon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_moon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_moon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_moon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_moon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_moon.png"
       }
     ]
   },
@@ -7996,6 +8992,52 @@
     ]
   },
   {
+    "name": "Nomad",
+    "searchKey": "nomad",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_nomad.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_nomad.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_nomad.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_nomad.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_nomad.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_nomad.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_nomad.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_nomad.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_nomad.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_nomad.png"
+      }
+    ]
+  },
+  {
     "name": "Nutcracker",
     "searchKey": "nutcracker",
     "colors": [
@@ -8042,6 +9084,282 @@
     ]
   },
   {
+    "name": "Observatory",
+    "searchKey": "observatory",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_observatory.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_observatory.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_observatory.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_observatory.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_observatory.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_observatory.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_observatory.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_observatory.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_observatory.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_observatory.png"
+      }
+    ]
+  },
+  {
+    "name": "Oceandiver",
+    "searchKey": "oceandiver",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_oceandiver.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_oceandiver.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_oceandiver.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_oceandiver.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_oceandiver.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_oceandiver.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_oceandiver.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_oceandiver.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_oceandiver.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_oceandiver.png"
+      }
+    ]
+  },
+  {
+    "name": "Oceanfisher",
+    "searchKey": "oceanfisher",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_oceanfisher.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_oceanfisher.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_oceanfisher.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_oceanfisher.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_oceanfisher.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_oceanfisher.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_oceanfisher.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_oceanfisher.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_oceanfisher.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_oceanfisher.png"
+      }
+    ]
+  },
+  {
+    "name": "Oceanhermit",
+    "searchKey": "oceanhermit",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_oceanhermit.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_oceanhermit.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_oceanhermit.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_oceanhermit.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_oceanhermit.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_oceanhermit.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_oceanhermit.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_oceanhermit.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_oceanhermit.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_oceanhermit.png"
+      }
+    ]
+  },
+  {
+    "name": "Oceankingshrimp",
+    "searchKey": "oceankingshrimp",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_oceankingshrimp.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_oceankingshrimp.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_oceankingshrimp.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_oceankingshrimp.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_oceankingshrimp.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_oceankingshrimp.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_oceankingshrimp.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_oceankingshrimp.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_oceankingshrimp.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_oceankingshrimp.png"
+      }
+    ]
+  },
+  {
+    "name": "Oceanlighthouse",
+    "searchKey": "oceanlighthouse",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_oceanlighthouse.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_oceanlighthouse.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_oceanlighthouse.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_oceanlighthouse.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_oceanlighthouse.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_oceanlighthouse.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_oceanlighthouse.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_oceanlighthouse.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_oceanlighthouse.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_oceanlighthouse.png"
+      }
+    ]
+  },
+  {
     "name": "Otk",
     "searchKey": "otk",
     "colors": [
@@ -8084,6 +9402,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_otk.png"
+      }
+    ]
+  },
+  {
+    "name": "Owl",
+    "searchKey": "owl",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_owl.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_owl.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_owl.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_owl.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_owl.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_owl.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_owl.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_owl.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_owl.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_owl.png"
       }
     ]
   },
@@ -8544,6 +9908,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_pingpong.png"
+      }
+    ]
+  },
+  {
+    "name": "Piranha",
+    "searchKey": "piranha",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_piranha.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_piranha.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_piranha.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_piranha.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_piranha.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_piranha.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_piranha.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_piranha.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_piranha.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_piranha.png"
       }
     ]
   },
@@ -9058,6 +10468,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_pixelzig.png"
+      }
+    ]
+  },
+  {
+    "name": "Planet",
+    "searchKey": "planet",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_planet.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_planet.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_planet.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_planet.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_planet.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_planet.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_planet.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_planet.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_planet.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_planet.png"
       }
     ]
   },
@@ -9618,6 +11074,52 @@
     ]
   },
   {
+    "name": "Racoon",
+    "searchKey": "racoon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_racoon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_racoon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_racoon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_racoon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_racoon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_racoon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_racoon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_racoon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_racoon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_racoon.png"
+      }
+    ]
+  },
+  {
     "name": "Radio",
     "searchKey": "radio",
     "colors": [
@@ -9940,6 +11442,52 @@
     ]
   },
   {
+    "name": "Ringedplanet",
+    "searchKey": "ringedplanet",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_ringedplanet.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_ringedplanet.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_ringedplanet.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_ringedplanet.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_ringedplanet.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_ringedplanet.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_ringedplanet.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_ringedplanet.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_ringedplanet.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_ringedplanet.png"
+      }
+    ]
+  },
+  {
     "name": "Robo",
     "searchKey": "robo",
     "colors": [
@@ -10028,6 +11576,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_robo-buddy.png"
+      }
+    ]
+  },
+  {
+    "name": "Robo-bunny",
+    "searchKey": "robo-bunny",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_robo-bunny.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_robo-bunny.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_robo-bunny.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_robo-bunny.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_robo-bunny.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_robo-bunny.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_robo-bunny.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_robo-bunny.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_robo-bunny.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_robo-bunny.png"
       }
     ]
   },
@@ -10354,6 +11948,52 @@
     ]
   },
   {
+    "name": "Salttruck",
+    "searchKey": "salttruck",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_salttruck.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_salttruck.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_salttruck.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_salttruck.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_salttruck.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_salttruck.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_salttruck.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_salttruck.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_salttruck.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_salttruck.png"
+      }
+    ]
+  },
+  {
     "name": "Satellite",
     "searchKey": "satellite",
     "colors": [
@@ -10396,6 +12036,190 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_satellite.png"
+      }
+    ]
+  },
+  {
+    "name": "Sentry",
+    "searchKey": "sentry",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_sentry.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_sentry.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_sentry.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_sentry.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_sentry.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_sentry.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_sentry.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_sentry.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_sentry.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_sentry.png"
+      }
+    ]
+  },
+  {
+    "name": "Sheep",
+    "searchKey": "sheep",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_sheep.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_sheep.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_sheep.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_sheep.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_sheep.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_sheep.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_sheep.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_sheep.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_sheep.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_sheep.png"
+      }
+    ]
+  },
+  {
+    "name": "Siege",
+    "searchKey": "siege",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_siege.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_siege.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_siege.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_siege.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_siege.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_siege.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_siege.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_siege.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_siege.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_siege.png"
+      }
+    ]
+  },
+  {
+    "name": "Skigondola",
+    "searchKey": "skigondola",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_skigondola.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_skigondola.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_skigondola.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_skigondola.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_skigondola.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_skigondola.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_skigondola.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_skigondola.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_skigondola.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_skigondola.png"
       }
     ]
   },
@@ -10630,6 +12454,144 @@
     ]
   },
   {
+    "name": "Snowcannon",
+    "searchKey": "snowcannon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_snowcannon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_snowcannon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_snowcannon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_snowcannon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_snowcannon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_snowcannon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_snowcannon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_snowcannon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_snowcannon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_snowcannon.png"
+      }
+    ]
+  },
+  {
+    "name": "Snowcat",
+    "searchKey": "snowcat",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_snowcat.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_snowcat.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_snowcat.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_snowcat.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_snowcat.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_snowcat.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_snowcat.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_snowcat.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_snowcat.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_snowcat.png"
+      }
+    ]
+  },
+  {
+    "name": "Snowcat-e",
+    "searchKey": "snowcat-e",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_snowcat-e.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_snowcat-e.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_snowcat-e.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_snowcat-e.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_snowcat-e.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_snowcat-e.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_snowcat-e.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_snowcat-e.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_snowcat-e.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_snowcat-e.png"
+      }
+    ]
+  },
+  {
     "name": "Snowflake",
     "searchKey": "snowflake",
     "colors": [
@@ -10856,6 +12818,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_snowglobe25.png"
+      }
+    ]
+  },
+  {
+    "name": "Snowglobe26",
+    "searchKey": "snowglobe26",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_snowglobe26.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_snowglobe26.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_snowglobe26.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_snowglobe26.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_snowglobe26.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_snowglobe26.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_snowglobe26.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_snowglobe26.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_snowglobe26.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_snowglobe26.png"
       }
     ]
   },
@@ -11646,6 +13654,52 @@
     ]
   },
   {
+    "name": "Sprout",
+    "searchKey": "sprout",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_sprout.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_sprout.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_sprout.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_sprout.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_sprout.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_sprout.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_sprout.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_sprout.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_sprout.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_sprout.png"
+      }
+    ]
+  },
+  {
     "name": "Squared",
     "searchKey": "squared",
     "colors": [
@@ -11734,6 +13788,236 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_starfish.png"
+      }
+    ]
+  },
+  {
+    "name": "Steamauto",
+    "searchKey": "steamauto",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_steamauto.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_steamauto.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_steamauto.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_steamauto.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_steamauto.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_steamauto.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_steamauto.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_steamauto.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_steamauto.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_steamauto.png"
+      }
+    ]
+  },
+  {
+    "name": "Steamboiler",
+    "searchKey": "steamboiler",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_steamboiler.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_steamboiler.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_steamboiler.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_steamboiler.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_steamboiler.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_steamboiler.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_steamboiler.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_steamboiler.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_steamboiler.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_steamboiler.png"
+      }
+    ]
+  },
+  {
+    "name": "Steamphono",
+    "searchKey": "steamphono",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_steamphono.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_steamphono.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_steamphono.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_steamphono.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_steamphono.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_steamphono.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_steamphono.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_steamphono.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_steamphono.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_steamphono.png"
+      }
+    ]
+  },
+  {
+    "name": "Steamwatch",
+    "searchKey": "steamwatch",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_steamwatch.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_steamwatch.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_steamwatch.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_steamwatch.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_steamwatch.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_steamwatch.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_steamwatch.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_steamwatch.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_steamwatch.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_steamwatch.png"
+      }
+    ]
+  },
+  {
+    "name": "Steamzeppelin",
+    "searchKey": "steamzeppelin",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_steamzeppelin.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_steamzeppelin.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_steamzeppelin.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_steamzeppelin.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_steamzeppelin.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_steamzeppelin.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_steamzeppelin.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_steamzeppelin.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_steamzeppelin.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_steamzeppelin.png"
       }
     ]
   },
@@ -11872,6 +14156,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_sub.png"
+      }
+    ]
+  },
+  {
+    "name": "Sun",
+    "searchKey": "sun",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_sun.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_sun.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_sun.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_sun.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_sun.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_sun.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_sun.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_sun.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_sun.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_sun.png"
       }
     ]
   },
@@ -12616,6 +14946,52 @@
     ]
   },
   {
+    "name": "Trophy",
+    "searchKey": "trophy",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_trophy.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_trophy.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_trophy.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_trophy.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_trophy.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_trophy.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_trophy.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_trophy.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_trophy.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_trophy.png"
+      }
+    ]
+  },
+  {
     "name": "Tub",
     "searchKey": "tub",
     "colors": [
@@ -12704,6 +15080,52 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_tubdown.png"
+      }
+    ]
+  },
+  {
+    "name": "Turtle",
+    "searchKey": "turtle",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_turtle.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_turtle.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_turtle.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_turtle.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_turtle.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_turtle.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_turtle.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_turtle.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_turtle.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_turtle.png"
       }
     ]
   },
@@ -13118,6 +15540,328 @@
       {
         "label": "yellow",
         "file": "ui/icons/pfp/yellow_web.png"
+      }
+    ]
+  },
+  {
+    "name": "Wedge",
+    "searchKey": "wedge",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_wedge.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_wedge.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_wedge.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_wedge.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_wedge.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_wedge.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_wedge.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_wedge.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_wedge.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_wedge.png"
+      }
+    ]
+  },
+  {
+    "name": "Westcactus",
+    "searchKey": "westcactus",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_westcactus.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_westcactus.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_westcactus.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_westcactus.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_westcactus.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_westcactus.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_westcactus.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_westcactus.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_westcactus.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_westcactus.png"
+      }
+    ]
+  },
+  {
+    "name": "Westmarshal",
+    "searchKey": "westmarshal",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_westmarshal.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_westmarshal.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_westmarshal.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_westmarshal.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_westmarshal.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_westmarshal.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_westmarshal.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_westmarshal.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_westmarshal.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_westmarshal.png"
+      }
+    ]
+  },
+  {
+    "name": "Westorecart",
+    "searchKey": "westorecart",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_westorecart.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_westorecart.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_westorecart.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_westorecart.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_westorecart.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_westorecart.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_westorecart.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_westorecart.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_westorecart.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_westorecart.png"
+      }
+    ]
+  },
+  {
+    "name": "Westsaloon",
+    "searchKey": "westsaloon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_westsaloon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_westsaloon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_westsaloon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_westsaloon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_westsaloon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_westsaloon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_westsaloon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_westsaloon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_westsaloon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_westsaloon.png"
+      }
+    ]
+  },
+  {
+    "name": "Westwagon",
+    "searchKey": "westwagon",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_westwagon.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_westwagon.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_westwagon.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_westwagon.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_westwagon.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_westwagon.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_westwagon.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_westwagon.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_westwagon.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_westwagon.png"
+      }
+    ]
+  },
+  {
+    "name": "Whale",
+    "searchKey": "whale",
+    "colors": [
+      {
+        "label": "black",
+        "file": "ui/icons/pfp/black_whale.png"
+      },
+      {
+        "label": "blue",
+        "file": "ui/icons/pfp/blue_whale.png"
+      },
+      {
+        "label": "gold",
+        "file": "ui/icons/pfp/gold_whale.png"
+      },
+      {
+        "label": "green",
+        "file": "ui/icons/pfp/green_whale.png"
+      },
+      {
+        "label": "mint",
+        "file": "ui/icons/pfp/mint_whale.png"
+      },
+      {
+        "label": "orange",
+        "file": "ui/icons/pfp/orange_whale.png"
+      },
+      {
+        "label": "pink",
+        "file": "ui/icons/pfp/pink_whale.png"
+      },
+      {
+        "label": "purple",
+        "file": "ui/icons/pfp/purple_whale.png"
+      },
+      {
+        "label": "red",
+        "file": "ui/icons/pfp/red_whale.png"
+      },
+      {
+        "label": "yellow",
+        "file": "ui/icons/pfp/yellow_whale.png"
       }
     ]
   },

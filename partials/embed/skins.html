@@ -262,6 +262,7 @@
     (meta.awards || []).forEach(function(id) {
       var cl = classify(id);
       if (cl.type === 'tank') (tanks[cl.base] = tanks[cl.base] || []).push({ color: cl.color, id: id });
+      else if ((cl.type === 'trail' || cl.type === 'parachute') && /_empty$/.test(id)) return;  // the game's "none" slot, no picture
       else if (cl.type === 'trail') trails.push(id);
       else if (cl.type === 'parachute') paras.push(id);
       else badges.push(id);
