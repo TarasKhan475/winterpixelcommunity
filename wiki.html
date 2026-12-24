@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiki – Winterpixel Community</title>
+  <meta name="description" content="Rocket Bot Royale wiki: every map, weapon damage, levels and XP, game modes, crate odds and the season pass." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/wiki.css" />
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="hub-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <img src="ui/logo.png" alt="Pixel Community Logo" onerror="this.style.display='none'" />
+      <span class="logo-name">Pixel<span>Community</span></span>
+    </a>
+    <nav class="header-nav">
+      <a href="news.html">News</a>
+      <a href="forum.html">Forum</a>
+      <a href="tools.html">Tools</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="wiki.html" class="active">Wiki</a>
+    </nav>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-btn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.030z"/></svg>
+      Join Discord
+    </a>
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <a href="index.html">Home</a>
+    <a href="news.html">News</a>
+    <a href="forum.html">Forum</a>
+    <a href="tools.html">Tools</a>
+    <a href="gallery.html">Gallery</a>
+      <a href="wiki.html" class="active">Wiki</a>
+    <a href="https://discord.gg/rU92jZcX4S" class="discord-mobile" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.013.043.03.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.030z"/></svg>
+      Join Discord
+    </a>
+  </nav>
+</header>
+
+<div class="fw-wrap">
+  <div class="fw-community">
+    <div class="fw-community-top">
+      <a class="fw-wordmark" href="#/Main_Page">
+        <img src="ui/icons/sites/rbrwiki.png" alt="" />
+        <span>Rocket Bot Royale Wiki</span>
+      </a>
+      <form class="fw-search" id="fw-search-form" role="search" autocomplete="off">
+        <input id="fw-search" type="search" placeholder="Search this wiki" aria-label="Search this wiki" />
+        <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button>
+        <ul class="fw-suggest" id="fw-suggest" hidden></ul>
+      </form>
+    </div>
+    <nav class="fw-nav" aria-label="Wiki navigation">
+      <div class="fw-nav-item"><button type="button">Explore</button>
+        <div class="fw-drop"><a href="#/Main_Page">Main page</a><a href="#/Special:AllPages">All pages</a><a href="#" id="fw-random">Random page</a></div></div>
+      <div class="fw-nav-item"><button type="button">Maps</button>
+        <div class="fw-drop"><a href="#/Category:Maps">All maps</a><a href="#/Category:Battle_Royale_maps">Battle Royale maps</a><a href="#/Category:Ranked_Royale_maps">Ranked Royale maps</a><a href="#/Category:Zero_Gravity_maps">Zero Gravity maps</a><a href="#/Category:Deathmatch_maps">Deathmatch maps</a><a href="#/Category:Playoff_maps">Playoff maps</a><a href="#/Category:Unused_maps">Unused maps</a></div></div>
+      <div class="fw-nav-item"><button type="button">Weapons</button>
+        <div class="fw-drop"><a href="#/Category:Weapons">All weapons</a><a href="#/Perks">Perks</a><a href="#/Shots-to-kill_calculator">Shots-to-kill calculator</a></div></div>
+      <div class="fw-nav-item"><button type="button">Game modes</button>
+        <div class="fw-drop"><a href="#/Category:Game_modes">All game modes</a><a href="#/Special_modes">Special mode schedule</a></div></div>
+      <div class="fw-nav-item"><button type="button">Progression</button>
+        <div class="fw-drop"><a href="#/Levels_and_XP">Levels and XP</a><a href="#/Season_pass">Season pass</a><a href="#/Goals">Goals</a></div></div>
+      <div class="fw-nav-item"><button type="button">Shop and rules</button>
+        <div class="fw-drop"><a href="#/Crates">Crates</a><a href="#/Economy">Economy</a><a href="#/Match_rules">Match rules</a></div></div>
+    </nav>
+  </div>
+
+  <div class="fw-page">
+    <main class="fw-main">
+      <header class="fw-page-header">
+        <div class="fw-kicker" id="fw-kicker"></div>
+        <h1 class="fw-title" id="fw-title">Rocket Bot Royale Wiki</h1>
+      </header>
+      <article class="fw-article" id="fw-article"><p>Loading…</p></article>
+      <p class="fw-footnote">Numbers come from the game files and its public settings, and may change when the game updates. Not affiliated with Winterpixel.</p>
+    </main>
+    <aside class="fw-rail" id="fw-rail"></aside>
+  </div>
+</div>
+
+<div class="wk-modal" id="wk-modal" hidden>
+  <div class="wk-modal-box" role="dialog" aria-modal="true">
+    <button class="wk-modal-close" aria-label="Close">&times;</button>
+    <div class="wk-modal-body"></div>
+  </div>
+</div>
+
+<!-- ===================== STANDARD FOOTER ===================== -->
+<footer class="hub-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </div>
+    <p class="footer-copy">Not affiliated with or endorsed by Winterpixel</p>
+  </div>
+</footer>
+
+<script src="js/bottom-bar-loader.js"></script>
+<script>
+/* ── Hamburger ── */
+(function() {
+  var btn  = document.getElementById('hamburger');
+  var menu = document.getElementById('mobile-menu');
+  btn.addEventListener('click', function() {
+    var open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    menu.setAttribute('aria-hidden', !open);
+  });
+  menu.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded','false');
+      menu.setAttribute('aria-hidden','true');
+    });
+  });
+})();
+</script>
+<script src="js/wiki.js"></script>
+
+</body>
+</html>
