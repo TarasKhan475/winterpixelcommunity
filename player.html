@@ -95,27 +95,14 @@
     .hub-dd-id { display: block; font-size: 10px; color: var(--gray-muted); }
     .hub-dd-empty { padding: 10px 16px; font-size: 12px; color: var(--gray-muted); }
 
-    /* Tabs — the active tab hangs below the strip as a shield */
-    .hub-tabs {
-      display: flex; align-items: flex-start; gap: 2px; padding: 4px;
-      background: white; border: 2.5px solid var(--blue); border-radius: var(--radius-full);
-      height: 46px; position: relative;
-    }
-    .hub-tab {
-      position: relative; height: 34px; padding: 0 20px;
-      background: none; border: none; border-radius: var(--radius-full);
-      font-size: 15px; font-weight: 800; color: var(--gray-mid);
-      transition: color var(--transition), background var(--transition);
-    }
+    /* Tabs: a white rounded box with one ribbon that slides behind the active tab */
+    .hub-tabs { display: flex; align-items: flex-start; gap: 2px; padding: 6.5px; height: 46px; position: relative; isolation: isolate; background: white; border-radius: var(--radius-full); }
+    .hub-tabs .hub-slider { --face: #0093FF; --lip: #0048A0; position: absolute; top: 0; left: 0; width: 0; height: 51px; margin: 0; z-index: 0; pointer-events: none; }
+    .hub-tabs.ready .hub-slider { transition: left 0.3s ease, width 0.3s ease; }
+    .hub-tab { position: relative; z-index: 1; height: 33px; padding: 0 20px; background: none; border: none; border-radius: var(--radius-full); font-size: 15px; font-weight: 800; color: var(--gray-mid); transition: color var(--transition), background var(--transition); }
     .hub-tab:hover { color: var(--blue-deep); background: var(--blue-pale); }
-    /* Full strip height (46px) as a rectangle, then a 16px point below it */
-    .hub-tab.active {
-      height: 62px; margin-top: -6.5px; padding: 0 22px 16px;
-      background: var(--blue); color: white; border-radius: 12px 12px 0 0;
-      clip-path: polygon(0 0, 100% 0, 100% 74.2%, 50% 100%, 0 74.2%);
-      filter: drop-shadow(0 3px 0 var(--blue-dark));
-      z-index: 2;
-    }
+    .hub-tab.active, .hub-tab.active:hover { color: #fff; background: none; }
+    @media (prefers-reduced-motion: reduce) { .hub-tabs.ready .hub-slider { transition: none; } }
 
     /* ── Body: sidebar + view ── */
     .hub-body { --side-w: 184px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -229,7 +216,6 @@
     }
     @media (max-width: 640px) {
       .hub-tab { padding: 0 14px; font-size: 14px; }
-      .hub-tab.active { padding: 0 16px 16px; }
     }
     @media (max-width: 420px) {
       .hub-side { gap: 10px; }
@@ -242,7 +228,10 @@
       .deal-title { font-size: 17px; }
       .deal-name { font-size: 12px; }
     }
-  </style>
+  
+    /* Phones: content boxes use 95% of the screen width */
+    @media (max-width: 600px) { .hub-wrap { padding-left: 2.5vw; padding-right: 2.5vw; } }
+</style>
   <!-- seo:start -->
   <link rel="canonical" href="https://winterpixelcommunity.netlify.app/player.html" />
   <meta property="og:type" content="website" />
@@ -314,6 +303,7 @@
       </form>
 
       <nav class="hub-tabs" role="tablist" aria-label="Player hub sections">
+        <div class="hub-slider ribbon" data-kind="tab" aria-hidden="true"><svg class="ribbon-svg"></svg></div>
         <button class="hub-tab active" role="tab" data-tab="stats">Stats</button>
         <button class="hub-tab" role="tab" data-tab="leaderboard">Leaderboard</button>
         <button class="hub-tab" role="tab" data-tab="skins">Skins</button>
@@ -469,6 +459,7 @@ var RBRHub = (function() {
       return 'M' + r + ' 0H' + (w - r) + 'Q' + w + ' 0 ' + w + ' ' + r + 'V' + (h - r) + 'Q' + w + ' ' + h + ' ' + (w - r) + ' ' + h +
         'H' + r + 'Q0 ' + h + ' 0 ' + (h - r) + 'V' + r + 'Q0 0 ' + r + ' 0Z';
     }
+    if (kind === 'tab') return roundedPoly([[0, 0], [w, 0], [w, h - 10], [w / 2, h], [0, h - 10]], [10, 10, 8, 5, 8]);
     // Player ribbon: five corners, each rounded with its own fixed radius, so the shape
     // looks the same at any width/height (only the straight edges get longer)
     var D = 30;   // how far the point hangs below the straight sides
@@ -591,6 +582,12 @@ var RBRHub = (function() {
   }
 
   /* ---- Tabs ---- */
+  function moveSlider() {
+    var tab = document.querySelector('.hub-tab.active'), slider = document.querySelector('.hub-slider');
+    if (!tab || !tab.offsetWidth) return;
+    slider.style.left = tab.offsetLeft + 'px';
+    slider.style.width = tab.offsetWidth + 'px';
+  }
   function switchTab(name, opts) {
     if (TABS.indexOf(name) === -1) name = 'stats';
     state.tab = name;
@@ -599,6 +596,7 @@ var RBRHub = (function() {
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on);
     });
+    moveSlider();
     document.querySelectorAll('.hub-view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === name); });
     if (!(opts && opts.keepUrl)) writeUrl();
 
@@ -856,6 +854,13 @@ var RBRHub = (function() {
       t.addEventListener('click', function() { switchTab(t.dataset.tab); });
     });
     document.querySelectorAll('.ribbon').forEach(watchRibbon);
+
+    // re-place the ribbon when the tabs change size (web font loading, phone layout)
+    if (window.ResizeObserver) {
+      var tabSizes = new ResizeObserver(moveSlider);
+      document.querySelectorAll('.hub-tab').forEach(function(t) { tabSizes.observe(t); });
+    }
+    requestAnimationFrame(function() { requestAnimationFrame(function() { document.querySelector('.hub-tabs').classList.add('ready'); }); });
 
     var params = new URLSearchParams(location.search);
     var ids = [params.get('id'), params.get('vs'), params.get('vs2'), params.get('vs3')].filter(Boolean);

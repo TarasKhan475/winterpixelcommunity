@@ -1463,3 +1463,10 @@ button.dir-item {
 /* Games: no icon background at all */
 .dir-avatar { background: none; }
 .icon-initial { font-weight: 800; }
+
+/* Black text outline for the game-style UI. Built from shadows because -webkit-text-stroke
+   draws unevenly on many phones. Use: text-shadow: var(--outline); */
+:root {
+  --outline: 2px 0px 0 #000, 1.41px 1.41px 0 #000, 0px 2px 0 #000, -1.41px 1.41px 0 #000, -2px 0px 0 #000, -1.41px -1.41px 0 #000, -0px -2px 0 #000, 1.41px -1.41px 0 #000;
+  --outline-sm: 1.5px 0px 0 #000, 1.06px 1.06px 0 #000, 0px 1.5px 0 #000, -1.06px 1.06px 0 #000, -1.5px 0px 0 #000, -1.06px -1.06px 0 #000, -0px -1.5px 0 #000, 1.06px -1.06px 0 #000;
+}

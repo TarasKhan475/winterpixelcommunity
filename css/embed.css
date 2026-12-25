@@ -122,27 +122,16 @@ button { cursor: pointer; font-family: 'Baloo 2', cursive; touch-action: manipul
     .hub-dd-id { display: block; font-size: 10px; color: var(--gray-muted); }
     .hub-dd-empty { padding: 10px 16px; font-size: 12px; color: var(--gray-muted); }
 
-    /* Tabs — the active tab hangs below the strip as a shield */
-    .hub-tabs {
-      display: flex; align-items: flex-start; gap: 2px; padding: 4px;
-      background: white; border: 2.5px solid var(--blue); border-radius: var(--radius-full);
-      height: 46px; position: relative;
-    }
-    .hub-tab {
-      position: relative; height: 34px; padding: 0 20px;
-      background: none; border: none; border-radius: var(--radius-full);
-      font-size: 15px; font-weight: 800; color: var(--gray-mid);
-      transition: color var(--transition), background var(--transition);
-    }
+    /* Tabs: a white rounded box with one ribbon that slides behind the active tab */
+    .hub-tabs { display: flex; align-items: flex-start; gap: 2px; padding: 6.5px; height: 46px; position: relative; isolation: isolate; background: white; border-radius: var(--radius-full); }
+    .hub-tabs .hub-slider { --face: #0093FF; --lip: #0048A0; position: absolute; top: 0; left: 0; width: 0; height: 51px; margin: 0; z-index: 0; pointer-events: none; }
+    .hub-tabs.ready .hub-slider { transition: left 0.3s ease, width 0.3s ease; }
+    .hub-tab { position: relative; z-index: 1; height: 33px; padding: 0 20px; background: none; border: none; border-radius: var(--radius-full); font-size: 15px; font-weight: 800; color: var(--gray-mid); transition: color var(--transition), background var(--transition); }
     .hub-tab:hover { color: var(--blue-deep); background: var(--blue-pale); }
-    /* Full strip height (46px) as a rectangle, then a 16px point below it */
-    .hub-tab.active {
-      height: 62px; margin-top: -6.5px; padding: 0 22px 16px;
-      background: var(--blue); color: white; border-radius: 12px 12px 0 0;
-      clip-path: polygon(0 0, 100% 0, 100% 74.2%, 50% 100%, 0 74.2%);
-      filter: drop-shadow(0 3px 0 var(--blue-dark));
-      z-index: 2;
-    }
+    .hub-tab.active, .hub-tab.active:hover { color: #fff; background: none; }
+    @media (prefers-reduced-motion: reduce) { .hub-tabs.ready .hub-slider { transition: none; } }
+
+
 
     /* ── Body: sidebar + view ── */
     .hub-body { --side-w: 184px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -255,7 +244,6 @@ button { cursor: pointer; font-family: 'Baloo 2', cursive; touch-action: manipul
     }
     @media (max-width: 640px) {
       .hub-tab { padding: 0 14px; font-size: 14px; }
-      .hub-tab.active { padding: 0 16px 16px; }
     }
     @media (max-width: 420px) {
       .hub-side { gap: 10px; }
@@ -365,3 +353,13 @@ button { cursor: pointer; font-family: 'Baloo 2', cursive; touch-action: manipul
   .deal-title { font-size: 17px; }
   .deal-name { font-size: 12px; }
 }
+
+/* Black text outline for the game-style UI. Built from shadows because -webkit-text-stroke
+   draws unevenly on many phones. Use: text-shadow: var(--outline); */
+:root {
+  --outline: 2px 0px 0 #000, 1.41px 1.41px 0 #000, 0px 2px 0 #000, -1.41px 1.41px 0 #000, -2px 0px 0 #000, -1.41px -1.41px 0 #000, -0px -2px 0 #000, 1.41px -1.41px 0 #000;
+  --outline-sm: 1.5px 0px 0 #000, 1.06px 1.06px 0 #000, 0px 1.5px 0 #000, -1.06px 1.06px 0 #000, -1.5px 0px 0 #000, -1.06px -1.06px 0 #000, -0px -1.5px 0 #000, 1.06px -1.06px 0 #000;
+}
+
+/* Phones: content boxes use 95% of the screen width */
+@media (max-width: 600px) { .hub-wrap { padding-left: 2.5vw; padding-right: 2.5vw; } }

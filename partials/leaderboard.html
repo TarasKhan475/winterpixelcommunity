@@ -14,8 +14,7 @@
   /* Outlined text: white fill, black outline */
   .lv-t {
     font-size: var(--lv-text); font-weight: 800; line-height: 1.2; color: #fff;
-    paint-order: stroke fill; -webkit-text-stroke: 4px #000;
-    text-shadow: 0 2px 0 #000;
+    text-shadow: var(--outline);
   }
 
   /* Controls */
@@ -61,9 +60,10 @@
   .lv-vsw button { border: none; background: none; border-radius: 4px; padding: 0 10px; cursor: pointer; font-size: 13px; }
   .lv-vsw button.active { background: rgba(255,255,255,0.5); }
   /* Bracket zoom: shown only in Playoffs */
+  .lv-zwrap { position: relative; flex: none; height: 0; z-index: 6; }   /* sits on the top edge of the bottom bar */
   .lv-zoom {
-    position: absolute; right: 24px; bottom: 54px; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 3px; height: 38px;
-    background: rgba(20,14,9,0.88); border-radius: 10px; box-shadow: 0 2px 0 #000, 0 0 0 2px rgba(255,197,137,0.35);
+    position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 2px; padding: 3px; height: 38px;
+    background: rgba(0,0,0,0.75); border: none; border-radius: 12px 0 0 0;
   }
   .lv-zoom[hidden] { display: none; }
   .lv-zoom button { border: none; background: none; border-radius: 4px; padding: 0 10px; height: 100%; cursor: pointer; }
@@ -92,7 +92,7 @@
     width: 100%; height: 44px; text-align: left; cursor: pointer; background: transparent; border: none;
   }
   .lv-row:hover, .lv-row:focus-visible { background: rgba(255,255,255,0.14); outline: none; }
-  .lv-row .lv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lv-row .lv-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 4px 2px; margin: -4px -2px; }
   .lv-row .lv-pass { color: var(--lv-pass); }
 
   /* Change since the last cached copy: rank move + score gain/loss under the main number */
@@ -100,7 +100,7 @@
   .lv-cell.lv-r { align-items: flex-end; }
   .lv-d {
     font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; color: #fff;
-    paint-order: stroke fill; -webkit-text-stroke: 3px #000; text-shadow: 0 1px 0 #000;
+    text-shadow: var(--outline-sm);
   }
   .lv-up { color: #5CFF7A; }
   .lv-down { color: #FF5C5C; }
@@ -122,7 +122,7 @@
   .lv-box.lv-bracket-mode .lv-head { display: none; }
   .lv-box.lv-bracket-mode .lv-list { overflow-x: auto; touch-action: pan-x pan-y; }   /* pinch is handled as bracket zoom */
   .lv-bk {
-    --col: 158px; --gap: 56px; --gap1: 34px; --card: 43px; --line: rgba(255,197,137,0.55);
+    --col: 158px; --gap: 56px; --gap1: 34px; --card: 49px; --line: rgba(255,197,137,0.55);
     display: inline-block; min-width: 100%; vertical-align: top;
   }
   /* Round headers: one solid bar that stays on top while the bracket scrolls under it. */
@@ -139,7 +139,7 @@
   .lv-bk-head { flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 0 2px; }
   .lv-bk-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .lv-bk-hrow > .lv-t:first-child { flex: none; }
-  .lv-bk-when { font-size: 12px; color: var(--lv-tan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lv-bk-when { font-size: 12px; color: var(--lv-tan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 4px 2px; margin: -4px -2px; }
   .lv-bk-head.lv-now .lv-bk-when { color: #5CFF7A; }
   .lv-chip { display: inline-flex; align-items: center; gap: 3px; }
   .lv-bk-rw { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 18px; }
@@ -155,24 +155,22 @@
   .lv-bk-cols { position: relative; display: flex; gap: var(--gap); padding: 10px 14px 18px; width: max-content; }
   .lv-bk-col { position: relative; z-index: 1; flex: none; width: var(--col); display: flex; flex-direction: column; justify-content: center; }
   /* From Round 4 on, rounds close in toward the middle: fixed, shrinking spacing instead of the full height */
-  .lv-bk-col.lv-close .lv-slot { flex: none; min-height: 0; height: var(--slot); }
+  .lv-bk-col.lv-close .lv-slot { flex: none; min-height: 0; height: max(var(--slot), calc(var(--card) + 8px)); }
   .lv-slot { position: relative; flex: 1 1 0; min-height: calc(var(--card) + 4px); display: flex; align-items: center; }
   .lv-bk-lines { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
   .lv-bk-lines path { fill: none; stroke: rgba(255,197,137,0.28); stroke-width: 1.5; }
   .lv-bk-lines path.lv-done { stroke: rgba(255,197,137,0.6); }
-  .lv-bk-lines path.lv-r1 { stroke: rgba(255,197,137,0.14); stroke-width: 1; }        /* Round 1 has so many lines: keep them faint */
-  .lv-bk-lines path.lv-r1.lv-done { stroke: rgba(255,197,137,0.3); }
   .lv-bk-lines path.lv-hitline { stroke: #fff; stroke-width: 2.5; }
   /* Lines: each pair of slots joins at its middle, then runs across to the next round */
-  .lv-m { position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden; }
-  .lv-m.lv-mlive { border-color: rgba(92,255,122,0.8); }
+  .lv-m { position: relative; z-index: 1; width: 100%; background: rgba(0,0,0,0.5); border: 4px solid #000; border-radius: 9px; overflow: hidden; }
+  .lv-m.lv-mlive { border-color: #5CFF7A; }
   .lv-bk.lv-searching .lv-m { opacity: 0.35; }
   .lv-bk.lv-searching .lv-m.lv-mhit { opacity: 1; border-color: #fff; }
   .lv-p {
     display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: 4px; align-items: center;
     width: 100%; height: 20px; padding: 0 6px; background: transparent; border: none; text-align: left;
   }
-  .lv-p .lv-t { font-size: 12px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; -webkit-text-stroke-width: 3px; text-shadow: 0 1px 0 #000; }
+  .lv-p .lv-t { font-size: 12px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-shadow: var(--outline-sm); padding: 4px 2px; margin: -4px -2px; }
   button.lv-p { cursor: pointer; }
   button.lv-p:hover, button.lv-p:focus-visible { background: rgba(255,255,255,0.16); outline: none; }
   button.lv-p:hover .lv-name { text-decoration: underline; }
@@ -208,88 +206,19 @@
   .lv-rd-nav:disabled { opacity: 0.25; cursor: default; }
   /* The stage under the bar fills the panel and keeps the matches centred */
   .lv-box.lv-round-mode #lv-rows { min-height: 100%; display: flex; flex-direction: column; }
-  .lv-rd-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 22px 16px 26px; }
-  .lv-rd-stage.lv-big-round { align-items: flex-start; }
-  .lv-rd-stage.lv-final { background: radial-gradient(ellipse at 50% 45%, rgba(255,216,61,0.16), rgba(255,216,61,0) 60%); }
   /* Big rounds (more than 8 matches): the compact cards in a centred grid */
-  .lv-rd-grid { display: grid; grid-template-columns: repeat(auto-fill, 172px); justify-content: center; gap: 8px 10px; width: 100%; max-width: 1400px; }
-  .lv-rd-grid.lv-searching .lv-m, .lv-vs-grid.lv-searching .lv-vs { opacity: 0.35; }
-  .lv-rd-grid.lv-searching .lv-m.lv-mhit { opacity: 1; border-color: #fff; }
-  .lv-vs-grid.lv-searching .lv-vs.lv-mhit { opacity: 1; box-shadow: 0 0 0 3px #fff; }
 
   /* Small rounds (8 matches or fewer): versus cards, tank against tank */
   /* 4 cards a row on wide screens, 3 on tablets, 2 on phones */
-  .lv-vs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 14px; width: 100%; max-width: 1400px; }
-  @media (max-width: 1100px) { .lv-vs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 820px) { .lv-vs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Quarterfinals: 2 x 2. Semifinals: one card a row, centred. (Placed after the size rules so they win at every width.) */
-  .lv-vs-grid.lv-vs-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; }
-  .lv-vs-grid.lv-vs-g2 { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
-  .lv-vs {
-    position: relative; display: grid; grid-template-columns: minmax(0,1fr) 34px minmax(0,1fr); align-items: stretch;
-    background: rgba(0,0,0,0.5); border: 4px solid rgba(0,0,0,0.65); border-radius: 14px; overflow: hidden;
-  }
-  .lv-vs.lv-mlive { border-color: rgba(92,255,122,0.85); }
-  .lv-vs-p {
-    display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 12px 8px 10px;
-    background: transparent; border: none; text-align: center; font-family: inherit;
-  }
-  button.lv-vs-p { cursor: pointer; }
-  button.lv-vs-p:hover, button.lv-vs-p:focus-visible { background: rgba(255,255,255,0.1); outline: none; }
-  button.lv-vs-p:hover .lv-vs-name { text-decoration: underline; }
   /* Tanks are drawn 1.4x with transform: scale() (layout unchanged); the margin keeps the enlarged picture inside the card */
-  .lv-vs-tank { width: 84px; height: 63px; object-fit: contain; transform: scale(1.4); transform-origin: center; margin: 13px 0; }
-  .lv-vs-who { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; min-width: 0; }
-  .lv-vs-name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .lv-vs-badge { width: 20px; height: 20px; object-fit: contain; flex: none; transform: scale(1.7); transform-origin: center; margin: 0 5px; }
-  .lv-vs-seed { color: var(--lv-tan); font-size: 12px; font-weight: 800; line-height: 1.3; }
-  .lv-vs-tag { font-size: 12px; }
-  .lv-vs-mid { display: flex; align-items: center; justify-content: center; }
-  .lv-vs-mid .lv-t { font-size: 18px; color: var(--lv-tan); }
-  .lv-vs-p.lv-win { background: linear-gradient(rgba(92,255,122,0.2), rgba(92,255,122,0.06)); }
-  .lv-vs-p.lv-win .lv-vs-name, .lv-vs-p.lv-win .lv-vs-tag { color: #5CFF7A; }
-  .lv-vs-p.lv-lose .lv-vs-tank { filter: grayscale(0.85) brightness(0.7); opacity: 0.75; }
-  .lv-vs-p.lv-lose .lv-vs-name { opacity: 0.55; }
-  .lv-vs-p.lv-tbd .lv-vs-name { opacity: 0.55; }
-  .lv-vs-p.lv-hit { box-shadow: inset 0 0 0 3px #fff; }
-  .lv-vs-p.lv-champ { background: radial-gradient(ellipse at 50% 40%, rgba(255,216,61,0.38), rgba(255,216,61,0.08) 70%); }
-  .lv-vs-p.lv-champ .lv-vs-name, .lv-vs-p.lv-champ .lv-vs-tag { color: #FFD83D; }
-  .lv-vs-crown { height: 34px; width: auto; }
   /* The default tank picture has more empty space around it than the skins, so it's drawn a little bigger */
-  .lv-vs-tank.lv-deftank { transform: scale(1.75); }
   /* Final: the same-height slot above each tank (trophy + Champion on the winner's side), so both tanks and names line up */
-  .lv-vs-top { height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
 
   /* The Final: one big showdown card */
-  .lv-vs.lv-vs-big { width: min(720px, 100%); grid-template-columns: minmax(0,1fr) 80px minmax(0,1fr); border-radius: 20px; border-width: 4px; }
-  .lv-vs-big .lv-vs-p { padding: 22px 12px 18px; gap: 9px; }
-  .lv-vs-big .lv-vs-tank { width: 170px; height: 128px; margin: 26px 0; }
-  .lv-vs-big .lv-vs-name { font-size: 22px; }
-  .lv-vs-big .lv-vs-badge { width: 28px; height: 28px; transform: scale(1.6); margin: 0 8px; }
-  .lv-vs-big .lv-vs-seed { font-size: 14px; }
-  .lv-vs-big .lv-vs-tag { font-size: 16px; }
-  .lv-vs-big .lv-vs-mid .lv-t { font-size: 32px; }
-  .lv-vs-big .lv-vs-crown { height: 52px; }
-  .lv-vs-big.lv-done-final { border-color: #FFD83D; }
 
   @media (max-width: 600px) {
-    .lv-rd-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
-    .lv-rd-stage { padding: 14px 10px 18px; }
-    .lv-zoom { right: 14px; bottom: 78px; height: 34px; }   /* above the bottom bar, which can wrap to two lines here */
-    .lv-vs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .lv-vs { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); border-radius: 10px; }
-    .lv-vs-p { padding: 8px 3px 7px; gap: 4px; }
-    .lv-vs-mid .lv-t { font-size: 12px; }
-    .lv-vs-tank { width: 46px; height: 35px; margin: 8px 0; }
-    .lv-vs-name { font-size: 11px; }
-    .lv-vs-badge { width: 14px; height: 14px; margin: 0 3px; }
-    .lv-vs-seed { font-size: 10px; }
-    .lv-vs-top { height: 54px; }
-    .lv-vs { border-width: 3px; }
-    .lv-vs-big { grid-template-columns: minmax(0,1fr) 46px minmax(0,1fr); }
-    .lv-vs-big .lv-vs-tank { width: 104px; height: 78px; margin: 16px 0; }
-    .lv-vs-big .lv-vs-name { font-size: 16px; }
-    .lv-vs-big .lv-vs-mid .lv-t { font-size: 22px; }
+    .lv-zoom { height: 34px; }
     .lv-rd-bar { grid-template-columns: 38px minmax(0, 1fr) 38px; padding: 6px 8px; }
     .lv-rd-nav { width: 36px; height: 36px; }
     .lv-bk { --col: 142px; --gap: 40px; --gap1: 22px; }
@@ -299,6 +228,107 @@
     .lv-head, .lv-row { grid-template-columns: 46px minmax(0, 1fr) 56px 80px; gap: 6px; padding: 0 10px; }
     .lv-dd { flex: 1; }
   }
+
+  /* White text on the controls above the box */
+  [data-view-root="leaderboard"] :is(.lv-input, .lv-dd-btn, .lv-toggle button) { color: #fff; }
+  [data-view-root="leaderboard"] .lv-input::placeholder { color: #fff; }
+  [data-view-root="leaderboard"] :is(.lv-search, .lv-dd, .lv-toggle) { background: rgba(0,0,0,0.62); }
+  [data-view-root="leaderboard"] .lv-dd { --lv-menu-bg: rgba(10,20,50,0.94); }
+
+  /* Playoff headers match the other boxes' header bars: pattern under a dark band, tan labels */
+  [data-view-root="leaderboard"] :is(.lv-bk-heads, .lv-rd-bar) {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), #3b2a66 url('ui/panel-pattern.png') repeat; border-bottom: none;
+  }
+  [data-view-root="leaderboard"] .lv-bk-heads::after { display: none; }
+  [data-view-root="leaderboard"] :is(.lv-bk-hrow, .lv-rd-title) > .lv-t:first-child { color: var(--lv-tan); }
+  [data-view-root="leaderboard"] :is(.lv-zoom, .lv-vsw) button { color: #fff; }
+
+  /* Headers: the same see-through band as the bottom bar (content under them is clipped by JS) */
+  [data-view-root="leaderboard"] :is(.lv-bk-heads, .lv-rd-bar) { background: rgba(0,0,0,0.5); border-bottom: 2px solid #000; }
+
+  /* Round by round: one column of matches on phones, more when there is room */
+  .lv-rd-stage { padding: 12px 10px 18px; }
+  .lv-vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 10px; width: 100%; max-width: 1100px; margin: 0 auto; }
+  .lv-vs-grid.lv-vs-one { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
+  .lv-rm { background: rgba(0,0,0,0.5); border: 4px solid #000; border-radius: 12px; overflow: hidden; }
+  .lv-rm.lv-mlive { border-color: #5CFF7A; }
+  .lv-rm.lv-done-final { border-color: #FFD83D; }
+  .lv-vs-grid.lv-searching .lv-rm { opacity: 0.35; }
+  .lv-vs-grid.lv-searching .lv-rm.lv-mhit { opacity: 1; border-color: #fff; }
+  .lv-rm-top { display: flex; justify-content: space-between; padding: 3px 10px; background: rgba(0,0,0,0.35); }
+  .lv-rm .lv-rm-top .lv-t { font-size: 12px; color: var(--lv-tan); }
+  .lv-rm.lv-mlive .lv-rm-top .lv-t:last-child { color: #5CFF7A; }
+  .lv-rm-p { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 58px; padding: 4px 10px 4px 6px; background: transparent; border: none; text-align: left; font-family: inherit; }
+  .lv-rm-p + .lv-rm-p { border-top: 2px solid #000; }
+  button.lv-rm-p { cursor: pointer; }
+  button.lv-rm-p:hover, button.lv-rm-p:focus-visible { background: rgba(255,255,255,0.12); }
+  .lv-vs-tank { width: 64px; height: 48px; object-fit: contain; transform: scale(1.15); }
+  .lv-vs-tank.lv-deftank { transform: scale(1.4); }
+  .lv-rm-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .lv-rm-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .lv-rm .lv-vs-name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 4px 2px; margin: -4px -2px; }
+  .lv-vs-badge { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .lv-rm .lv-seed { font-size: 12px; color: var(--lv-tan); }
+  .lv-rm .lv-mark { font-size: 18px; color: #5CFF7A; display: flex; align-items: center; gap: 4px; }
+  .lv-vs-crown { height: 32px; width: auto; }
+  .lv-rm-p.lv-win { background: rgba(92,255,122,0.18); }
+  .lv-rm-p.lv-champ { background: rgba(255,216,61,0.24); }
+  .lv-rm-p.lv-lose .lv-vs-tank { filter: grayscale(0.85) brightness(0.7); }
+  .lv-rm-p.lv-lose .lv-rm-who, .lv-rm-p.lv-tbd .lv-rm-who { opacity: 0.55; }
+  .lv-rm-p.lv-hit { box-shadow: inset 4px 0 0 #fff; }
+  @media (max-width: 600px) {
+    .lv-rd-bar { gap: 4px; }
+    .lv-rd-mid .lv-bk-rw { min-height: 30px; gap: 2px 8px; }
+    .lv-rd-mid .lv-bk-rw .lv-pic img { transform: scale(1.4); }
+    .lv-rd-mid .lv-bk-rw .lv-pic { margin: 0 6px; }
+  }
+
+  /* First two rounds have the most matches, so their cards are shorter */
+  .lv-compact .lv-rm-top { padding: 1px 10px; }
+  .lv-compact .lv-rm-p { min-height: 40px; grid-template-columns: 44px minmax(0, 1fr) auto; padding-block: 2px; }
+  .lv-compact .lv-vs-tank { width: 44px; height: 32px; }
+  .lv-compact .lv-rm-who { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; }
+  .lv-compact .lv-rm .lv-seed, .lv-compact .lv-rm-p .lv-seed { flex: none; }
+
+  /* The final: one large face-off */
+  .lv-vs-grid.lv-vs-one { max-width: 900px; }
+  .lv-rm.lv-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lv-hero .lv-rm-top { grid-column: 1 / -1; justify-content: center; gap: 12px; padding: 8px; }
+  .lv-hero .lv-rm-top .lv-t { font-size: 18px; }
+  .lv-hero .lv-rm-p { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: clamp(260px, 48vh, 440px); padding: 18px 10px; text-align: center; }
+  .lv-hero .lv-rm-p + .lv-rm-p { border-top: none; border-left: 4px solid #000; }
+  .lv-hero .lv-vs-tank { width: min(100%, 260px); height: auto; aspect-ratio: 4 / 3; }
+  .lv-hero .lv-rm-who { align-items: center; max-width: 100%; }
+  .lv-hero .lv-rm-line { max-width: 100%; justify-content: center; }
+  .lv-hero .lv-vs-name { font-size: clamp(16px, 4vw, 28px); }
+  .lv-hero .lv-vs-crown { height: 56px; }
+  .lv-hero::after { content: 'VS'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; background: #000; border-radius: 999px; color: #fff; font-weight: 800; font-size: 20px; pointer-events: none; }
+
+  /* Prize button and pop-up */
+  .lv-rd-rewards { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .lv-help { flex: none; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255,255,255,0.25); color: #fff; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+  .lv-prize { width: min(460px, 94vw); max-height: 85vh; margin: auto; padding: 0; overflow: hidden; border: 4px solid #000; border-radius: 15px; background: #3b2a66 url('ui/panel-pattern.png') repeat; }
+  .lv-prize::backdrop { background: rgba(0,0,0,0.7); }
+  .lv-prize-hd { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(0,0,0,0.5); }
+  .lv-prize-x { border: none; background: none; color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
+  .lv-prize[open] { display: flex; flex-direction: column; }
+  .lv-prize-hd { flex: none; }
+  .lv-prize-body { padding: 12px 14px; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.35) transparent; }
+  .lv-prize ul { list-style: none; margin: 10px 0; padding: 0; }
+  .lv-prize li, .lv-prize-total { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; padding: 6px 10px; margin-bottom: 4px; background: rgba(0,0,0,0.45); border-radius: 8px; }
+  .lv-prize-total { border: 4px solid #FFD83D; }
+  .lv-prize .lv-bk-rw { flex-wrap: wrap; justify-content: flex-end; }
+  .lv-prize .lv-pic { margin: 0 8px; }
+
+  /* Rounds view: only the matches scroll, so the header spans the full width of the box */
+  .lv-box.lv-round-mode .lv-list { overflow: hidden; scrollbar-gutter: auto; display: flex; flex-direction: column; }
+  .lv-box.lv-round-mode #lv-rows { flex: 1; min-height: 0; }
+  .lv-box.lv-round-mode .lv-rd-bar { flex: none; }
+  .lv-box.lv-round-mode .lv-rd-stage { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--lv-tan) rgba(0,0,0,0.35); }
+  /* Less to paint: off-screen matches are skipped, and losers fade without an image filter */
+  .lv-vs-grid .lv-rm:not(.lv-hero) { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  .lv-vs-grid.lv-compact .lv-rm { contain-intrinsic-size: auto 110px; }
+  .lv-rm-p.lv-lose .lv-vs-tank { filter: none; opacity: 0.45; }
 </style>
 
 <div data-view-root="leaderboard">
@@ -325,12 +355,18 @@
     </div>
     <div class="lv-list" id="lv-list"><div id="lv-rows"></div></div>
     <!-- Bracket zoom floats over the bottom-right of the bracket (Playoffs, Bracket view only) -->
+    <div class="lv-zwrap">
     <div class="lv-zoom" id="lv-zoom" role="group" aria-label="Zoom the bracket" hidden>
       <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
       <button type="button" data-zoom="reset" id="lv-zoom-pct" title="Back to 100%">100%</button>
       <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
       <button type="button" data-zoom="fit" title="Fit the whole bracket on screen">Fit</button>
     </div>
+    </div>
+    <dialog class="lv-prize" id="lv-prize" aria-labelledby="lv-prize-h">
+      <div class="lv-prize-hd"><span class="lv-t" id="lv-prize-h">Playoff prizes</span><button type="button" class="lv-prize-x" aria-label="Close">×</button></div>
+      <div class="lv-prize-body" id="lv-prize-body"></div>
+    </dialog>
     <div class="lv-foot"><span class="lv-t" id="lv-status"></span>
       <div class="lv-foot-r">
         <div class="lv-vsw" id="lv-vsw" role="group" aria-label="Playoffs view" hidden>
@@ -530,8 +566,8 @@
       return '<span class="lv-chip" title="' + esc(title || text) + '">' + (img ? '<img src="' + esc(img) + '" alt="" onerror="this.remove()">' : '') +
         '<span class="lv-t">' + esc(text) + '</span></span>';
     }
-    if (+r.coins) h.push(chip('ui/wiki/icons/coin.webp', fmt(r.coins), fmt(r.coins) + ' coins'));
-    if (+r.gems) h.push(chip('ui/wiki/icons/gem.webp', fmt(r.gems), fmt(r.gems) + ' gems'));
+    if (+r.coins) h.push(chip('ui/icons/rbr/coin.png', fmt(r.coins), fmt(r.coins) + ' coins'));
+    if (+r.gems) h.push(chip('ui/icons/rbr/gem.png', fmt(r.gems), fmt(r.gems) + ' gems'));
     if (r.badge) h.push(pic(RBR.PATH_BADGE + r.badge + '.png', RBR.niceName(r.badge) + ' badge'));
     if (r.skin) h.push(/trophy/i.test(r.skin) ? pic(PRIZE_IMG.trophy, prizeName(r.skin)) : chip(RBR.tankSrc(r.skin), RBR.niceName(r.skin)));
     prizeParts(r.physical).forEach(function(id) {
@@ -540,6 +576,25 @@
     });
     return h.length ? '<div class="lv-bk-rw" title="Reward for winning this round">' + h.join('') + '</div>' : '';
   }
+
+  /* Every round's prize, plus the running total: each round you win adds its prize */
+  function showPrizes() {
+    var b = st.bracket, total = totalRounds(b), coins = 0, gems = 0, items = {}, rows = '';
+    var line = function(label, html) { return '<li><span class="lv-t">' + label + '</span>' + (html || '<span class="lv-t">Not listed</span>') + '</li>'; };
+    for (var n = 1; n <= total; n++) {
+      var r = ((b.rounds || {})[String(n)] || {}).rewards || {};
+      coins += +r.coins || 0; gems += +r.gems || 0;
+      var extra = rewardsHtml({ badge: r.badge, skin: r.skin, physical: r.physical });
+      if (extra) items[n] = extra;
+      rows += line(esc(roundName(b, n)), rewardsHtml(r));
+    }
+    var all = rewardsHtml({ coins: coins, gems: gems }) + Object.keys(items).map(function(k) { return items[k]; }).join('');
+    $('lv-prize-body').innerHTML = '<p class="lv-t">You get a prize for each round you win, and they add up.</p><ul>' + rows + '</ul>' +
+      '<div class="lv-prize-total"><span class="lv-t">Total for winning it all</span>' + (all || '<span class="lv-t">Not listed</span>') + '</div>';
+    $('lv-prize').showModal();
+  }
+  $('lv-rows').addEventListener('click', function(e) { if (e.target.closest('[data-prizes]')) showPrizes(); });
+  $('lv-prize').addEventListener('click', function(e) { if (e.target === this || e.target.closest('.lv-prize-x')) this.close(); });
 
   /* Each player's tank and badge for the versus cards. The game's bracket sends them with every player
      (metadata.skin / metadata.badge). Only if an entry has none, and only for rounds of 8 matches or fewer,
@@ -672,8 +727,8 @@
       return '<div class="lv-m' + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + (done ? ' lv-mdone' : '') + '" data-round="' + n + '">' +
         row(p1, false) + row(p2, true) + '</div>';
     }
-    // Versus card for rounds of 8 matches or fewer; big=true is the Final's showdown
-    function vsCard(e, n, i, list, big) {
+    // Round-view match: two stacked rows, so names get the full width on a phone
+    function vsCard(e, n, i, list, no) {
       var m = e.m;
       var p1 = player(m, 'player1', 'player1_seed', players), p2 = player(m, 'player2', 'player2_seed', players);
       var w = player(m, 'winner', 'winner_seed', players), done = m.status === 'complete';
@@ -681,24 +736,23 @@
       var mhit = hit(p1) || hit(p2), isFinal = i === nums.length - 1 && list.length === 1;
       if (mhit) hits++;
       function side(p, isP2) {
-        if (!p) return '<div class="lv-vs-p lv-tbd">' + (big ? '<div class="lv-vs-top"></div>' : '') + '<img class="lv-vs-tank lv-deftank" loading="lazy" decoding="async" width="84" height="63" src="' + esc(RBR.DEFAULT_TANK) + '" alt="">' +
-          '<div class="lv-vs-who"><span class="lv-t lv-vs-name">' + (isP2 && m.is_bye ? 'Bye' : 'TBD') + '</span></div></div>';
-        var win = !!w && (w.seed != null && p.seed != null ? String(w.seed) === String(p.seed) : !!w.user_id && w.user_id === p.user_id);
-        var lose = done && w && !win, champ = win && done && isFinal;
-        var look = lookFor(p);
-        var cls = 'lv-vs-p' + (win ? ' lv-win' : '') + (champ ? ' lv-champ' : '') + (lose ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
-        var open = p.user_id ? 'button type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(p.username || 'player') + '\'s profile"' : 'div';
-        var uid = p.user_id ? ' data-look-for="' + esc(p.user_id) + '"' : '';
-        return '<' + open + ' class="' + cls + '">' +
-          (big ? '<div class="lv-vs-top">' + (champ ? '<span class="lv-t lv-vs-tag">Champion</span><img class="lv-vs-crown" src="' + esc(PRIZE_IMG.trophy) + '" alt="">' : '') + '</div>'
-               : champ ? '<span class="lv-t lv-vs-tag">Champion</span>' : '') +
-          '<img class="lv-vs-tank' + (look.skin ? '' : ' lv-deftank') + '"' + uid + ' loading="lazy" decoding="async" width="84" height="63" src="' + esc(look.skin ? RBR.tankSrc(look.skin) : RBR.DEFAULT_TANK) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(RBR.DEFAULT_TANK) + '\';this.classList.add(\'lv-deftank\')">' +
-          '<div class="lv-vs-who"><span class="lv-t lv-vs-name" title="' + esc(p.username || 'Unknown') + '">' + esc(shortName(p.username || 'Unknown')) + '</span>' +
-            '<img class="lv-vs-badge"' + uid + ' loading="lazy" decoding="async"' + (look.badge ? ' src="' + esc(RBR.PATH_BADGE + look.badge + '.png') + '"' : ' hidden') + ' alt="" onerror="this.hidden=true"></div>' +
-          '<span class="lv-vs-seed">#' + esc(p.seed != null ? p.seed : '?') + '</span></' + open.split(' ')[0] + '>';
+        var look = p ? lookFor(p) : {};
+        var win = !!p && !!w && (w.seed != null && p.seed != null ? String(w.seed) === String(p.seed) : !!w.user_id && w.user_id === p.user_id);
+        var champ = win && done && isFinal;
+        var cls = 'lv-rm-p' + (!p ? ' lv-tbd' : '') + (win ? ' lv-win' : '') + (champ ? ' lv-champ' : '') + (done && w && p && !win ? ' lv-lose' : '') + (hit(p) ? ' lv-hit' : '');
+        var tag = p && p.user_id ? 'button' : 'div';
+        var uid = p && p.user_id ? ' data-look-for="' + esc(p.user_id) + '"' : '';
+        var name = p ? p.username || 'Unknown' : isP2 && m.is_bye ? 'Bye' : 'TBD';
+        return '<' + tag + (tag === 'button' ? ' type="button" data-id="' + esc(p.user_id) + '" title="Open ' + esc(name) + '\'s profile"' : '') + ' class="' + cls + '">' +
+          '<img class="lv-vs-tank' + (look.skin ? '' : ' lv-deftank') + '"' + uid + ' loading="lazy" decoding="async" width="64" height="48" src="' + esc(look.skin ? RBR.tankSrc(look.skin) : RBR.DEFAULT_TANK) + '" alt="">' +
+          '<span class="lv-rm-who"><span class="lv-rm-line"><span class="lv-t lv-vs-name">' + esc(shortName(name)) + '</span>' +
+          (p ? '<img class="lv-vs-badge"' + uid + ' loading="lazy" decoding="async"' + (look.badge ? ' src="' + esc(RBR.PATH_BADGE + look.badge + '.png') + '"' : ' hidden') + ' alt="" onerror="this.hidden=true">' : '') +
+          '</span>' + (p ? '<span class="lv-t lv-seed">Seed #' + esc(p.seed != null ? p.seed : '?') + '</span>' : '') + '</span>' +
+          '<span class="lv-t lv-mark">' + (champ ? '<img class="lv-vs-crown" src="' + esc(PRIZE_IMG.trophy) + '" alt="Champion">' : win ? '✓' : '') + '</span></' + tag + '>';
       }
-      return '<div class="lv-vs' + (big ? ' lv-vs-big' : '') + (big && done ? ' lv-done-final' : '') + (live ? ' lv-mlive' : '') + (mhit ? ' lv-mhit' : '') + '" data-round="' + n + '">' +
-        side(p1, false) + '<div class="lv-vs-mid"><span class="lv-t">' + (live ? 'LIVE' : 'VS') + '</span></div>' + side(p2, true) + '</div>';
+      return '<div class="lv-rm' + (isFinal ? ' lv-hero' : '') + (live ? ' lv-mlive' : '') + (isFinal && done ? ' lv-done-final' : '') + (mhit ? ' lv-mhit' : '') + '" data-round="' + n + '">' +
+        '<div class="lv-rm-top"><span class="lv-t">' + (isFinal ? 'Final' : 'Match ' + no) + '</span><span class="lv-t">' + (live ? 'Live' : done ? 'Finished' : m.is_bye ? 'Bye' : 'Upcoming') + '</span></div>' +
+        side(p1, false) + side(p2, true) + '</div>';
     }
     function roundStatus(n) {
       var rd = (b.rounds || {})[String(n)] || {}, now = n === cur && !finished, stText = statusText(rd.status);
@@ -727,12 +781,15 @@
       var ri = st.rnd, rn = nums[ri], rlist = lists[ri] || [];
       var rd = (b.rounds || {})[String(rn)] || {};
       // Every round uses the versus cards (tank pictures load lazily, so a 128-match round stays quick); the Final is one big card
-      var small = rlist.length <= 8, big = rlist.length === 1;
-      var cardsHtml = big ? vsCard(rlist[0], rn, ri, rlist, true)
-        : '<div class="lv-vs-grid' + (rlist.length === 4 ? ' lv-vs-g4' : rlist.length === 2 ? ' lv-vs-g2' : '') + (q ? ' lv-searching' : '') + '">' + rlist.map(function(e) { return vsCard(e, rn, ri, rlist, false); }).join('') + '</div>';
+      var small = rlist.length <= 16, big = rlist.length === 1;   // player lookups only for rounds this size or smaller
+      var cardsHtml = '<div class="lv-vs-grid' + (big ? ' lv-vs-one' : ri < 2 ? ' lv-compact' : '') + '">' +
+        rlist.map(function(e, k) { return vsCard(e, rn, ri, rlist, k + 1); }).join('') + '</div>';
+      if (q && hits) cardsHtml = cardsHtml.replace('class="lv-vs-grid', 'class="lv-vs-grid lv-searching');
+      if (!rlist.length) cardsHtml = '<div class="lv-empty lv-t">No matches in this round yet.</div>';
       var bar = '<div class="lv-rd-bar">' +
         '<button type="button" class="lv-rd-nav" data-nav="-1" aria-label="Previous round"' + (ri <= 0 ? ' disabled' : '') + '>‹</button>' +
-        '<div class="lv-rd-mid"><div class="lv-rd-title"><span class="lv-t">' + esc(roundName(b, rn)) + '</span>' + roundStatus(rn) + '</div>' + rewardsHtml(rd.rewards) + '</div>' +
+        '<div class="lv-rd-mid"><div class="lv-rd-title"><span class="lv-t">' + esc(roundName(b, rn)) + '</span>' + roundStatus(rn) + '</div>' + '<div class="lv-rd-rewards">' + rewardsHtml(rd.rewards) +
+        '<button type="button" class="lv-help" data-prizes aria-label="Show all playoff prizes" title="All prizes">?</button></div></div>' +
         '<button type="button" class="lv-rd-nav" data-nav="1" aria-label="Next round"' + (ri >= lastI ? ' disabled' : '') + '>›</button></div>';
       if (!rlist.length) cardsHtml = '<div class="lv-empty lv-t">No matches in this round yet.</div>';
       $('lv-rows').innerHTML = bar + '<div class="lv-rd-stage' + (big ? ' lv-final' : '') + (!small ? ' lv-big-round' : '') + '">' + cardsHtml + '</div>';
@@ -929,6 +986,35 @@
   });
   var t = null;
   $('lv-search').addEventListener('input', function() { clearTimeout(t); t = setTimeout(filter, 200); });
+  function clipUnderHeads() {
+    var el = document.querySelector('#lv-rows .lv-bk-cols, #lv-rows .lv-rd-stage');
+    if (!el) return;
+    var top = $('lv-list').scrollTop / (el.classList.contains('lv-bk-cols') ? st.zoom : 1);
+    el.style.clipPath = top > 0 ? 'inset(' + top + 'px 0 0 0)' : '';
+  }
+  $('lv-list').addEventListener('scroll', clipUnderHeads, { passive: true });
+  // keep the zoom control clear of the scrollbars (their width is 0 where they overlay, as on phones)
+  function placeZoom() {
+    var list = $('lv-list'), z = $('lv-zoom');
+    z.style.right = (list.offsetWidth - list.clientWidth) + 'px';
+    z.style.bottom = (list.offsetHeight - list.clientHeight) + 'px';
+  }
+  if (window.ResizeObserver) {
+    var zoomWatch = new ResizeObserver(placeZoom);
+    zoomWatch.observe($('lv-list')); zoomWatch.observe($('lv-rows'));
+  }
+  if (window.MutationObserver) new MutationObserver(function() { requestAnimationFrame(function() { clipUnderHeads(); placeZoom(); }); }).observe($('lv-rows'), { childList: true });
+  (function() {   // swipe left or right to change round
+    var x = null, y = 0;
+    $('lv-list').addEventListener('touchstart', function(e) { x = st.view === 'round' && e.touches.length === 1 ? e.touches[0].clientX : null; if (x !== null) y = e.touches[0].clientY; }, { passive: true });
+    $('lv-list').addEventListener('touchend', function(e) {
+      if (x === null || st.type !== 'playoffs') return;
+      var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      var btn = document.querySelector('#lv-rows [data-nav="' + (dx < 0 ? 1 : -1) + '"]');
+      if (btn && !btn.disabled) btn.click();
+    }, { passive: true });
+  })();
   $('lv-list').addEventListener('scroll', function() {
     var l = $('lv-list');
     if (st.type !== 'playoffs' && st.shown < st.filtered.length && l.scrollTop + l.clientHeight >= l.scrollHeight - 240) more();

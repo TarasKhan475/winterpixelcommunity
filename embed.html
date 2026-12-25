@@ -34,6 +34,7 @@
       </form>
 
       <nav class="hub-tabs" role="tablist" aria-label="Player hub sections">
+        <div class="hub-slider ribbon" data-kind="tab" aria-hidden="true"><svg class="ribbon-svg"></svg></div>
         <button class="hub-tab active" role="tab" data-tab="stats">Stats</button>
         <button class="hub-tab" role="tab" data-tab="leaderboard">Leaderboard</button>
         <button class="hub-tab" role="tab" data-tab="skins">Skins</button>
@@ -214,6 +215,7 @@ var RBRHub = (function() {
       return 'M' + r + ' 0H' + (w - r) + 'Q' + w + ' 0 ' + w + ' ' + r + 'V' + (h - r) + 'Q' + w + ' ' + h + ' ' + (w - r) + ' ' + h +
         'H' + r + 'Q0 ' + h + ' 0 ' + (h - r) + 'V' + r + 'Q0 0 ' + r + ' 0Z';
     }
+    if (kind === 'tab') return roundedPoly([[0, 0], [w, 0], [w, h - 10], [w / 2, h], [0, h - 10]], [10, 10, 8, 5, 8]);
     // Player ribbon: five corners, each rounded with its own fixed radius, so the shape
     // looks the same at any width/height
     var D = 30;   // how far the point hangs below the straight sides
@@ -338,6 +340,12 @@ var RBRHub = (function() {
   }
 
   /* ---- Tabs ---- */
+  function moveSlider() {
+    var tab = document.querySelector('.hub-tab.active'), slider = document.querySelector('.hub-slider');
+    if (!tab || !tab.offsetWidth) return;
+    slider.style.left = tab.offsetLeft + 'px';
+    slider.style.width = tab.offsetWidth + 'px';
+  }
   function switchTab(name, opts) {
     if (TABS.indexOf(name) === -1) name = 'stats';
     state.tab = name;
@@ -346,6 +354,7 @@ var RBRHub = (function() {
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on);
     });
+    moveSlider();
     document.querySelectorAll('.hub-view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === name); });
     if (!(opts && opts.keepUrl)) writeUrl();
 
@@ -647,6 +656,13 @@ var RBRHub = (function() {
       t.addEventListener('click', function() { switchTab(t.dataset.tab); });
     });
     document.querySelectorAll('.ribbon').forEach(watchRibbon);
+    // re-place the ribbon when the tabs change size (web font loading, phone layout)
+    if (window.ResizeObserver) {
+      var tabSizes = new ResizeObserver(moveSlider);
+      document.querySelectorAll('.hub-tab').forEach(function(t) { tabSizes.observe(t); });
+    }
+    requestAnimationFrame(function() { requestAnimationFrame(function() { document.querySelector('.hub-tabs').classList.add('ready'); }); });
+
 
     var params = new URLSearchParams(location.search);
     var ids = [params.get('id'), params.get('vs'), params.get('vs2'), params.get('vs3')].filter(Boolean);
