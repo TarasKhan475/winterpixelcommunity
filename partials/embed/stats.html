@@ -202,6 +202,30 @@
   [data-view-root="stats"] .sv-top :is(.sv-subtab, .sv-pill, .sv-dd-btn, input) { color: #fff; }
   [data-view-root="stats"] .sv-top input::placeholder { color: #fff; }
   [data-view-root="stats"] .sv-top :is(.sv-subtabs, .sv-pills, .sv-dd-btn, input) { background-color: rgba(0,0,0,0.62); }
+
+  .sv-goals { display: flex; flex-direction: column; gap: 14px; padding: 0 4px 6px; }
+  .sv-gtime { font-size: 10px; color: #fff; margin: 0 0 5px 4px; text-shadow: none; }
+  .sv-goal { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 36px 8px 14px; margin-bottom: 6px; font-family: 'Baloo 2', cursive; }
+  .sv-goal > svg { position: absolute; left: 0; top: 0; overflow: visible; z-index: -1; pointer-events: none; }
+  .sv-gmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .sv-gline { display: flex; flex-wrap: wrap; gap: 0 8px; color: #000; font-weight: 800; font-size: 15px; line-height: 1.25; text-shadow: none; }
+  .sv-gxp { flex: none; color: #fff; font-weight: 800; font-size: 17px; text-shadow: var(--outline); }
+  .sv-gsub { margin-top: 6px; color: #fff; font-weight: 800; font-size: 17px; text-shadow: var(--outline); }
+  .sv-gnote { color: #fff; font-size: 13px; }
+
+  .sv-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 14px; align-content: start; }
+  @media (min-width: 800px) { .sv-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sv-goals > .sv-gnote { grid-column: 1 / -1; }
+  .sv-gtime { margin-bottom: 2px; }
+  .sv-goal { min-height: 34px; gap: 8px; padding: 3px 24px 3px 10px; margin-bottom: 4px; }
+  .sv-gmain { gap: 0; }
+  .sv-gline { font-size: 13px; }
+  .sv-gxp { font-size: 14px; }
+  .sv-prev > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; padding: 4px; color: #fff; font-weight: 800; font-size: 16px; text-shadow: var(--outline); }
+  .sv-prev[open] > summary { margin-bottom: 10px; }
+  .sv-prev > summary::-webkit-details-marker { display: none; }
+  .sv-prev > summary::before { content: '▸'; }
+  .sv-prev[open] > summary::before { content: '▾'; }
 </style>
 
 <div data-view-root="stats">
@@ -273,7 +297,7 @@
 
   /* ---- Labels ---- */
   var LABELS = {
-    _level: 'Level', _kdr: 'K/D Ratio', _winrate: 'Win Rate', _awards_seen: 'Skins Unlocked',
+    _level: 'Level', _xp: 'Total XP', _best_round: 'Best Playoff Round', _kdr: 'K/D Ratio', _winrate: 'Win Rate', _awards_seen: 'Skins Unlocked',
     player_kills: 'Player Kills', deaths: 'Deaths', games_won: 'Wins', games_played: 'Games Played',
     best_rank: 'Best Rank', most_player_kills: 'Best Kill Game', most_total_kills: 'Best Total Kill Game',
     total_kills: 'Total Kills (inc. Bots)', assists: 'Assists', bot_kills: 'Bot Kills',
@@ -301,16 +325,25 @@
   };
   function label(k) { return LABELS[k] || RBR.niceName(k); }
   function format(k, v) {
+    if (k === '_best_round' && typeof v === 'number') return 'Round ' + v;
     if (k === '_winrate') return Math.round(v) + '%';
     if (k === '_kdr') return (Math.round(v * 100) / 100).toFixed(2);
     if (k === 'meters_driven') return Math.round(v / 1000).toLocaleString() + ' km';
     if (v !== null && typeof v === 'object') return JSON.stringify(v);
     return typeof v === 'number' ? Math.round(v).toLocaleString() : String(v);
   }
+  // lowest playoff_rdN award a player owns (lower is better); undefined if they have none
+  function bestRound(awards) {
+    var best;
+    (awards || []).forEach(function(a) { var m = /^playoff_rd(\d+)$/.exec(a); if (m && !(best <= +m[1])) best = +m[1]; });
+    return best;
+  }
   function flatten(profile) {
     var meta = profile.metadata || {}, s = meta.stats || {};
     return Object.assign({}, s, {
       _level: meta.progress ? meta.progress.level : 0,
+      _best_round: bestRound(meta.awards),
+      _xp: meta.progress ? meta.progress.xp : undefined,
       _awards_seen: meta.awards_seen || 0,
       _kdr: s.deaths ? s.player_kills / s.deaths : 0,
       _winrate: s.games_played ? 100 * s.games_won / s.games_played : 0,
@@ -411,7 +444,7 @@
   })();
   function iconCell(k) { return ICONS[k] ? '<img class="sv-led-icon" loading="lazy" src="' + esc(ICONS[k]) + '" alt="">' : '<span class="sv-led-icon blank"></span>'; }
   var GROUPS = [
-    ['General', ['_level', '_awards_seen', 'games_played', 'games_won', '_winrate', 'best_rank', 'top_5', 'meters_driven', 'coins_found', 'gems_found', 'crates_collected', 'missiles_fired']],
+    ['General', ['_level', '_xp', '_best_round', '_awards_seen', 'games_played', 'games_won', '_winrate', 'best_rank', 'top_5', 'meters_driven', 'coins_found', 'gems_found', 'crates_collected', 'missiles_fired']],
     ['Combat', ['player_kills', 'deaths', '_kdr', 'total_kills', 'bot_kills', 'assists', 'first_bloods', 'longest_killstreak', 'most_player_kills', 'most_total_kills',
       'double_kills', 'triple_kills', 'quad_kills', '5_kills', 'dunk_tanks', 'two_birdss', 'yardsales', 'snipers', 'beachball_shots']],
     ['Game modes', [].concat.apply([], MODES.map(function(m) { return [m[0] + '_played', m[0] + '_won']; }))],
@@ -427,8 +460,75 @@
     if (!prev || typeof cur.flat[k] !== 'number' || typeof prev.stats[k] !== 'number') return '';
     var d = cur.flat[k] - prev.stats[k];
     if (Math.abs(d) < 0.005) return '';
+    if (k === '_best_round') return '<span class="sv-delta up">was Round ' + prev.stats[k] + '</span>';
     return '<span class="sv-delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + esc(format(k, d)) + '</span>';
   }
+
+  /* ---- Goals: the profile only has ids and counts; names and targets come from the wiki data ---- */
+  var goalInfo = null;
+  function fillGoals() {
+    var el = document.querySelector('[data-view-root="stats"] .sv-goals'); if (!el) return;
+    goalInfo = goalInfo || fetch('data/wiki.json').then(function(r) { if (!r.ok) throw 0; return r.json(); }).then(function(d) {
+      var map = {}; (d.player_goals || []).forEach(function(g) { map[g.id] = g; }); return map;
+    });
+    var uid = cur.userId, profile = cur.profile;
+    var saved = RBRArchive.snapshots(uid).catch(function() { return []; });
+    Promise.all([goalInfo, saved]).then(function(res) {
+      if (cur.userId !== uid || !el.isConnected) return;
+      var map = res[0], now = (profile.metadata || {}).goals || [];
+      var prev = previousGoals(map, res[1], profile);
+      var old = document.querySelector('[data-view-root="stats"] .sv-prev-list'); if (!old) return;
+      el.innerHTML = (now.map(function(g) { return goalHtml(map, g, false); }).join('') || '<div class="sv-gnote">No active goals.</div>');
+      old.innerHTML = (prev.map(function(g) { return goalHtml(map, g, true); }).join('') || '<div class="sv-gnote">None yet. Completed goals appear once saved snapshots show one finishing.</div>');
+      el.querySelectorAll('.sv-goal').forEach(watchGoal);
+      old.querySelectorAll('.sv-goal').forEach(watchGoal);   // drawn once the section is opened
+    }).catch(function() { goalInfo = null; el.textContent = 'Goals could not be loaded.'; });
+  }
+  /* A goal counts as completed when it has left the list and its stat rose by at least what was
+     still needed, so goals that were only rerolled are left out. */
+  function previousGoals(map, snaps, profile) {
+    var list = snaps.slice().sort(function(a, b) { return String(a.date).localeCompare(String(b.date)); }).map(function(e) { return e.profile; }).concat(profile);
+    var done = {};
+    for (var i = 0; i + 1 < list.length; i++) {
+      var a = list[i].metadata || {}, b = list[i + 1].metadata || {};
+      (a.goals || []).forEach(function(g) {
+        var info = map[g.goal_id];
+        if (!info || (b.goals || []).some(function(x) { return x.goal_id === g.goal_id && x.unlocked_time === g.unlocked_time; })) return;
+        var gained = ((b.stats || {})[info.stat] || 0) - ((a.stats || {})[info.stat] || 0);
+        if (gained > 0 && gained >= info.count - (+g.count || 0)) done[g.goal_id + g.unlocked_time] = g;
+      });
+    }
+    return Object.keys(done).map(function(k) { return done[k]; }).sort(function(x, y) { return y.unlocked_time - x.unlocked_time; }).slice(0, 10);
+  }
+  function goalHtml(map, g, full) {
+    var i = map[g.goal_id] || {}, target = i.count || 0, have = full ? target : +g.count || 0;
+    var when = g.unlocked_time ? new Date(g.unlocked_time * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    return '<div>' + (when ? '<div class="sv-gtime">Unlocked ' + esc(when) + '</div>' : '') +
+      '<div class="sv-goal" data-p="' + (target ? Math.min(1, have / target) : 0) + '"><svg aria-hidden="true"></svg><div class="sv-gmain"><div class="sv-gline"><span>' +
+      esc(i.name || String(g.goal_id).replace(/_/g, ' ')) + '</span><span>(' + fmtN(have) + (target ? '/' + fmtN(target) : '') + ')</span></div>' + '</div>' +
+      (i.xp ? '<div class="sv-gxp">+' + fmtN(i.xp) + ' XP</div>' : '') + '</div></div>';
+  }
+  /* The ribbon shape, pointing right, with its 3D edge underneath */
+  function ribbonRight(w, h) {
+    var tip = 16, pts = [[0, 0], [w - tip, 0], [w, h / 2], [w - tip, h], [0, h]], rad = [9, 7, 4, 7, 9];
+    return pts.map(function(p, i) {
+      function toward(q) { var dx = q[0] - p[0], dy = q[1] - p[1], t = Math.min(rad[i] / Math.hypot(dx, dy), 0.5); return (p[0] + dx * t) + ' ' + (p[1] + dy * t); }
+      return (i ? 'L' : 'M') + toward(pts[(i + 4) % 5]) + 'Q' + p[0] + ' ' + p[1] + ' ' + toward(pts[(i + 1) % 5]);
+    }).join('') + 'Z';
+  }
+  function drawGoal(el) {
+    var w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+    var d = ribbonRight(w, h), down = ' transform="translate(0 4)"', line = ' fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round"';
+    el.firstChild.setAttribute('width', w); el.firstChild.setAttribute('height', h + 4);
+    el.firstChild.innerHTML = '<path' + line + down + ' d="' + d + '"/><path' + line + ' d="' + d + '"/>' +
+      '<path fill="#A5DEF7"' + down + ' d="' + d + '"/><path fill="#CDE9F6" d="' + d + '"/>';
+    // the completed share of the ribbon is painted yellow, inside the same outline
+    var done = w * (+el.getAttribute('data-p') || 0);
+    if (done > 0) el.firstChild.innerHTML += '<svg width="' + done + '" height="' + (h + 4) + '" overflow="hidden">' +
+      '<path fill="#FF8100"' + down + ' d="' + d + '"/><path fill="#FFAB00" d="' + d + '"/></svg>';
+  }
+  var goalSizes = window.ResizeObserver ? new ResizeObserver(function(list) { list.forEach(function(e) { drawGoal(e.target); }); }) : null;
+  function watchGoal(el) { if (goalSizes) goalSizes.observe(el); drawGoal(el); }
 
   /* ---- Shared pieces ---- */
   function share(u, total) {
@@ -474,12 +574,13 @@
       var v = flat[k], shown = v === undefined || v === null ? '—' : k === 'best_rank' ? (v ? '#' + fmtN(v) : '—') : format(k, v);
       return '<div class="sv-line"><span class="sv-dim">' + name + ':</span>' + esc(shown) + delta(k) + '</div>';
     }
-    var COL1 = [['Solo games', 'games_played'], ['Top 5 finishes', 'top_5'], ['Solo wins', 'games_won'], ['Best rank', 'best_rank'],
+    var COL1 = [['Total XP', '_xp'], ['Solo games', 'games_played'], ['Top 5 finishes', 'top_5'], ['Solo wins', 'games_won'], ['Best rank', 'best_rank'],
       ['Total kills', 'total_kills'], ['Player kills', 'player_kills'], ['K/D ratio', '_kdr']];
     var COL2 = [['Missiles fired', 'missiles_fired'], ['Distance driven', 'meters_driven'], ['Crates collected', 'crates_collected'], ['Deaths', 'deaths'],
-      ['Bot kills', 'bot_kills'], ['Longest killstreak', 'longest_killstreak'], ['Skins unlocked', '_awards_seen']];
+      ['Bot kills', 'bot_kills'], ['Longest killstreak', 'longest_killstreak'], ['Skins unlocked', '_awards_seen'], ['Best playoff round', '_best_round']];
     function col(list) { return '<div class="sv-gen-col">' + list.map(function(x) { return line(x[0], x[1]); }).join('') + '</div>'; }
     var html = '<div class="sv-box"><div class="sv-body"><div class="sv-gen">' + col(COL1) + col(COL2) + '</div></div></div>';
+
 
     var combat = COMBAT.filter(function(k) { return flat[k] !== undefined; });
     if (combat.length) {
@@ -504,6 +605,9 @@
       return { name: w[0], k: num(w[1]), u: num(w[2]), kkey: w[1], ukey: w[2], icon: w[3] };
     }).filter(function(w) { return w.u > 0 || w.k > 0; });
     if (weapons.length) html += weaponsPanel(weapons);
+    html += panel('Goals', '', '<div class="sv-goals">Loading…</div>' +
+      '<details class="sv-prev"><summary>Previous Goals</summary><div class="sv-goals sv-prev-list">Loading…</div></details>');
+    setTimeout(fillGoals, 0);   // after this page's markup is in place
     $('sv-panel-overview').innerHTML = html;
   }
 
@@ -529,7 +633,7 @@
   }
 
   /* ---- Compare: every stat for both players, side by side ---- */
-  var LOWER_BETTER = { deaths: 1, best_rank: 1 };
+  var LOWER_BETTER = { deaths: 1, best_rank: 1, _best_round: 1 };
   function renderCompare(players) {
     var flat = players.map(function(p) { return flatten(p.profile); });
     var all = {};
