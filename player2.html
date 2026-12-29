@@ -245,6 +245,11 @@
   <meta name="twitter:description" content="Look up any Rocket Bot Royale player's stats, skins and season leaderboards in one place." />
   <meta name="twitter:image" content="https://winterpixelcommunity.netlify.app/ui/banner.png" />
   <!-- seo:end -->
+  <style>
+    .hub-dropdown { max-height: 360px; overflow-y: auto; }
+    .hub-names { font-size: 12px; margin-top: 4px; }
+    .hub-names summary { cursor: pointer; font-weight: 700; }
+  </style>
 </head>
 <body>
 
@@ -567,14 +572,34 @@ var RBRHub = (function() {
     $('hub-input').placeholder = !state.players.length ? 'Username, ID, or Friend Code…'
       : full ? 'Remove a player to add another' : state.players.length === 1 ? 'Add another player to compare stats' : 'Add another player (up to ' + MAX_PLAYERS + ')';
   }
+  // Save the player to the search database (the server checks with the game), then read their usernames
+  function loadNames(pl) {
+    pl.namesAsked = true;
+    var url = '/api/search?id=' + encodeURIComponent(pl.userId);
+    fetch(url, { method: 'POST' }).catch(function() {})
+      .then(function() { return fetch(url, { cache: 'no-store' }); })
+      .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(d) { pl.names = d.history || []; renderPlayerList(); fitSidebar(); })
+      .catch(function() {});
+  }
+  function namesHtml(pl) {
+    if (!pl.names || !pl.names.length) return '';
+    return '<details class="hub-names"><summary>Usernames (' + pl.names.length + ')</summary>' + pl.names.map(function(n) {
+      var when = n.first_season != null
+        ? 'season ' + n.first_season + (n.last_season !== n.first_season ? '–' + n.last_season : '')
+        : n.first_seen ? 'seen ' + n.first_seen + (n.last_seen !== n.first_seen ? ' to ' + n.last_seen : '') : '';
+      return '<div><strong>' + RBR.escHtml(n.name) + '</strong> ' + (n.current ? '(current) ' : '') + RBR.escHtml(when) + '</div>';
+    }).join('') + '</details>';
+  }
   function renderPlayerList() {
     $('hub-players').innerHTML = state.players.map(function(p, i) {
       var arch = p.profile._archived, ex = p.profile._example;
+      if (!ex && !p.namesAsked) loadNames(p);
       return '<div class="hub-player"><div class="hub-player-info">' +
         '<span class="hub-player-name">' + RBR.escHtml(p.profile.display_name || 'Unknown') +
           (arch ? '<em class="hub-player-tag">Saved · ' + RBR.escHtml(arch.date) + '</em>' : '') +
           (ex ? '<em class="hub-player-tag">Example data</em>' : '') + '</span>' +
-        '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span></div>' +
+        '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span>' + namesHtml(p) + '</div>' +
         (ex ? '' : '<button type="button" class="hp-btn txt" data-act="mode" data-i="' + i + '" title="' + (arch ? 'Try the live game data again' : 'Show the copy saved in the database') + '">' + (arch ? 'Live' : 'Saved') + '</button>') +
         '<button type="button" class="hp-btn" data-act="copy" data-i="' + i + '" title="Copy User ID" aria-label="Copy User ID">' + COPY_SVG + '</button>' +
         '<button type="button" class="hp-btn del" data-act="del" data-i="' + i + '" title="Remove player" aria-label="Remove player">×</button></div>';
@@ -730,8 +755,6 @@ var RBRHub = (function() {
       if (!userId) { setStatus('No player found for "' + input + '". Try their User ID or friend code.', true); return; }
       if (!replace && state.players.some(function(p) { return p.userId === userId; })) { setStatus('That player is already added.', true); return; }
       var profile = await RBR.fetchProfile(userId);
-      // Save new players and name changes to the search database (the server checks with the game itself)
-      fetch('/api/search?id=' + encodeURIComponent(userId), { method: 'POST' }).catch(function() {});
       if (replace) state.players = [];
       state.players.push({ userId: userId, profile: profile });
       $('hub-input').value = '';
@@ -786,31 +809,78 @@ var RBRHub = (function() {
     var input = $('hub-input'), dd = $('hub-dropdown'), timer = null;
     function close() { dd.classList.remove('open'); dd.innerHTML = ''; }
 
+    var shown = [], nextPage = null, query = '';
+
+    function searchNames(q, after) {
+      return fetch('/api/search?q=' + encodeURIComponent(q) + (after ? '&after=' + after : '')).then(function(r) {
+        if (!r.ok) throw new Error('search failed');
+        return r.json();
+      });
+    }
+    // Ranked list: highest level first. "was …" appears when an old username is what matched.
+    function draw() {
+      var html = shown.map(function(p) {
+        var old = p.matched && p.matched.toLowerCase() !== p.name.toLowerCase() ? ' · was ' + RBR.escHtml(p.matched) : '';
+        return '<button type="button" class="hub-dd-item" role="option" data-id="' + RBR.escHtml(p.id) + '">' +
+          '<span class="hub-dd-name">' + RBR.escHtml(p.name) + '</span>' +
+          '<span class="hub-dd-id">Level ' + (p.level == null ? '?' : p.level) + old + '</span></button>';
+      }).join('');
+      if (!shown.length) html = '<div class="hub-dd-empty">No players found — try their User ID or friend code</div>';
+      if (nextPage) html += '<button type="button" class="hub-dd-item" data-more="1"><span class="hub-dd-name">Show more</span></button>';
+      html += '<button type="button" class="hub-dd-item" data-raw="1"><span class="hub-dd-id">Look up “' + RBR.escHtml(query) + '” as a friend code</span></button>';
+      dd.innerHTML = html;
+      dd.classList.add('open');
+    }
+    function runSearch(q, pickSingle) {
+      searchNames(q).then(function(d) {
+        if (input.value.trim() !== q) return;
+        query = q; shown = d.players; nextPage = d.next;
+        if (pickSingle && shown.length === 1 && !nextPage) { close(); addPlayer(shown[0].id); }
+        else if (pickSingle && !shown.length) { close(); addPlayer(q); }   // may be a friend code
+        else draw();
+      }).catch(function() {
+        if (pickSingle) { close(); addPlayer(q); }
+        else { dd.innerHTML = '<div class="hub-dd-empty">Search is unavailable right now</div>'; dd.classList.add('open'); }
+      });
+    }
+
     input.addEventListener('input', function() {
       clearTimeout(timer);
       var val = input.value.trim();
       if (val.length < 2 || RBR.UUID_RE.test(val)) { close(); return; }
-      timer = setTimeout(function() {
-        RBR.suggestPlayers(val, 6).then(function(list) {
-          if (input.value.trim() !== val) return;
-          dd.innerHTML = list.length ? list.map(function(p) {
-            return '<button type="button" class="hub-dd-item" role="option" data-id="' + RBR.escHtml(p.id) + '">' +
-              '<span class="hub-dd-name">' + RBR.escHtml(p.name) + '</span><span class="hub-dd-id">' + RBR.escHtml(p.id) + '</span></button>';
-          }).join('') : '<div class="hub-dd-empty">No tracked players found — try their User ID or friend code</div>';
-          dd.classList.add('open');
-        });
-      }, 250);
+      timer = setTimeout(function() { runSearch(val); }, 250);
     });
-    dd.addEventListener('mousedown', function(e) {
+    dd.addEventListener('click', function(e) {
+      e.stopPropagation();
       var item = e.target.closest('.hub-dd-item');
       if (!item) return;
-      e.preventDefault();
+      if (item.dataset.more) {
+        var q = query, after = nextPage;
+        nextPage = null; item.disabled = true;
+        searchNames(q, after).then(function(d) {
+          if (query !== q || input.value.trim() !== q) return;
+          var have = {};
+          shown.forEach(function(p) { have[p.id] = true; });
+          shown = shown.concat(d.players.filter(function(p) { return !have[p.id]; }));
+          nextPage = d.next;
+          var top = dd.scrollTop;
+          draw();
+          dd.scrollTop = top;
+        }).catch(function() { nextPage = after; item.disabled = false; });
+        return;
+      }
       close();
-      addPlayer(item.dataset.id);
+      addPlayer(item.dataset.raw ? query : item.dataset.id);
     });
     input.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
     document.addEventListener('click', function(e) { if (!$('hub-search').contains(e.target)) close(); });
-    $('hub-search').addEventListener('submit', function(e) { e.preventDefault(); close(); addPlayer(input.value); });
+    $('hub-search').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearTimeout(timer);
+      var val = input.value.trim();
+      if (val.length < 2 || RBR.UUID_RE.test(val)) { close(); addPlayer(val); }
+      else runSearch(val, true);
+    });
     $('hub-players').addEventListener('click', function(e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
