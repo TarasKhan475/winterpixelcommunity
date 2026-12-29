@@ -470,7 +470,7 @@
   function goalHtml(map, g, full) {
     var i = map[g.goal_id] || {}, target = i.count || 0, have = full ? target : +g.count || 0;
     var when = g.unlocked_time ? new Date(g.unlocked_time * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    return '<div>' + (when ? '<div class="sv-gtime">Unlocked ' + esc(when) + '</div>' : '') +
+    return '<div>' + '<div class="sv-gtime">' + (when ? 'Unlocked ' + esc(when) : 'Unknown unlock time') + '</div>' +
       '<div class="sv-goal" data-p="' + (target ? Math.min(1, have / target) : 0) + '"><svg aria-hidden="true"></svg><div class="sv-gmain"><div class="sv-gline"><span>' +
       esc(i.name || String(g.goal_id).replace(/_/g, ' ')) + '</span><span>(' + fmtN(have) + (target ? '/' + fmtN(target) : '') + ')</span></div>' + '</div>' +
       (i.xp ? '<div class="sv-gxp">+' + fmtN(i.xp) + ' XP</div>' : '') + '</div></div>';

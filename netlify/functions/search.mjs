@@ -106,6 +106,8 @@ async function record(id) {
   return { saved: true };
 }
 
+const COUNT_LIMIT = 5000;   // the total shows as "…+" beyond this many matching names
+
 const reply = (body, status = 200) => Response.json(body, {
   status, headers: { 'Cache-Control': status === 200 ? 'public, max-age=3600' : 'no-store' },
 });
@@ -127,15 +129,32 @@ export default async req => {
     }
     const q = (p.get('q') || '').trim().slice(0, 64);
     const after = Math.max(0, parseInt(p.get('after'), 10) || 0);
-    if (q.length < 2) return reply({ players: [], next: null });
+    if (!q) return reply({ players: [], next: null });
     const size = 100;
-    const select = `SELECT n.id, n.name AS matched, p.name, p.level, p.user_id AS id_`;
-    // 3+ characters: substring match. 2 characters are too short for the index, so exact name only.
-    const rows = q.length >= 3
-      ? await query(`${select} FROM search s JOIN names n ON n.id = s.rowid JOIN players p ON p.pid = s.rowid / 1000
-          WHERE search MATCH ? AND s.rowid > ? ORDER BY s.rowid LIMIT ${size}`, ['"' + q.replaceAll('"', '""') + '"', after])
-      : await query(`${select} FROM names n JOIN players p ON p.pid = n.id / 1000
-          WHERE n.name = ? COLLATE NOCASE AND n.id > ? ORDER BY n.id LIMIT ${size}`, [q, after]);
+    // Level filter: each level owns a block of ids, so it is just a range of the index (no extra reading).
+    const level = k => { const v = parseInt(p.get(k), 10); return Number.isNaN(v) ? null : Math.max(0, Math.min(9999, v)); };
+    const min = level('min'), max = level('max');
+    const from = max === null ? 0 : (9999 - max) * BLOCK * 1000 - 1;            // ids must be above this
+    const to = min === null ? Number.MAX_SAFE_INTEGER : (10000 - min) * BLOCK * 1000;   // and below this
+    const names = p.get('names');   // 'current', 'past' or anything else for both
+    const current = names === 'current' ? ' AND n.current = 1' : names === 'past' ? ' AND n.current = 0' : '';
+    // 3+ characters: substring match, unless "exact" is ticked. 1-2 characters are too short for the index, so always exact.
+    const long = [...q].length >= 3 && !p.get('exact');
+    const match = long
+      ? `FROM search s JOIN names n ON n.id = s.rowid WHERE search MATCH ? AND s.rowid > ? AND s.rowid < ?${current}`
+      : `FROM names n WHERE n.name = ? COLLATE NOCASE AND n.id > ? AND n.id < ?${current}`;
+    const id_ = long ? 's.rowid' : 'n.id';
+    const term = long ? '"' + q.replaceAll('"', '""') + '"' : q;
+    const bounds = [term, Math.max(after, from), to];
+
+    if (p.get('count')) {
+      // Counting reads every match, so stop at a limit to keep it quick and within the free plan.
+      const [c] = await query(`SELECT COUNT(DISTINCT id / 1000) AS players, COUNT(*) AS names
+        FROM (SELECT ${id_} AS id ${match} LIMIT ${COUNT_LIMIT})`, bounds);
+      return reply({ total: c.players, more: c.names === COUNT_LIMIT });
+    }
+    const rows = await query(`SELECT n.id, n.name AS matched, p.name, p.level, p.user_id AS id_
+      ${match.replace(' WHERE ', ` JOIN players p ON p.pid = ${id_} / 1000 WHERE `)} ORDER BY ${id_} LIMIT ${size}`, bounds);
     const seen = new Map();   // one entry per player, even if several of their names match
     for (const r of rows) {
       if (!seen.has(r.id_)) seen.set(r.id_, { id: r.id_, name: r.name, level: r.level, matched: r.matched });
