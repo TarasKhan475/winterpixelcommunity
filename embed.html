@@ -643,6 +643,7 @@ var RBRHub = (function() {
     }
     function runSearch(q, pickSingle) {
       var ticket = ++latest;
+      $('hub-exact').parentNode.hidden = Array.from(q).length < 3;   // 1-2 letters are always exact
       countEl.textContent = '';
       searchNames(q).then(function(d) {
         if (ticket !== latest || input.value.trim() !== q) return;
@@ -660,7 +661,7 @@ var RBRHub = (function() {
       clearTimeout(timer);
       var val = input.value.trim();
       if (!val || RBR.UUID_RE.test(val)) { close(); return; }
-      timer = setTimeout(function() { runSearch(val); }, 250);
+      timer = setTimeout(function() { runSearch(val); }, 400);   // waits for a pause in typing
     });
     dd.addEventListener('input', function() {
       clearTimeout(timer);
