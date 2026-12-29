@@ -247,7 +247,8 @@
   <!-- seo:end -->
   <style>
     .hub-dropdown { max-height: 360px; overflow-y: auto; }
-    .hub-names { font-size: 12px; margin-top: 4px; }
+    .hub-names { font-size: 12px; padding: 6px 12px; background: white; color: var(--blue-deep); border-radius: 10px; }
+    .hub-names[open] summary { margin-bottom: 4px; }
     .hub-names summary { cursor: pointer; font-weight: 700; }
   </style>
 </head>
@@ -599,10 +600,11 @@ var RBRHub = (function() {
         '<span class="hub-player-name">' + RBR.escHtml(p.profile.display_name || 'Unknown') +
           (arch ? '<em class="hub-player-tag">Saved · ' + RBR.escHtml(arch.date) + '</em>' : '') +
           (ex ? '<em class="hub-player-tag">Example data</em>' : '') + '</span>' +
-        '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span>' + namesHtml(p) + '</div>' +
+        '<span class="hub-player-id">' + RBR.escHtml(p.userId) + '</span></div>' +
         (ex ? '' : '<button type="button" class="hp-btn txt" data-act="mode" data-i="' + i + '" title="' + (arch ? 'Try the live game data again' : 'Show the copy saved in the database') + '">' + (arch ? 'Live' : 'Saved') + '</button>') +
         '<button type="button" class="hp-btn" data-act="copy" data-i="' + i + '" title="Copy User ID" aria-label="Copy User ID">' + COPY_SVG + '</button>' +
-        '<button type="button" class="hp-btn del" data-act="del" data-i="' + i + '" title="Remove player" aria-label="Remove player">×</button></div>';
+        '<button type="button" class="hp-btn del" data-act="del" data-i="' + i + '" title="Remove player" aria-label="Remove player">×</button></div>' +
+        namesHtml(p);   // its own box, below the player box
     }).join('');
   }
 
