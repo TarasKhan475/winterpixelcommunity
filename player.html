@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Player Hub – Winterpixel Community</title>
+  <title>Player Stats Winterpixel Community</title>
   <meta name="description" content="Look up any Rocket Bot Royale player's stats, skins and season leaderboards in one place." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -241,7 +241,7 @@
   <meta property="og:url" content="https://winterpixelcommunity.netlify.app/player.html" />
   <meta property="og:image" content="https://winterpixelcommunity.netlify.app/ui/banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Player Hub – Winterpixel Community" />
+  <meta name="twitter:title" content="Player Hub Winterpixel Community" />
   <meta name="twitter:description" content="Look up any Rocket Bot Royale player's stats, skins and season leaderboards in one place." />
   <meta name="twitter:image" content="https://winterpixelcommunity.netlify.app/ui/banner.png" />
   <!-- seo:end -->
@@ -755,7 +755,7 @@ var RBRHub = (function() {
       if (!entries.length) throw new Error('The example data file is empty.');
       state.players = entries;
       afterChange();
-      setStatus(why || 'Showing example data — a saved sample player, not live game data.');
+      setStatus(why || 'Showing example data which is a saved sample player. Not live game data.');
     } catch (e) {
       setStatus(e.message, true);
     } finally {
@@ -770,7 +770,7 @@ var RBRHub = (function() {
     input = (input || '').trim();
     if (!input) return;
     var replace = opts && opts.replace;
-    if (ARCHIVED_SITE) { await loadExample('This archived copy can\'t look players up — showing the example player instead.'); return; }
+    if (ARCHIVED_SITE) { await loadExample('This archived copy can\'t look players up. Showing the example player instead.'); return; }
     if (!replace && state.players.length >= MAX_PLAYERS) return;
     busy = true; updateInputState();
     setStatus('Looking up…');
@@ -788,7 +788,7 @@ var RBRHub = (function() {
     } catch (e) {
       if (!state.players.length && isNetworkError(e)) {
         busy = false;
-        await loadExample('Couldn\'t reach the game server — showing the example player instead.');
+        await loadExample('Couldn\'t reach the game server. Showing the example player instead.');
         return;
       }
       setStatus(e.message, true);

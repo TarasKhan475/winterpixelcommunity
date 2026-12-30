@@ -1,7 +1,7 @@
 // GET /api/search?q=text[&after=cursor]   players whose current OR past name contains text, highest level first
 // GET /api/search?id=userId               that player's username history
 // POST /api/search?id=userId              ask the game server for this player, then save new name or level
-// Netlify environment variables: TURSO_URL, TURSO_TOKEN (read AND write), NAKAMA_EMAIL, NAKAMA_PASSWORD
+// Netlify environment variables: TURSO_URL, TURSO_TOKEN (read AND write), NAKAMA_EMAIL, NAKAMA_PASSWORD (optional)
 export const config = { path: '/api/search' };
 
 const arg = v => v === null ? { type: 'null' }
@@ -54,7 +54,8 @@ async function game(path, auth, body) {
 async function gameProfile(id) {
   if (!session || Date.now() > session.expires) {
     const data = await game('/account/authenticate/email?create=false', 'Basic OTAyaXViZGFmOWgyZTlocXBldzBmYjlhZWIzOTo=',
-      JSON.stringify({ email: process.env.NAKAMA_EMAIL, password: process.env.NAKAMA_PASSWORD,
+      // same defaults as rbr_archiver.py, used when the variables are not set
+      JSON.stringify({ email: process.env.NAKAMA_EMAIL || 'test6969khan@test.com', password: process.env.NAKAMA_PASSWORD || 'password',
         vars: { client_version: '9999999999' } }));
     session = { token: data.token, expires: Date.now() + 50 * 60 * 1000 };
   }
@@ -71,7 +72,7 @@ const BLOCK = 10000000;   // pid numbers per level (must match rbr_names_export.
 const MINE = 'BETWEEN (SELECT pid FROM players WHERE user_id = ?) * 1000 AND (SELECT pid FROM players WHERE user_id = ?) * 1000 + 999';
 
 async function record(id) {
-  const missing = ['TURSO_URL', 'TURSO_TOKEN', 'NAKAMA_EMAIL', 'NAKAMA_PASSWORD'].filter(k => !process.env[k]);
+  const missing = ['TURSO_URL', 'TURSO_TOKEN'].filter(k => !process.env[k]);
   if (missing.length) throw new Error('missing Netlify variables: ' + missing.join(', '));
   const profile = await gameProfile(id);
   const name = String(profile?.display_name || profile?.username || '').trim().slice(0, 64);
@@ -115,7 +116,17 @@ const reply = (body, status = 200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'no-store' },   // a saved name change must show on the very next search
 });
 
+// Search results and counts are shared between visitors for a minute, so repeats never reach the database.
+// Server-Timing shows the database time in the browser's network tab (Timing).
+const shared = (body, started) => Response.json(body, { headers: {
+  'Cache-Control': 'public, max-age=0, must-revalidate',
+  'Netlify-CDN-Cache-Control': 'public, durable, max-age=60',
+  'Netlify-Vary': 'query',
+  'Server-Timing': 'db;dur=' + (Date.now() - started),
+} });
+
 export default async req => {
+  const started = Date.now();
   const p = new URL(req.url).searchParams;
   try {
     const id = p.get('id');
@@ -133,7 +144,7 @@ export default async req => {
     const q = (p.get('q') || '').trim().slice(0, 64);
     const after = Math.max(0, parseInt(p.get('after'), 10) || 0);
     if (!q) return reply({ players: [], next: null });
-    const size = 100;
+    const size = 30;   // small pages load faster; "Show more" fetches the next one
     // Level filter: each level owns a block of ids, so it is just a range of the index (no extra reading).
     const level = k => { const v = parseInt(p.get(k), 10); return Number.isNaN(v) ? null : Math.max(0, Math.min(9999, v)); };
     const min = level('min'), max = level('max');
@@ -154,7 +165,7 @@ export default async req => {
       // Counting reads every match, so stop at a limit to keep it quick and within the free plan.
       const [c] = await query(`SELECT COUNT(DISTINCT id / 1000) AS players, COUNT(*) AS names
         FROM (SELECT ${id_} AS id ${match} LIMIT ${COUNT_LIMIT})`, bounds);
-      return reply({ total: c.players, more: c.names === COUNT_LIMIT });
+      return shared({ total: c.players, more: c.names === COUNT_LIMIT }, started);
     }
     const rows = await query(`SELECT n.id, n.name AS matched, p.name, p.level, p.user_id AS id_
       ${match.replace(' WHERE ', ` JOIN players p ON p.pid = ${id_} / 1000 WHERE `)} ORDER BY ${id_} LIMIT ${size}`, bounds);
@@ -163,10 +174,11 @@ export default async req => {
       if (!seen.has(r.id_)) seen.set(r.id_, { id: r.id_, name: r.name, level: r.level, matched: r.matched });
     }
     const last = rows.at(-1);
-    return reply({ players: [...seen.values()],
-      next: rows.length === size ? Math.floor(last.id / 1000) * 1000 + 999 : null });
+    return shared({ players: [...seen.values()],
+      next: rows.length === size ? Math.floor(last.id / 1000) * 1000 + 999 : null }, started);
   } catch (e) {
     console.error(e);   // shows in Netlify under Logs > Functions
+    // only the save request reports why, to make problems easy to find (no passwords or tokens are in these messages)
     return reply({ error: 'Search is unavailable right now.', ...(req.method === 'POST' && { why: e.message }) }, 503);
   }
 };
