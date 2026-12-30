@@ -16,7 +16,7 @@ async function turso(request) {
     body: JSON.stringify({ requests: [request, { type: 'close' }] }),
   });
   const out = (await res.json()).results?.[0];
-  if (!res.ok || out?.type !== 'ok') throw new Error('database error');
+  if (!res.ok || out?.type !== 'ok') throw new Error('database: ' + (out?.error?.message || 'HTTP ' + res.status));
   return out.response.result;
 }
 
@@ -32,7 +32,8 @@ async function transaction(list) {
   const steps = all.map((s, i) => (i ? { condition: { type: 'ok', step: i - 1 }, stmt: s } : { stmt: s }));
   steps.push({ condition: { type: 'not', cond: { type: 'ok', step: all.length - 1 } }, stmt: stmt('ROLLBACK') });
   const result = await turso({ type: 'batch', batch: { steps } });
-  if (result.step_errors.some(Boolean)) throw new Error('save failed');
+  const failed = result.step_errors.find(Boolean);
+  if (failed) throw new Error('database write: ' + (failed.message || failed));
 }
 
 /* ---- Game server (same calls as rbr_archiver.py) ---- */
@@ -46,7 +47,7 @@ async function game(path, auth, body) {
       Origin: 'https://rocketbotroyale2.winterpixel.io', 'User-Agent': 'rbr-community-site/1.0' },
     body,
   });
-  if (!res.ok) { session = null; throw new Error('game server ' + res.status); }
+  if (!res.ok) { session = null; throw new Error((path.includes('authenticate') ? 'game login' : 'game profile request') + ': HTTP ' + res.status); }
   return res.json();
 }
 
@@ -70,16 +71,18 @@ const BLOCK = 10000000;   // pid numbers per level (must match rbr_names_export.
 const MINE = 'BETWEEN (SELECT pid FROM players WHERE user_id = ?) * 1000 AND (SELECT pid FROM players WHERE user_id = ?) * 1000 + 999';
 
 async function record(id) {
+  const missing = ['TURSO_URL', 'TURSO_TOKEN', 'NAKAMA_EMAIL', 'NAKAMA_PASSWORD'].filter(k => !process.env[k]);
+  if (missing.length) throw new Error('missing Netlify variables: ' + missing.join(', '));
   const profile = await gameProfile(id);
   const name = String(profile?.display_name || profile?.username || '').trim().slice(0, 64);
-  if (!name) return { saved: false };
+  if (!name) return { saved: false, reason: 'the game server returned no name for this id' };
   let meta = profile.metadata || {};
   if (typeof meta === 'string') meta = JSON.parse(meta);
 
   const [player] = await query('SELECT name, level FROM players WHERE user_id = ?', [id]);
   const found = parseInt(meta.progress?.level, 10);
   const level = Number.isNaN(found) ? player?.level ?? null : found;
-  if (player && player.name === name && player.level === level) return { saved: false };
+  if (player && player.name === name && player.level === level) return { saved: false, reason: 'already up to date', name, level };
 
   const names = player ? await query(`SELECT name, first_season, last_season, first_seen, last_seen FROM names
     WHERE id ${MINE} ORDER BY id`, [id, id]) : [];
@@ -103,13 +106,13 @@ async function record(id) {
       [i, n.name, i === 0 ? 1 : 0, n.first_season ?? null, n.last_season ?? null, n.first_seen ?? null, n.last_seen ?? null, id])));
   list.push(stmt(`INSERT INTO search (rowid, name) SELECT id, name FROM names WHERE id ${MINE}`, [id, id]));
   await transaction(list);
-  return { saved: true };
+  return { saved: true, name, level };
 }
 
 const COUNT_LIMIT = 5000;   // the total shows as "…+" beyond this many matching names
 
 const reply = (body, status = 200) => Response.json(body, {
-  status, headers: { 'Cache-Control': status === 200 ? 'public, max-age=3600' : 'no-store' },
+  status, headers: { 'Cache-Control': 'no-store' },   // a saved name change must show on the very next search
 });
 
 export default async req => {
@@ -162,7 +165,8 @@ export default async req => {
     const last = rows.at(-1);
     return reply({ players: [...seen.values()],
       next: rows.length === size ? Math.floor(last.id / 1000) * 1000 + 999 : null });
-  } catch {
-    return reply({ error: 'Search is unavailable right now.' }, 503);
+  } catch (e) {
+    console.error(e);   // shows in Netlify under Logs > Functions
+    return reply({ error: 'Search is unavailable right now.', ...(req.method === 'POST' && { why: e.message }) }, 503);
   }
 };
